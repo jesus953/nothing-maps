@@ -1,0 +1,52 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <!-- D-30/D-36: plantillas de navegación y superficie del mapa en el coche. -->
+    <uses-permission android:name="androidx.car.app.NAVIGATION_TEMPLATES" />
+    <uses-permission android:name="androidx.car.app.ACCESS_SURFACE" />
+    <!-- Micro propio del coche (F10, docs/plan-radares-voz.md §6.2): ya la declaran feature-search/feature-navigation
+         en :app, pero :feature-auto no depende de ellas (D-19) y la usa directamente (CarAudioRecordVoiceCapture). -->
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
+    <!-- Servicio en primer plano, avisos y pantalla encendida. -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <uses-permission android:name="android.permission.WAKE_LOCK" />
+
+    <application>
+        <meta-data
+            android:name="com.google.android.gms.car.application"
+            android:resource="@xml/automotive_app_desc" />
+        <meta-data
+            android:name="androidx.car.app.minCarApiLevel"
+            android:value="5" />
+        <meta-data
+            android:name="androidx.car.app.theme"
+            android:resource="@style/CarAppTheme" />
+
+        <service
+            android:name=".NothingCarAppService"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="androidx.car.app.CarAppService" />
+                <category android:name="androidx.car.app.category.NAVIGATION" />
+            </intent-filter>
+            <!-- «Ok Google, navega a … con Nothing Maps» (Asistente o botón del volante). -->
+            <intent-filter>
+                <action android:name="androidx.car.app.action.NAVIGATE" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:scheme="geo" />
+                <data android:scheme="google.navigation" />
+            </intent-filter>
+        </service>
+
+        <!-- Llave de entrada al menú de Android Auto, ver CarMediaService. MEDIDO el 17-oct: sin este servicio la
+             app desaparece de «Personalizar menú de apps» (no basta con `<uses name="media"/>` a secas). -->
+        <service
+            android:name=".media.CarMediaService"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.media.browse.MediaBrowserService" />
+            </intent-filter>
+        </service>
+    </application>
+
+</manifest>

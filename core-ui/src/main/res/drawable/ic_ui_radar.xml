@@ -1,0 +1,29 @@
+<!-- Radar (F10, boceto radares-voz): cámara sobre poste, trazo 1,75 en rejilla 24 como el resto de iconos de UI. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:pathData="M4.5 5H14A2 2 0 0 1 16 7V12A2 2 0 0 1 14 14H4.5A2 2 0 0 1 2.5 12V7A2 2 0 0 1 4.5 5Z"
+        android:strokeColor="#FFFFFF"
+        android:strokeWidth="1.75"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+    <path
+        android:pathData="M6.85 9.5A2.4 2.4 0 1 0 11.65 9.5A2.4 2.4 0 1 0 6.85 9.5Z"
+        android:strokeColor="#FFFFFF"
+        android:strokeWidth="1.75" />
+    <path
+        android:pathData="M16 7.5L20.5 6V13L16 11.5"
+        android:strokeColor="#FFFFFF"
+        android:strokeWidth="1.75"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+    <path
+        android:pathData="M9.25 14V20.5M6 20.5H12.5"
+        android:strokeColor="#FFFFFF"
+        android:strokeWidth="1.75"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+</vector>

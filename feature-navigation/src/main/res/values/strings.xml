@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Servicio en primer plano (T6.2, brief §9.5/§10.5) -->
+    <string name="nav_channel_name">Navegación</string>
+    <string name="nav_channel_description">Notificación persistente mientras navegas</string>
+    <string name="nav_notification_default_title">Navegando</string>
+    <string name="nav_notification_arrived">Has llegado</string>
+    <string name="nav_action_exit">Salir</string>
+
+    <!-- Pantalla de pasos (T6.4, brief §9.7) -->
+    <string name="steps_subtitle">%1$s · %2$s</string>
+    <string name="steps_from_here">Desde tu ubicación</string>
+    <string name="action_iniciar">Iniciar</string>
+    <string name="summary_min">MIN</string>
+    <string name="summary_km">KM</string>
+    <string name="summary_ascent">M</string>
+    <string name="summary_arrival">LLEGADA</string>
+    <!-- Grabación libre (pestaña «Rutas») -->
+    <string name="rec_channel_name">Grabación de rutas</string>
+    <string name="rec_channel_description">Notificación persistente mientras grabas un recorrido</string>
+    <string name="rec_notification_bici">Grabando ruta en bici</string>
+    <string name="rec_notification_pie">Grabando paseo</string>
+    <string name="rec_notification_coche">Grabando ruta en coche</string>
+    <string name="rec_notification_paused">Grabación en pausa</string>
+    <string name="rec_action_finish">Terminar</string>
+</resources>

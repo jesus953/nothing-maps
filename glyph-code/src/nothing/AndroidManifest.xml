@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Solo en el flavor "nothing". En release sustituir "test" por la clave de Nothing (opcional a partir de Android 16, pero mantener la meta-data). -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <uses-permission android:name="com.nothing.ketchum.permission.ENABLE" />
+    <application>
+        <meta-data android:name="NothingKey" android:value="test" />
+    </application>
+</manifest>

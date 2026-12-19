@@ -1,0 +1,14 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Búsqueda por voz (plan-radares-voz.md §5): reconocedor del móvil o, si falla, la ventana de voz del sistema. -->
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
+    <!-- Elegir reconocedor: el de Google con red, el del dispositivo sin ella. -->
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <queries>
+        <intent>
+            <action android:name="android.speech.RecognitionService" />
+        </intent>
+        <intent>
+            <action android:name="android.speech.action.RECOGNIZE_SPEECH" />
+        </intent>
+    </queries>
+</manifest>

@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Nothing Maps · skin Bloques (estilo Minecraft) · Android Auto</title>
+<style>
+/*{{AA_CSS}}*/
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","Inter","Segoe UI",Roboto,Helvetica,Arial,sans-serif;color:#fff;-webkit-user-select:none;user-select:none;-webkit-font-smoothing:antialiased}
+#c{position:absolute;inset:0;width:100%;height:100%;display:block}
+.glass{background:rgba(38,72,34,.58);-webkit-backdrop-filter:blur(16px) saturate(1.4);backdrop-filter:blur(16px) saturate(1.4);border-radius:18px;box-shadow:0 6px 24px rgba(0,0,0,.25),inset 0 0 0 1px rgba(255,255,255,.08)}
+.glass.dark{background:rgba(28,40,28,.62)}
+#ui{position:absolute;inset:0;pointer-events:none}
+#ui>*{pointer-events:auto}
+#main{position:absolute;left:16px;top:16px;display:flex;flex-direction:column;gap:10px;align-items:flex-start}
+#ov{font-size:15px;font-weight:600;padding:7px 14px;border-radius:999px;cursor:pointer}
+#turn{display:flex;align-items:center;gap:16px;padding:16px 24px 16px 18px;min-width:320px;transition:background .4s}
+#turn svg{width:46px;height:46px;flex:none}
+#turn .d{font-size:30px;font-weight:700;letter-spacing:-.5px;line-height:1.05}
+#turn .s{font-size:18px;font-weight:600;opacity:.95;margin-top:2px}
+#turn.near{background:rgba(70,92,26,.68)}
+#alert{width:250px;padding:14px;display:none;flex-direction:column;gap:10px}
+#alert.on{display:flex}
+#alert .row{display:flex;gap:12px;align-items:center}
+#alert .ico{width:38px;height:38px;flex:none;border-radius:10px;background:#f5c518;display:grid;place-items:center}
+#alert .t{font-size:17px;font-weight:700;line-height:1.15}
+#alert .t small{display:block;font-size:14px;font-weight:500;opacity:.75;margin-top:2px}
+#alert button{background:#1a8cff;color:#fff;border:0;border-radius:12px;padding:10px;font:600 16px inherit;font-family:inherit;cursor:pointer}
+#eta{position:absolute;left:16px;bottom:16px;display:flex;gap:20px;padding:10px 18px}
+#eta div{line-height:1.1;text-align:center}
+#eta b{display:block;font-size:20px;font-weight:700}
+#eta span{font-size:13px;opacity:.75;font-weight:500}
+#right{position:absolute;right:16px;top:16px;bottom:16px;display:flex;flex-direction:column;gap:10px;align-items:flex-end}
+.rb{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;cursor:pointer;font-size:20px;font-weight:600;border:0;color:#fff;font-family:inherit}
+.rb svg{width:22px;height:22px}
+#end{height:44px;border-radius:999px;padding:0 18px;font:700 16px inherit;font-family:inherit;color:#fff;border:0;cursor:pointer;background:rgba(220,40,40,.85)}
+#right .sp{flex:1}
+#spd{position:absolute;right:16px;bottom:16px;padding:8px 14px;text-align:center;line-height:1.05}
+#spd b{font-size:26px;font-weight:700;display:block}
+#spd span{font-size:12px;opacity:.75;font-weight:600}
+#chip{position:absolute;left:50%;top:14px;transform:translateX(-50%);font-size:13px;font-weight:600;padding:6px 12px;border-radius:999px;white-space:nowrap}
+#panel{position:absolute;right:72px;top:16px;width:min(300px,calc(100vw - 100px));padding:16px;display:none;max-height:calc(100vh - 32px);overflow:auto}
+#panel.on{display:block}
+#panel h3{font-size:16px;font-weight:700;margin-bottom:8px}
+#panel label{display:flex;justify-content:space-between;font-size:14px;font-weight:600;margin:12px 0 6px;opacity:.95}
+#panel input[type=range]{width:100%;accent-color:#8fe05a}
+#panel .wx{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+#panel .wx button{background:rgba(255,255,255,.12);color:#fff;border:0;border-radius:10px;padding:8px 2px;font:600 12px inherit;font-family:inherit;cursor:pointer}
+#panel .wx button.on{background:#8fe05a;color:#132010}
+#panel .chk{display:flex;gap:8px;align-items:center;font-size:14px;margin-top:10px;font-weight:500}
+#panel .chk input{width:18px;height:18px;accent-color:#8fe05a}
+#flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none}
+#brake{position:absolute;inset:0;pointer-events:none;box-shadow:inset 0 -80px 80px -40px rgba(255,30,30,.5);opacity:0;transition:opacity .25s}
+ #turn{min-width:0;padding:10px 16px 10px 12px;gap:10px}#turn svg{width:36px;height:36px}#turn .d{font-size:24px}#turn .s{font-size:15px}
+ #alert{width:220px}#eta{gap:14px;padding:8px 14px}#eta b{font-size:17px}#chip{top:auto;bottom:74px;font-size:11px}
+ .rb,#end{width:40px;height:40px}#end{width:auto;padding:0 14px;font-size:14px}
+}
+</style>
+</head>
+<body>
+<div id="car">
+<!--{{AA_RAIL}}-->
+<div id="content">
+<canvas id="c"></canvas>
+<div id="brake"></div><div id="flash"></div>
+<div id="ui">
+  <div id="main">
+  <div id="ov" class="glass dark">Vista general</div>
+  <div id="turn" class="glass"><div id="ticon"></div><div><div class="d" id="tdist">—</div><div class="s" id="tstreet">Calculando…</div></div></div>
+  <div id="alert" class="glass dark">
+   <div class="row"><div class="ico"><svg viewBox="0 0 24 24" width="26" height="26"><path d="M4 4l16 16M20 4L4 20" stroke="#111" stroke-width="3.2" stroke-linecap="round"/></svg></div>
+   <div class="t">Paso a nivel adelante<small id="adist"></small></div></div>
+   <button id="aok">OK</button>
+  </div>
+ </div>
+ <div id="chip" class="glass dark"></div>
+ <div id="right">
+  <button class="rb glass dark" id="bSkin" title="Skin dinámica"><svg viewBox="0 0 24 24" fill="#fff"><path d="M12 8.5A3.5 3.5 0 1 0 12 15.5 3.5 3.5 0 0 0 12 8.5zm8.6 4.9-1.9-.4a7 7 0 0 1-.6 1.5l1.1 1.6-1.6 1.6-1.6-1.1a7 7 0 0 1-1.5.6l-.4 1.9h-2.2l-.4-1.9a7 7 0 0 1-1.5-.6l-1.6 1.1-1.6-1.6 1.1-1.6a7 7 0 0 1-.6-1.5l-1.9-.4v-2.2l1.9-.4a7 7 0 0 1 .6-1.5L4.8 7.4l1.6-1.6 1.6 1.1a7 7 0 0 1 1.5-.6l.4-1.9h2.2l.4 1.9a7 7 0 0 1 1.5.6l1.6-1.1 1.6 1.6-1.1 1.6a7 7 0 0 1 .6 1.5l1.9.4z"/></svg></button>
+  <button id="end">Fin</button>
+  <div class="sp"></div>
+  <button class="rb glass dark" id="zIn">+</button>
+  <button class="rb glass dark" id="zOut">−</button>
+  <div style="height:64px"></div>
+ </div>
+ <div id="eta" class="glass dark"><div><b id="eArr">--:--</b><span>llegada</span></div><div><b id="eMin">-</b><span>min</span></div><div><b id="eKm">-</b><span>km</span></div></div>
+ <div id="spd" class="glass dark"><b id="cSpd">0</b><span>km/h</span></div>
+ <div id="panel" class="glass dark">
+  <h3>Skin dinámica</h3>
+  <label><span>Hora</span><b id="hrv">10:00</b></label>
+  <input type="range" id="hr" min="0" max="24" step="0.05" value="10">
+  <div class="chk"><input type="checkbox" id="auto" checked><span>Ciclo día/noche automático</span></div>
+  <label><span>Clima</span></label>
+  <div class="wx" id="wx">
+   <button data-w="clear" class="on">Despejado</button><button data-w="cloudy">Nublado</button><button data-w="rain">Lluvia</button>
+   <button data-w="storm">Tormenta</button><button data-w="fog">Niebla</button><button data-w="snow">Nieve</button>
+  </div>
+  <label><span>Velocidad máx.</span><b id="sv">50 km/h</b></label>
+  <input type="range" id="spdR" min="0" max="1.6" step="0.05" value="1">
+  <div class="chk"><input type="checkbox" id="drive" checked><span>Reacciona a la conducción</span></div>
+ </div>
+</div>
+</div>
+</div>
+<div id="rotate">Gira el móvil para verlo como en el coche</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>/*APP*/</script>
+</body>
+</html>

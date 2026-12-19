@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Solo para depuración: declara la actividad de `androidx.compose.ui:ui-test-manifest` (la misma
+  que trae esa librería) para que Robolectric pueda resolverla al lanzar `createComposeRule()` en
+  los tests de captura de T1.1/T1.2 (D-14). El merge de manifiestos de un módulo `:library` no
+  incorpora el manifiesto de una dependencia `debugImplementation` en `processDebugManifest`, así
+  que se declara aquí, en el source set `debug`, para que sí entre en el merge. No viaja a release.
+-->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <application>
+        <activity
+            android:name="androidx.activity.ComponentActivity"
+            android:exported="true"
+            android:theme="@android:style/Theme.Material.Light.NoActionBar" />
+    </application>
+</manifest>

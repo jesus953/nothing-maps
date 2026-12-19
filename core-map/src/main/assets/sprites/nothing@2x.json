@@ -1,0 +1,611 @@
+{
+  "arrow-nav": {
+    "height": 84,
+    "pixelRatio": 2,
+    "width": 84,
+    "x": 162,
+    "y": 0
+  },
+  "dest-dot": {
+    "height": 28,
+    "pixelRatio": 2,
+    "width": 28,
+    "x": 480,
+    "y": 102
+  },
+  "dot-red": {
+    "height": 14,
+    "pixelRatio": 2,
+    "width": 14,
+    "x": 120,
+    "y": 196
+  },
+  "mk-arbol": {
+    "height": 32,
+    "pixelRatio": 2,
+    "width": 32,
+    "x": 408,
+    "y": 0
+  },
+  "mk-arbol-inv": {
+    "height": 32,
+    "pixelRatio": 2,
+    "width": 32,
+    "x": 442,
+    "y": 0
+  },
+  "mk-banderin": {
+    "height": 32,
+    "pixelRatio": 2,
+    "width": 32,
+    "x": 476,
+    "y": 0
+  },
+  "mk-banderin-inv": {
+    "height": 32,
+    "pixelRatio": 2,
+    "width": 32,
+    "x": 408,
+    "y": 34
+  },
+  "mk-barco": {
+    "height": 32,
+    "pixelRatio": 2,
+    "width": 32,
+    "x": 364,
+    "y": 44
+  },
+  "mk-barco-inv": {
+    "height": 32,
+    "pixelRatio": 2,
+    "width": 32,
+    "x": 310,
+    "y": 48
+  },
+  "mk-cama": {
+    "height": 32,
+    "pixelRatio": 2,
+    "width": 32,
+    "x": 442,
+    "y": 34
+  },
+  "mk-cama-inv": {
+    "height": 32,
+    "pixelRatio": 2,
+    "width": 32,
+    "x": 476,
+    "y": 34
+  },
+  "mk-compras": {
+    "height": 32,
+    "pixelRatio": 2,
+    "width": 32,
+    "x": 398,
+    "y": 68
+  },
+  "mk-compras-inv": {
+    "height": 32,
+    "pixelRatio": 2,
+    "width": 32,
+    "x": 344,
+    "y": 78
+  },
+  "mk-copa": {
+    "height": 32,
+    "pixelRatio": 2,
+    "width": 32,
+    "x": 432,
+    "y": 68
+  },
+  "mk-copa-inv": {
+    "height": 32,
+    "pixelRatio": 2,
+    "width": 32,
+    "x": 466,
+    "y": 68
+  },
+  "mk-corazon": {
+    "height": 32,
+    "pixelRatio": 2,
+    "width": 32,
+    "x": 248,
+    "y": 82
+  },
+  "mk-corazon-inv": {
+    "height": 32,
+    "pixelRatio": 2,
+    "width": 32,
+    "x": 282,
+    "y": 82
+  },
+  "mk-cumbre": {
+    "height": 32,
+    "pixelRatio": 2,
+    "width": 32,
+    "x": 162,
+    "y": 86
+  },
+  "mk-cumbre-inv": {
+    "height": 32,
+    "pixelRatio": 2,
+    "width": 32,
+    "x": 196,
+    "y": 86
+  },
+  "mk-enchufe": {
+    "height": 32,
+    "pixelRatio": 2,
+    "width": 32,
+    "x": 378,
+    "y": 102
+  },
+  "mk-enchufe-inv": {
+    "height": 32,
+    "pixelRatio": 2,
+    "width": 32,
+    "x": 316,
+    "y": 112
+  },
+  "mk-foto": {
+    "height": 32,
+    "pixelRatio": 2,
+    "width": 32,
+    "x": 230,
+    "y": 116
+  },
+  "mk-foto-inv": {
+    "height": 32,
+    "pixelRatio": 2,
+    "width": 32,
+    "x": 264,
+    "y": 116
+  },
+  "mk-fuente": {
+    "height": 32,
+    "pixelRatio": 2,
+    "width": 32,
+    "x": 162,
+    "y": 120
+  },
+  "mk-fuente-inv": {
+    "height": 32,
+    "pixelRatio": 2,
+    "width": 32,
+    "x": 196,
+    "y": 120
+  },
+  "mk-grupo": {
+    "height": 32,
+    "pixelRatio": 2,
+    "width": 32,
+    "x": 412,
+    "y": 102
+  },
+  "mk-grupo-inv": {
+    "height": 32,
+    "pixelRatio": 2,
+    "width": 32,
+    "x": 446,
+    "y": 102
+  },
+  "mk-huella": {
+    "height": 32,
+    "pixelRatio": 2,
+    "width": 32,
+    "x": 350,
+    "y": 136
+  },
+  "mk-huella-inv": {
+    "height": 32,
+    "pixelRatio": 2,
+    "width": 32,
+    "x": 298,
+    "y": 146
+  },
+  "mk-llave": {
+    "height": 32,
+    "pixelRatio": 2,
+    "width": 32,
+    "x": 230,
+    "y": 150
+  },
+  "mk-llave-inv": {
+    "height": 32,
+    "pixelRatio": 2,
+    "width": 32,
+    "x": 264,
+    "y": 150
+  },
+  "mk-maletin": {
+    "height": 32,
+    "pixelRatio": 2,
+    "width": 32,
+    "x": 162,
+    "y": 154
+  },
+  "mk-maletin-inv": {
+    "height": 32,
+    "pixelRatio": 2,
+    "width": 32,
+    "x": 196,
+    "y": 154
+  },
+  "mk-mi_coche": {
+    "height": 32,
+    "pixelRatio": 2,
+    "width": 32,
+    "x": 384,
+    "y": 136
+  },
+  "mk-mi_coche-inv": {
+    "height": 32,
+    "pixelRatio": 2,
+    "width": 32,
+    "x": 418,
+    "y": 136
+  },
+  "mk-peligro": {
+    "height": 32,
+    "pixelRatio": 2,
+    "width": 32,
+    "x": 452,
+    "y": 136
+  },
+  "mk-peligro-inv": {
+    "height": 32,
+    "pixelRatio": 2,
+    "width": 32,
+    "x": 0,
+    "y": 162
+  },
+  "mk-pesca": {
+    "height": 32,
+    "pixelRatio": 2,
+    "width": 32,
+    "x": 34,
+    "y": 162
+  },
+  "mk-pesca-inv": {
+    "height": 32,
+    "pixelRatio": 2,
+    "width": 32,
+    "x": 68,
+    "y": 162
+  },
+  "mk-punto": {
+    "height": 32,
+    "pixelRatio": 2,
+    "width": 32,
+    "x": 102,
+    "y": 162
+  },
+  "mk-punto-inv": {
+    "height": 32,
+    "pixelRatio": 2,
+    "width": 32,
+    "x": 332,
+    "y": 170
+  },
+  "mk-tienda": {
+    "height": 32,
+    "pixelRatio": 2,
+    "width": 32,
+    "x": 298,
+    "y": 180
+  },
+  "mk-tienda-inv": {
+    "height": 32,
+    "pixelRatio": 2,
+    "width": 32,
+    "x": 230,
+    "y": 184
+  },
+  "pattern-arena": {
+    "height": 12,
+    "pixelRatio": 2,
+    "width": 12,
+    "x": 378,
+    "y": 78
+  },
+  "pattern-bosque": {
+    "height": 46,
+    "pixelRatio": 2,
+    "width": 52,
+    "x": 310,
+    "y": 0
+  },
+  "pattern-inver": {
+    "height": 18,
+    "pixelRatio": 2,
+    "width": 34,
+    "x": 0,
+    "y": 226
+  },
+  "pattern-olivar": {
+    "height": 14,
+    "pixelRatio": 2,
+    "width": 14,
+    "x": 332,
+    "y": 146
+  },
+  "pin-dest": {
+    "height": 80,
+    "pixelRatio": 2,
+    "width": 60,
+    "x": 248,
+    "y": 0
+  },
+  "poi-ayuntamiento": {
+    "height": 28,
+    "pixelRatio": 2,
+    "width": 28,
+    "x": 264,
+    "y": 184
+  },
+  "poi-ayuntamiento-on": {
+    "height": 28,
+    "pixelRatio": 2,
+    "width": 28,
+    "x": 136,
+    "y": 188
+  },
+  "poi-bus": {
+    "height": 28,
+    "pixelRatio": 2,
+    "width": 28,
+    "x": 166,
+    "y": 188
+  },
+  "poi-bus-on": {
+    "height": 28,
+    "pixelRatio": 2,
+    "width": 28,
+    "x": 196,
+    "y": 188
+  },
+  "poi-cafe": {
+    "height": 28,
+    "pixelRatio": 2,
+    "width": 28,
+    "x": 0,
+    "y": 196
+  },
+  "poi-cafe-on": {
+    "height": 28,
+    "pixelRatio": 2,
+    "width": 28,
+    "x": 30,
+    "y": 196
+  },
+  "poi-castillo": {
+    "height": 28,
+    "pixelRatio": 2,
+    "width": 28,
+    "x": 60,
+    "y": 196
+  },
+  "poi-castillo-on": {
+    "height": 28,
+    "pixelRatio": 2,
+    "width": 28,
+    "x": 90,
+    "y": 196
+  },
+  "poi-colegio": {
+    "height": 28,
+    "pixelRatio": 2,
+    "width": 28,
+    "x": 366,
+    "y": 170
+  },
+  "poi-colegio-on": {
+    "height": 28,
+    "pixelRatio": 2,
+    "width": 28,
+    "x": 396,
+    "y": 170
+  },
+  "poi-farmacia": {
+    "height": 28,
+    "pixelRatio": 2,
+    "width": 28,
+    "x": 426,
+    "y": 170
+  },
+  "poi-farmacia-on": {
+    "height": 28,
+    "pixelRatio": 2,
+    "width": 28,
+    "x": 456,
+    "y": 170
+  },
+  "poi-gasolinera": {
+    "height": 28,
+    "pixelRatio": 2,
+    "width": 28,
+    "x": 366,
+    "y": 200
+  },
+  "poi-gasolinera-on": {
+    "height": 28,
+    "pixelRatio": 2,
+    "width": 28,
+    "x": 332,
+    "y": 204
+  },
+  "poi-iglesia": {
+    "height": 28,
+    "pixelRatio": 2,
+    "width": 28,
+    "x": 264,
+    "y": 214
+  },
+  "poi-iglesia-on": {
+    "height": 28,
+    "pixelRatio": 2,
+    "width": 28,
+    "x": 294,
+    "y": 214
+  },
+  "poi-mercado": {
+    "height": 28,
+    "pixelRatio": 2,
+    "width": 28,
+    "x": 396,
+    "y": 200
+  },
+  "poi-mercado-on": {
+    "height": 28,
+    "pixelRatio": 2,
+    "width": 28,
+    "x": 426,
+    "y": 200
+  },
+  "poi-mirador": {
+    "height": 28,
+    "pixelRatio": 2,
+    "width": 28,
+    "x": 456,
+    "y": 200
+  },
+  "poi-mirador-on": {
+    "height": 28,
+    "pixelRatio": 2,
+    "width": 28,
+    "x": 362,
+    "y": 230
+  },
+  "poi-museo": {
+    "height": 28,
+    "pixelRatio": 2,
+    "width": 28,
+    "x": 324,
+    "y": 234
+  },
+  "poi-museo-on": {
+    "height": 28,
+    "pixelRatio": 2,
+    "width": 28,
+    "x": 392,
+    "y": 230
+  },
+  "poi-parking": {
+    "height": 28,
+    "pixelRatio": 2,
+    "width": 28,
+    "x": 422,
+    "y": 230
+  },
+  "poi-parking-on": {
+    "height": 28,
+    "pixelRatio": 2,
+    "width": 28,
+    "x": 452,
+    "y": 230
+  },
+  "poi-parque": {
+    "height": 28,
+    "pixelRatio": 2,
+    "width": 28,
+    "x": 482,
+    "y": 230
+  },
+  "poi-parque-on": {
+    "height": 28,
+    "pixelRatio": 2,
+    "width": 28,
+    "x": 354,
+    "y": 260
+  },
+  "poi-playa": {
+    "height": 28,
+    "pixelRatio": 2,
+    "width": 28,
+    "x": 384,
+    "y": 260
+  },
+  "poi-playa-on": {
+    "height": 28,
+    "pixelRatio": 2,
+    "width": 28,
+    "x": 414,
+    "y": 260
+  },
+  "poi-restaurante": {
+    "height": 28,
+    "pixelRatio": 2,
+    "width": 28,
+    "x": 444,
+    "y": 260
+  },
+  "poi-restaurante-on": {
+    "height": 28,
+    "pixelRatio": 2,
+    "width": 28,
+    "x": 474,
+    "y": 260
+  },
+  "poi-salud": {
+    "height": 28,
+    "pixelRatio": 2,
+    "width": 28,
+    "x": 120,
+    "y": 218
+  },
+  "poi-salud-on": {
+    "height": 28,
+    "pixelRatio": 2,
+    "width": 28,
+    "x": 150,
+    "y": 218
+  },
+  "poi-super": {
+    "height": 28,
+    "pixelRatio": 2,
+    "width": 28,
+    "x": 180,
+    "y": 218
+  },
+  "poi-super-on": {
+    "height": 28,
+    "pixelRatio": 2,
+    "width": 28,
+    "x": 210,
+    "y": 218
+  },
+  "puck": {
+    "height": 42,
+    "pixelRatio": 2,
+    "width": 42,
+    "x": 364,
+    "y": 0
+  },
+  "puck-cone": {
+    "height": 160,
+    "pixelRatio": 2,
+    "width": 160,
+    "x": 0,
+    "y": 0
+  },
+  "saved-casa": {
+    "height": 28,
+    "pixelRatio": 2,
+    "width": 28,
+    "x": 240,
+    "y": 244
+  },
+  "saved-star": {
+    "height": 28,
+    "pixelRatio": 2,
+    "width": 28,
+    "x": 270,
+    "y": 244
+  },
+  "saved-trabajo": {
+    "height": 28,
+    "pixelRatio": 2,
+    "width": 28,
+    "x": 300,
+    "y": 264
+  }
+}

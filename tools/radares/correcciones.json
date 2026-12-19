@@ -1,0 +1,9 @@
+{
+  "_leeme": "Correcciones de primera mano que mandan sobre DGT, Catalunya y OSM. Cada una cambia el límite de los radares fijos y de los tramos (por su inicio o su fin) a menos de radio_m del punto.",
+  "correcciones": [
+    {
+      "lat": 37.1698, "lon": -1.8370, "radio_m": 800, "limite": 90,
+      "nota": "Tramo de la A-370 (antes de un supermercado): la señal junto al radar pone 90; el 80 es el límite de la carretera en el puente de antes, y OSM se lo puso también al tramo (relaciones 20012342/20012343, 6-ene-2026). Visto por el cliente, 7-oct-2026."
+    }
+  ]
+}

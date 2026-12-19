@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Nombres de los 20 iconos de marcador propio (D-45, §8, G.2). Uno por MarkerIcon.key,
+     usados en la rejilla del editor de marcadores y como descripción de accesibilidad. -->
+<resources>
+    <string name="mk_punto">Punto</string>
+    <string name="mk_corazon">Corazón</string>
+    <string name="mk_banderin">Banderín</string>
+    <string name="mk_mi_coche">Mi coche</string>
+    <string name="mk_tienda">Tienda de campaña</string>
+    <string name="mk_cumbre">Cumbre</string>
+    <string name="mk_fuente">Fuente</string>
+    <string name="mk_arbol">Árbol</string>
+    <string name="mk_pesca">Pesca</string>
+    <string name="mk_barco">Barco</string>
+    <string name="mk_foto">Foto</string>
+    <string name="mk_cama">Cama</string>
+    <string name="mk_copa">Copa</string>
+    <string name="mk_compras">Compras</string>
+    <string name="mk_huella">Huella</string>
+    <string name="mk_grupo">Grupo</string>
+    <string name="mk_maletin">Maletín</string>
+    <string name="mk_llave">Llave</string>
+    <string name="mk_enchufe">Enchufe</string>
+    <string name="mk_peligro">Peligro</string>
+</resources>

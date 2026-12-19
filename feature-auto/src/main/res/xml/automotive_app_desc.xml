@@ -1,0 +1,8 @@
+<automotiveApp>
+    <uses name="template" />
+    <!-- EXPERIMENTO (17-oct): el validador de Android Auto decide POR PAQUETE
+         (CarProjectionValidator#isPackageAllowed3p) y «orígenes desconocidos» sí cubre las apps de multimedia,
+         aunque no las de plantilla. Declaramos también «media» (con CarMediaService) por si el permiso de
+         paquete desbloquea de paso el CarAppService. Si el veredicto no cambia, QUITAR esta línea y el servicio. -->
+    <uses name="media" />
+</automotiveApp>

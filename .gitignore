@@ -1,0 +1,36 @@
+# Gradle / Android
+.gradle/
+build/
+/local.properties
+.kotlin/
+*.iml
+.idea/
+captures/
+.externalNativeBuild/
+.cxx/
+.DS_Store
+
+# Glyph Developer Kit (AAR propietario de Nothing; descargar a mano, ver glyph-code/README.md)
+glyph-code/libs/*.aar
+
+# Claves
+keystore.properties
+*.jks
+*.keystore
+
+# Cerrojos entre agentes (D-40)
+.gradle-turno/
+.adb-turno/
+dist/
+
+__pycache__/
+*.pyc
+
+# Public repo: never commit local machine files, signing keys or build outputs
+local.properties
+keystore.properties
+*.jks
+*.keystore
+build/
+dist/
+.gradle/

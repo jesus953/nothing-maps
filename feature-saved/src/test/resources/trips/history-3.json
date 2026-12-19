@@ -1,0 +1,56 @@
+{
+  "version": 1,
+  "trips": [
+    {
+      "id": "trip-pie-1",
+      "mode": "PIE",
+      "startedAtMs": 1000000,
+      "endedAtMs": 1600000,
+      "arrived": true,
+      "destinationName": "Playa de los Muertos",
+      "track": "",
+      "distanceM": 3200.0,
+      "movingTimeS": 2400.0,
+      "elapsedS": 2600.0,
+      "avgSpeedKmh": 4.8,
+      "maxSpeedKmh": 6.1
+    },
+    {
+      "id": "trip-bici-1",
+      "mode": "BICI",
+      "startedAtMs": 2000000,
+      "endedAtMs": 2900000,
+      "arrived": true,
+      "destinationName": "Mirador de Cabo de Gata",
+      "track": "",
+      "distanceM": 12500.0,
+      "movingTimeS": 2700.0,
+      "elapsedS": 2900.0,
+      "avgSpeedKmh": 16.6,
+      "maxSpeedKmh": 34.2,
+      "elevation": {
+        "distancesM": [0.0, 500.0, 1000.0],
+        "heightsM": [10.0, 45.0, 30.0],
+        "minM": 10.0,
+        "maxM": 45.0,
+        "ascentM": 35.0,
+        "descentM": 15.0,
+        "maxGradePct": 8.5
+      }
+    },
+    {
+      "id": "trip-coche-1",
+      "mode": "COCHE",
+      "startedAtMs": 3000000,
+      "endedAtMs": 3500000,
+      "arrived": false,
+      "destinationName": "Nira",
+      "track": "",
+      "distanceM": 18000.0,
+      "movingTimeS": 900.0,
+      "elapsedS": 1000.0,
+      "avgSpeedKmh": 72.0,
+      "maxSpeedKmh": 95.0
+    }
+  ]
+}

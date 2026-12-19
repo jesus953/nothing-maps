@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nothing dark · banco de pruebas</title>
+<link rel="stylesheet" href="/vendor/maplibre-gl.css">
+<style>
+  html, body { margin: 0; height: 100%; background: #000000; }
+  #map { position: absolute; inset: 0; }
+</style>
+</head>
+<body>
+<div id="map"></div>
+<script type="module">
+import * as maplibregl from '/vendor/maplibre-gl.mjs';
+
+const q = new URLSearchParams(location.search);
+const num = (k, d) => (q.has(k) ? Number(q.get(k)) : d);
+const map = new maplibregl.Map({
+  container: 'map',
+  style: '/style.json',
+  center: [num('lon', -3.7035), num('lat', 40.4169)],
+  zoom: num('z', 16), bearing: num('bearing', 0), pitch: num('pitch', 0),
+  attributionControl: false, fadeDuration: 0, canvasContextAttributes: { preserveDrawingBuffer: true },
+});
+map.showCollisionBoxes = q.has('collision');
+window.map = map;
+window.nmErrors = [];
+map.on('error', (e) => { window.nmErrors.push(String(e.error && e.error.message || e.error || e)); console.error(e.error); });
+map.on('styleimagemissing', (e) => window.nmErrors.push('falta sprite: ' + e.id));
+
+// ---- Burbujas de ruta (§5): en la app las pinta T2.4 con Canvas; aquí, lo mismo en el navegador ----
+const PAL = { rojo: '#D71921', blanco: '#FFFFFF', g11: '#1C1C1C', g36: '#5C5C5C', g79: '#C9C9C9' };
+const fontReady = (async () => {
+  const f = new FontFace('Space Grotesk', 'url(/fuentes/space-grotesk-latin-600-normal.woff2)', { weight: '600' });
+  document.fonts.add(await f.load());
+})();
+const ICON = {
+  coche: 'M5 14.5 6.6 9.6A2 2 0 0 1 8.5 8.2H15.5A2 2 0 0 1 17.4 9.6L19 14.5M4.5 14.5H19.5V18H4.5ZM6.5 18V20M17.5 18V20',
+  pie: 'M13 4.5A1.3 1.3 0 1 1 13 4.51M11 21 12.5 15 10 12.5 11 8 14 9 15.5 12M9 12 11 8',
+  bici: 'M6 17.5A3.2 3.2 0 1 1 6 17.49M18 17.5A3.2 3.2 0 1 1 18 17.49M6 17.5 9.5 10H15L18 17.5M9 7H11M12 17.5 9.5 10',
+};
+async function bubble(id, text, mode, alt) {
+  await fontReady;
+  const r = window.devicePixelRatio, h = 26, pad = 9, ic = alt ? 0 : 16, gap = alt ? 0 : 5;
+  const c = document.createElement('canvas').getContext('2d');
+  c.font = '600 13px "Space Grotesk"';
+  const w = Math.ceil(pad * 2 + ic + gap + c.measureText(text).width);
+  const cv = document.createElement('canvas'); cv.width = Math.ceil(w * r); cv.height = Math.ceil(h * r);
+  const g = cv.getContext('2d'); g.scale(r, r);
+  g.beginPath(); g.roundRect(0.5, 0.5, w - 1, h - 1, 9);
+  g.fillStyle = alt ? PAL.g11 : PAL.rojo; g.fill();
+  if (alt) { g.strokeStyle = PAL.g36; g.lineWidth = 1; g.stroke(); }
+  if (!alt) {
+    g.save(); g.translate(pad, (h - ic) / 2); g.scale(ic / 24, ic / 24);
+    g.strokeStyle = PAL.blanco; g.lineWidth = 2; g.lineCap = 'round'; g.lineJoin = 'round';
+    g.stroke(new Path2D(ICON[mode])); g.restore();
+  }
+  g.font = '600 13px "Space Grotesk"'; g.fillStyle = alt ? PAL.g79 : PAL.blanco; g.textBaseline = 'middle';
+  g.fillText(text, pad + ic + gap, h / 2 + 0.5);
+  if (map.hasImage(id)) map.removeImage(id);
+  map.addImage(id, g.getImageData(0, 0, cv.width, cv.height), { pixelRatio: r });
+}
+
+window.nm = {
+  ready: new Promise((ok) => map.once('load', ok)),
+  async set(source, fc) { await this.ready; map.getSource(source).setData(fc); },
+  bubble,
+  async idle() {
+    await this.ready;
+    await new Promise((ok) => {
+      const check = () => (map.loaded() && map.areTilesLoaded() && !map.isMoving() ? ok() : map.once('idle', check));
+      map.triggerRepaint(); map.once('idle', check);
+    });
+    await document.fonts.ready;
+  },
+};
+</script>
+</body>
+</html>

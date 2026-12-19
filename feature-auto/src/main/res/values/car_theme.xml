@@ -1,0 +1,11 @@
+<resources>
+    <!-- D-33: el host pinta plantillas y tipografía; solo fijamos el color primario (rojo NColors)
+         y un secundario neutro (gris oscuro NColors.g14). Mismo valor en variante día/noche: el
+         tema de la app es siempre oscuro. -->
+    <style name="CarAppTheme">
+        <item name="carColorPrimary">#FFD71921</item>
+        <item name="carColorPrimaryDark">#FFD71921</item>
+        <item name="carColorSecondary">#FF232323</item>
+        <item name="carColorSecondaryDark">#FF232323</item>
+    </style>
+</resources>
