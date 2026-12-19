@@ -1,0 +1,810 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nothing Maps</title>
+<meta name="description" content="An unofficial, Nothing-inspired map app for Android and Android Auto, with its own OpenGL map engine and a neon retro-coastal skin.">
+<meta name="theme-color" content="#000000">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/doto-latin-full-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/space-grotesk-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<script>
+  (function () {
+    var d = document.documentElement, l = null;
+    try { l = localStorage.getItem('lang'); } catch (e) {}
+    if (l !== 'es' && l !== 'en') l = (navigator.language || '').toLowerCase().indexOf('es') === 0 ? 'es' : 'en';
+    d.lang = l; d.className += ' js';
+  })();
+</script>
+<style>
+  /* Fonts: SIL Open Font License 1.1, see fonts/OFL.txt. Served from this site only. */
+  @font-face { font-family: "Doto"; src: url(fonts/doto-latin-full-normal.woff2) format("woff2"); font-weight: 100 900; font-display: swap; }
+  @font-face { font-family: "Space Grotesk"; src: url(fonts/space-grotesk-latin-400-normal.woff2) format("woff2"); font-weight: 400; font-display: swap; }
+  @font-face { font-family: "Space Grotesk"; src: url(fonts/space-grotesk-latin-500-normal.woff2) format("woff2"); font-weight: 500; font-display: swap; }
+  @font-face { font-family: "Space Grotesk"; src: url(fonts/space-grotesk-latin-700-normal.woff2) format("woff2"); font-weight: 600 700; font-display: swap; }
+  @font-face { font-family: "Space Mono"; src: url(fonts/space-mono-latin-400-normal.woff2) format("woff2"); font-weight: 400; font-display: swap; }
+  @font-face { font-family: "Space Mono"; src: url(fonts/space-mono-latin-700-normal.woff2) format("woff2"); font-weight: 700; font-display: swap; }
+
+  :root {
+    --bg: #000; --bg2: #070707; --card: #0c0c0c; --card2: #111;
+    --line: #1e1e1e; --line2: #2e2e2e; --fg: #f4f4f4; --soft: #c9c9c9; --muted: #8f8f8f;
+    --red: #d71921; --red-t: #ff4d55; --neon: #ff5fae; --cyan: #22ddf2;
+    --dot: "Doto", "Space Mono", ui-monospace, monospace;
+    --sans: "Space Grotesk", system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+    --mono: "Space Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
+    --r: 22px; --pad: clamp(20px, 4vw, 40px);
+  }
+  html[lang="en"] [data-es], html[lang="es"] [data-en] { display: none !important; }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; scroll-padding-top: 72px; -webkit-text-size-adjust: 100%; }
+  body { margin: 0; background: var(--bg); color: var(--fg); font: 400 17px/1.6 var(--sans); -webkit-font-smoothing: antialiased; overflow-x: hidden; }
+  img, svg { display: block; max-width: 100%; }
+  a { color: inherit; text-decoration: underline; text-decoration-color: #555; text-underline-offset: 3px; text-decoration-thickness: 1px; transition: text-decoration-color .2s; }
+  a:hover { text-decoration-color: var(--fg); }
+  :focus-visible { outline: 2px solid var(--red-t); outline-offset: 3px; border-radius: 6px; }
+  ::selection { background: var(--red); color: #fff; }
+  b, strong { font-weight: 600; color: var(--fg); }
+  .wrap { max-width: 1200px; margin: 0 auto; padding: 0 var(--pad); }
+  .skip { position: absolute; left: 12px; top: -60px; z-index: 50; background: #fff; color: #000; padding: 10px 16px; border-radius: 999px; font: 700 13px var(--mono); text-decoration: none; }
+  .skip:focus { top: 12px; }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+  /* ---------- header ---------- */
+  header.top { position: sticky; top: 0; z-index: 20; background: rgba(0,0,0,.78); -webkit-backdrop-filter: blur(14px) saturate(140%); backdrop-filter: blur(14px) saturate(140%); border-bottom: 1px solid var(--line); }
+  header.top .wrap { display: flex; align-items: center; height: 60px; gap: 20px; }
+  .brand { display: flex; align-items: center; gap: 10px; text-decoration: none; font: 700 13px/1 var(--mono); letter-spacing: .2em; text-transform: uppercase; white-space: nowrap; }
+  .brand img { width: 26px; height: 26px; border-radius: 7px; box-shadow: 0 0 0 1px #262626; }
+  nav.main { display: flex; gap: 4px; margin-left: auto; }
+  nav.main a { text-decoration: none; color: var(--muted); font: 400 12px/1 var(--mono); letter-spacing: .12em; text-transform: uppercase; padding: 9px 11px; border-radius: 999px; transition: color .2s, background .2s; }
+  nav.main a:hover { color: var(--fg); background: #121212; }
+  .hdr-dl { display: none; margin-left: auto; text-decoration: none; font: 700 11px/1 var(--mono); letter-spacing: .12em; text-transform: uppercase; padding: 9px 14px; border-radius: 999px; background: #fff; color: #000; }
+  .lang { display: inline-flex; align-items: center; border: 1px solid var(--line2); border-radius: 999px; background: none; color: var(--muted); font: 400 11px/1 var(--mono); letter-spacing: .12em; padding: 3px; cursor: pointer; }
+  .lang span { padding: 6px 9px; border-radius: 999px; transition: background .2s, color .2s; }
+  html[lang="en"] .lang .l-en, html[lang="es"] .lang .l-es { background: #fff; color: #000; font-weight: 700; }
+  .lang:hover { border-color: #555; }
+
+  /* ---------- shared bits ---------- */
+  .kicker { display: flex; align-items: center; gap: 10px; font: 400 12px/1.2 var(--mono); letter-spacing: .22em; text-transform: uppercase; color: var(--muted); margin: 0; }
+  .kicker i, .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--red); display: inline-block; flex: none; }
+  .kicker .n { color: var(--fg); }
+  section { padding: clamp(72px, 10vw, 128px) 0; border-top: 1px solid var(--line); position: relative; }
+  h2 { font: 800 clamp(38px, 6.2vw, 76px)/.95 var(--dot); letter-spacing: -.01em; text-transform: uppercase; margin: 18px 0 18px; }
+  .intro { color: var(--soft); max-width: 640px; margin: 0 0 clamp(36px, 5vw, 56px); font-size: clamp(17px, 1.7vw, 19px); }
+  .grid-bg { background-image: radial-gradient(circle, #262626 1px, transparent 1.4px); background-size: 16px 16px; }
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 48px; padding: 12px 22px; border-radius: 999px; font: 700 13px/1 var(--mono); letter-spacing: .1em; text-transform: uppercase; text-decoration: none; border: 1px solid #fff; transition: transform .2s, background .2s, color .2s, box-shadow .2s; }
+  .btn svg { width: 16px; height: 16px; flex: none; }
+  .btn.primary { background: #fff; color: #000; }
+  .btn.primary:hover { background: #e6e6e6; box-shadow: 0 8px 30px rgba(255,255,255,.12); }
+  .btn.ghost { color: #fff; background: transparent; border-color: #444; }
+  .btn.ghost:hover { border-color: #fff; background: #0f0f0f; }
+  .btn.red { background: var(--red); border-color: var(--red); color: #fff; }
+  .btn.red:hover { background: #ec2a32; box-shadow: 0 10px 34px rgba(215,25,33,.35); }
+  .btn:active { transform: translateY(1px); }
+  code { font: 400 .86em var(--mono); background: #141414; border: 1px solid #262626; border-radius: 6px; padding: 1px 6px; }
+
+  /* ---------- hero ---------- */
+  .hero { position: relative; padding: clamp(56px, 9vw, 112px) 0 clamp(48px, 6vw, 80px); overflow: hidden; }
+  .hero::before { content: ""; position: absolute; inset: 0; background-image: radial-gradient(circle, #2b2b2b 1px, transparent 1.5px); background-size: 18px 18px; -webkit-mask-image: radial-gradient(ellipse 80% 70% at 70% 10%, #000 10%, transparent 70%); mask-image: radial-gradient(ellipse 80% 70% at 70% 10%, #000 10%, transparent 70%); pointer-events: none; }
+  .hero .wrap { position: relative; }
+  .hero-head { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 40px; align-items: end; }
+  h1 { font: 900 clamp(64px, 13.5vw, 184px)/.84 var(--dot); letter-spacing: -.02em; text-transform: uppercase; margin: 26px 0 30px; }
+  h1 .l { display: block; }
+  .pt { display: inline-block; width: .15em; height: .15em; border-radius: 50%; background: var(--red); margin-left: .08em; vertical-align: baseline; }
+  .foot-brand .word .pt { background: #3a1013; }
+  .lead { font-size: clamp(18px, 2vw, 22px); line-height: 1.5; color: var(--soft); max-width: 620px; margin: 0 0 34px; }
+  .cta { display: flex; flex-wrap: wrap; gap: 12px; }
+  .route { width: 100%; max-width: 440px; justify-self: end; margin-bottom: 40px; }
+  .route .rd { fill: #fff; }
+  .route .ring { fill: none; stroke: #fff; stroke-width: 5; }
+  .route .pin { fill: var(--red); }
+  .route .road { fill: none; stroke: #161616; stroke-width: 14; stroke-linecap: round; stroke-linejoin: round; }
+  .shot-hero { margin-top: clamp(48px, 6vw, 80px); position: relative; }
+  .bezel { position: relative; border-radius: 30px; padding: 10px; background: linear-gradient(180deg, #141414, #070707); border: 1px solid #262626; box-shadow: 0 60px 140px -40px rgba(255,95,174,.38), 0 30px 80px -30px rgba(62,59,160,.55); }
+  .bezel .shot { border-radius: 22px; }
+  .bezel-bar { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 4px 8px 12px; font: 400 11px/1 var(--mono); letter-spacing: .18em; text-transform: uppercase; color: var(--muted); }
+  .bezel-bar .live { display: inline-flex; align-items: center; gap: 8px; color: var(--fg); }
+  .bezel-bar .live .dot { animation: blink 2.4s infinite; }
+  @keyframes blink { 0%, 60%, 100% { opacity: 1; } 75% { opacity: .2; } }
+  button.shot { all: unset; display: block; position: relative; overflow: hidden; cursor: zoom-in; width: 100%; box-sizing: border-box; }
+  button.shot img { width: 100%; height: 100%; object-fit: cover; transition: transform .6s cubic-bezier(.2,.7,.2,1); }
+  button.shot:hover img { transform: scale(1.025); }
+  button.shot:focus-visible { outline: 2px solid var(--red-t); outline-offset: 3px; }
+
+  /* stats strip */
+  .stats { display: grid; grid-template-columns: repeat(4, 1fr); border: 1px solid var(--line); border-radius: var(--r); margin-top: clamp(40px, 5vw, 64px); background: rgba(8,8,8,.8); }
+  .stat { padding: 24px 26px; border-left: 1px solid var(--line); }
+  .stat:first-child { border-left: 0; }
+  .stat .big { font: 800 clamp(40px, 5vw, 60px)/1 var(--dot); display: flex; align-items: baseline; gap: 8px; }
+  .stat .big small { font: 700 12px var(--mono); letter-spacing: .14em; color: var(--red-t); }
+  .stat p { margin: 10px 0 0; color: var(--muted); font: 400 13px/1.45 var(--mono); }
+
+  /* ---------- features ---------- */
+  .features { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+  .card { position: relative; background: var(--card); border: 1px solid var(--line); border-radius: var(--r); padding: 28px; transition: border-color .3s, background .3s, transform .3s; }
+  .card:hover { border-color: #3a3a3a; background: #0f0f0f; }
+  .card .top { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 36px; }
+  .card .idx { font: 400 12px var(--mono); color: var(--muted); letter-spacing: .14em; }
+  .card h3 { font: 600 21px/1.25 var(--sans); margin: 0 0 10px; letter-spacing: -.01em; }
+  .card p { margin: 0; color: var(--muted); font-size: 16px; line-height: 1.55; }
+  .glyph { width: 50px; height: 50px; }
+  .glyph circle { fill: #1f1f1f; transition: fill .3s; }
+  .glyph circle.on { fill: #f4f4f4; }
+  .card:hover .glyph circle.on { fill: var(--red); }
+
+  /* ---------- skins ---------- */
+  .skins { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .skin { border-radius: var(--r); border: 1px solid var(--line); overflow: hidden; display: flex; flex-direction: column; }
+  .skin .pic { aspect-ratio: 1816/1056; overflow: hidden; border-bottom: 1px solid rgba(255,255,255,.08); }
+  .skin .pic img { width: 100%; height: 100%; object-fit: cover; }
+  .skin .body { padding: 28px; display: flex; flex-direction: column; gap: 14px; flex: 1; }
+  .skin h3 { font: 800 clamp(30px, 3.4vw, 42px)/1 var(--dot); text-transform: uppercase; margin: 0; }
+  .skin p { margin: 0; color: #dcdcdc; }
+  .skin .tag { font: 400 11px var(--mono); letter-spacing: .18em; text-transform: uppercase; color: rgba(255,255,255,.6); }
+  .skin.nothing { background: #0a0a0a; }
+  .skin.neon { background: linear-gradient(150deg, #1b1c3a 0%, #2f2d86 55%, #7c3d8f 100%); border-color: #3a3870; }
+  .swatch { display: flex; gap: 8px; margin-top: auto; padding-top: 10px; }
+  .swatch i { width: 24px; height: 24px; border-radius: 50%; border: 1px solid rgba(255,255,255,.22); }
+
+  /* ---------- gallery ---------- */
+  .gallery { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+  .gallery figure { margin: 0; position: relative; border-radius: 18px; overflow: hidden; border: 1px solid var(--line); background: var(--card); aspect-ratio: 1816/1056; }
+  .gallery figure.big { grid-column: span 2; grid-row: span 2; aspect-ratio: auto; }
+  .gallery button.shot { height: 100%; }
+  .gallery figcaption { position: absolute; right: 10px; bottom: 10px; pointer-events: none; font: 400 11px/1 var(--mono); letter-spacing: .12em; text-transform: uppercase; color: #fff; background: rgba(0,0,0,.66); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); padding: 7px 10px; border-radius: 999px; border: 1px solid rgba(255,255,255,.12); }
+  .video { margin-top: 14px; position: relative; border: 1px dashed #333; border-radius: var(--r); min-height: 260px; display: grid; place-items: center; text-align: center; padding: 40px 24px; overflow: hidden; }
+  .video .in { position: relative; display: grid; justify-items: center; gap: 14px; }
+  .video .soon { font: 800 clamp(30px, 4.4vw, 52px)/1 var(--dot); text-transform: uppercase; }
+  .video p { margin: 0; color: var(--muted); font: 400 14px/1.5 var(--mono); max-width: 460px; }
+  .video .glyph { width: 46px; height: 46px; }
+  .video .glyph circle.on { fill: var(--red); }
+
+  /* ---------- download / editions ---------- */
+  .editions { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; align-items: stretch; }
+  .ed { position: relative; border-radius: 26px; border: 1px solid var(--line2); background: var(--card); padding: clamp(24px, 3vw, 36px); display: flex; flex-direction: column; overflow: hidden; }
+  .ed.basic { border-color: #4a4a4a; background: linear-gradient(180deg, #121212, #0a0a0a); }
+  .ed.complete::before { content: ""; position: absolute; inset: 0; background-image: radial-gradient(circle, #232323 1px, transparent 1.4px); background-size: 14px 14px; -webkit-mask-image: linear-gradient(200deg, #000, transparent 60%); mask-image: linear-gradient(200deg, #000, transparent 60%); pointer-events: none; }
+  .ed > * { position: relative; }
+  .ed-top { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 30px; flex-wrap: wrap; }
+  .pill { display: inline-flex; align-items: center; gap: 8px; font: 700 11px/1 var(--mono); letter-spacing: .14em; text-transform: uppercase; padding: 8px 12px; border-radius: 999px; border: 1px solid var(--line2); color: var(--soft); white-space: nowrap; }
+  .pill.red { background: var(--red); border-color: var(--red); color: #fff; }
+  .ed-code { font: 400 11px var(--mono); letter-spacing: .18em; color: var(--muted); text-transform: uppercase; }
+  .ed-name { margin: 0 0 6px; font: 600 clamp(26px, 2.6vw, 32px)/1.1 var(--sans); letter-spacing: -.015em; }
+  .ed-name .dt { display: block; font: 900 clamp(44px, 5.2vw, 70px)/.9 var(--dot); text-transform: uppercase; letter-spacing: -.01em; margin-top: 8px; }
+  .ed-sub { color: var(--soft); margin: 14px 0 24px; }
+  .ticks { list-style: none; margin: 0 0 30px; padding: 0; display: grid; gap: 0; border-top: 1px solid var(--line); }
+  .ticks li { display: flex; gap: 14px; align-items: baseline; padding: 13px 0; border-bottom: 1px solid var(--line); font-size: 15.5px; color: var(--soft); }
+  .ticks li::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: #fff; flex: none; transform: translateY(-2px); }
+  .ticks li.x::before { background: var(--red); box-shadow: 0 0 0 4px rgba(215,25,33,.18); }
+  .ticks li.x b { color: #fff; }
+  .ed-foot { margin-top: auto; display: grid; gap: 14px; }
+  .ed-foot .btn { width: 100%; }
+  .file { font: 400 12px var(--mono); color: var(--muted); text-align: center; margin: 0; letter-spacing: .04em; }
+  .badge { display: inline-flex; align-items: center; justify-content: center; gap: 10px; border: 1px dashed #3a3a3a; border-radius: 999px; padding: 10px 14px; font: 400 12px/1.3 var(--mono); color: var(--muted); text-align: center; }
+  .badge .dot { background: #5a5a5a; }
+  .warn-mini { display: flex; gap: 10px; align-items: center; justify-content: center; text-align: center; border: 1px dashed rgba(215,25,33,.5); border-radius: 999px; padding: 10px 14px; font: 400 12px/1.3 var(--mono); color: var(--muted); margin: 0; }
+  .warn-mini a { color: var(--soft); }
+
+  /* comparison table */
+  .compare-wrap { margin-top: 14px; border: 1px solid var(--line); border-radius: var(--r); overflow: hidden; }
+  table.compare { width: 100%; border-collapse: collapse; font-size: 15px; }
+  .compare th, .compare td { text-align: left; padding: 15px 20px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  .compare tr:last-child th, .compare tr:last-child td { border-bottom: 0; }
+  .compare thead th { font: 400 11px/1.3 var(--mono); letter-spacing: .16em; text-transform: uppercase; color: var(--muted); background: #080808; }
+  .compare tbody th { font-weight: 500; color: var(--fg); width: 38%; }
+  .compare td { color: var(--soft); width: 31%; }
+  .compare td.yes::before { content: ""; display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: #fff; vertical-align: middle; }
+  .compare td.no { color: #555; }
+  .compare td.hl { color: #fff; }
+  .compare td.hl::before { content: ""; display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: var(--red); margin-right: 10px; vertical-align: 1px; }
+
+  /* extras */
+  .sub-h { display: flex; align-items: center; gap: 14px; margin: clamp(56px, 7vw, 88px) 0 22px; font: 400 12px var(--mono); letter-spacing: .22em; text-transform: uppercase; color: var(--muted); }
+  .sub-h::after { content: ""; flex: 1; height: 1px; background: var(--line); }
+  .extras { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .extra { border: 1px solid var(--line); border-radius: var(--r); padding: clamp(24px, 3vw, 34px); background: var(--bg2); display: flex; flex-direction: column; gap: 14px; }
+  .extra h3 { font: 800 clamp(30px, 3.2vw, 40px)/1 var(--dot); text-transform: uppercase; margin: 6px 0 0; }
+  .extra p { margin: 0; color: var(--soft); }
+  .extra .fine { font: 400 13px/1.6 var(--mono); color: var(--muted); border-top: 1px solid var(--line); padding-top: 14px; margin-top: auto; }
+  .wave { display: flex; align-items: center; gap: 5px; height: 46px; }
+  .wave i { width: 6px; border-radius: 3px; background: #2c2c2c; height: 20%; }
+  .wave i.on { background: #f4f4f4; }
+  .wave i.r { background: var(--red); }
+  .js .wave.go i.on, .js .wave.go i.r { animation: eq 1.6s ease-in-out infinite; transform-origin: center; }
+  @keyframes eq { 0%, 100% { transform: scaleY(1); } 50% { transform: scaleY(.55); } }
+  .taps { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; font: 400 12px/1 var(--mono); letter-spacing: .1em; text-transform: uppercase; color: var(--soft); min-height: 46px; }
+  .taps .path { border: 1px solid var(--line2); border-radius: 999px; padding: 9px 13px; white-space: nowrap; }
+  .taps .seven { display: inline-flex; gap: 6px; align-items: center; }
+  .taps .seven i { width: 9px; height: 9px; border-radius: 50%; background: #f4f4f4; }
+  .taps .seven i:last-child { background: var(--red); }
+  .taps .x7 { color: var(--muted); }
+  .parked { display: flex; gap: 14px; align-items: flex-start; border: 1px solid rgba(215,25,33,.55); background: rgba(215,25,33,.07); border-radius: 16px; padding: 14px 16px; }
+  .parked .p { flex: none; width: 34px; height: 34px; border-radius: 9px; border: 2px solid var(--red-t); display: grid; place-items: center; font: 900 20px/1 var(--dot); color: var(--red-t); }
+  .parked p { font-size: 15px; color: var(--soft); }
+  .parked b { color: #fff; }
+  .note { margin-top: 14px; display: grid; grid-template-columns: auto 1fr; gap: 18px; align-items: start; border: 1px solid var(--line2); border-radius: var(--r); padding: clamp(20px, 3vw, 28px); background: #090909; }
+  .note .bang { width: 40px; height: 40px; border-radius: 50%; border: 1px solid var(--red); display: grid; place-items: center; font: 900 22px/1 var(--dot); color: var(--red-t); }
+  .note h4 { margin: 2px 0 8px; font: 700 12px var(--mono); letter-spacing: .18em; text-transform: uppercase; }
+  .note p { margin: 0; color: var(--soft); font-size: 16px; }
+  .note p + p { margin-top: 10px; }
+  .links { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 26px; align-items: center; }
+  .links .same { flex: 1 1 360px; margin: 0; color: var(--muted); font-size: 15px; }
+  .lnk { display: inline-flex; align-items: center; gap: 8px; text-decoration: none; border: 1px solid var(--line2); border-radius: 999px; padding: 11px 16px; font: 400 12px/1 var(--mono); letter-spacing: .12em; text-transform: uppercase; transition: border-color .2s, background .2s; }
+  .lnk:hover { border-color: #fff; background: #0f0f0f; }
+  .lnk svg { width: 14px; height: 14px; }
+
+  /* ---------- install ---------- */
+  .callout { position: relative; display: grid; grid-template-columns: auto 1fr; gap: clamp(16px, 3vw, 28px); align-items: center; border: 1px solid var(--red); background: radial-gradient(120% 140% at 0% 0%, rgba(215,25,33,.22), rgba(215,25,33,.05) 60%); border-radius: 26px; padding: clamp(22px, 3.5vw, 36px); margin: 0 0 14px; }
+  .callout .must { font: 900 clamp(34px, 5vw, 60px)/.9 var(--dot); color: var(--red-t); text-transform: uppercase; }
+  .callout h3 { margin: 0 0 8px; font: 700 13px var(--mono); letter-spacing: .18em; text-transform: uppercase; color: #fff; }
+  .callout p { margin: 0; color: #e8e8e8; font-size: clamp(16px, 1.6vw, 18px); }
+  .callout p + p { margin-top: 8px; color: var(--soft); font-size: 15.5px; }
+  ol.steps { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; counter-reset: s; }
+  ol.steps li { counter-increment: s; background: var(--card); border: 1px solid var(--line); border-radius: var(--r); padding: 24px; color: var(--soft); font-size: 15.5px; }
+  ol.steps li::before { content: counter(s, decimal-leading-zero); display: block; font: 900 46px/1 var(--dot); color: var(--fg); margin-bottom: 20px; }
+  ol.steps li.key { border-color: rgba(215,25,33,.6); }
+  ol.steps li.key::before { color: var(--red-t); }
+
+  /* ---------- build ---------- */
+  .build { display: grid; grid-template-columns: 1fr 1.4fr; gap: clamp(24px, 4vw, 56px); align-items: start; }
+  .build p { color: var(--soft); margin: 0 0 14px; }
+  .term { border: 1px solid var(--line2); border-radius: var(--r); overflow: hidden; background: #070707; }
+  .term .bar { display: flex; gap: 7px; align-items: center; padding: 12px 16px; border-bottom: 1px solid var(--line); }
+  .term .bar i { width: 9px; height: 9px; border-radius: 50%; background: #2a2a2a; }
+  .term .bar i:first-child { background: var(--red); }
+  .term .bar span { margin-left: auto; font: 400 11px var(--mono); letter-spacing: .14em; color: var(--muted); text-transform: uppercase; }
+  .term pre { margin: 0; padding: 20px; overflow-x: auto; font: 400 13.5px/1.8 var(--mono); color: #e6e6e6; }
+  .term .c { color: #6a6a6a; }
+  .term .p { color: var(--red-t); user-select: none; }
+
+  /* ---------- footer ---------- */
+  footer { border-top: 1px solid var(--line); padding: clamp(56px, 7vw, 88px) 0 48px; color: var(--muted); font-size: 14px; position: relative; overflow: hidden; }
+  .foot-grid { display: grid; grid-template-columns: 1.1fr 2fr; gap: 40px; }
+  .foot-brand .word { font: 900 clamp(48px, 7vw, 84px)/.86 var(--dot); color: #1d1d1d; text-transform: uppercase; margin-top: 20px; user-select: none; }
+  .foot-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 28px 40px; }
+  .foot-cols h4 { margin: 0 0 10px; font: 700 11px var(--mono); letter-spacing: .18em; text-transform: uppercase; color: var(--fg); }
+  .foot-cols p { margin: 0 0 8px; line-height: 1.6; }
+  .foot-cols a { color: var(--soft); }
+  .foot-bottom { margin-top: 48px; padding-top: 22px; border-top: 1px solid var(--line); display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px; font: 400 12px var(--mono); letter-spacing: .06em; }
+  .foot-bottom .ok { display: inline-flex; align-items: flex-start; gap: 8px; color: var(--soft); }
+  .foot-bottom .ok .dot { margin-top: .45em; }
+
+  /* ---------- lightbox ---------- */
+  .lb { position: fixed; inset: 0; z-index: 60; background: rgba(0,0,0,.96); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); display: none; grid-template-rows: auto 1fr auto; padding: 16px; }
+  .lb.on { display: grid; }
+  .lb-top { display: flex; justify-content: space-between; align-items: center; gap: 12px; color: var(--muted); font: 400 12px var(--mono); letter-spacing: .14em; text-transform: uppercase; }
+  .lb-count { font: 800 22px/1 var(--dot); color: #fff; letter-spacing: .04em; }
+  .lb-stage { display: grid; place-items: center; min-height: 0; padding: 14px 0; }
+  .lb-stage img { max-width: 100%; max-height: 100%; border-radius: 14px; box-shadow: 0 30px 100px rgba(0,0,0,.6); object-fit: contain; min-height: 0; }
+  .lb-bottom { display: flex; justify-content: center; align-items: center; gap: 14px; }
+  .lb-cap { font: 400 12px var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--soft); min-width: 0; text-align: center; flex: 1; max-width: 520px; }
+  .ib { width: 48px; height: 48px; border-radius: 50%; border: 1px solid #3a3a3a; background: #0c0c0c; color: #fff; display: grid; place-items: center; cursor: pointer; flex: none; transition: border-color .2s, background .2s; }
+  .ib:hover { border-color: #fff; background: #161616; }
+  .ib svg { width: 18px; height: 18px; }
+
+  /* ---------- reveal ---------- */
+  .js .rv { opacity: 0; transform: translateY(22px); transition: opacity .8s cubic-bezier(.2,.7,.2,1), transform .8s cubic-bezier(.2,.7,.2,1); transition-delay: var(--d, 0s); }
+  .js .rv.in { opacity: 1; transform: none; }
+  .route .rd, .route .pin-g { opacity: 1; }
+  .js .route.go .rd { animation: pop .5s backwards; animation-delay: calc(var(--i) * 70ms + .3s); }
+  .js .route.go .pin-g { animation: drop .7s cubic-bezier(.3,1.6,.5,1) backwards; animation-delay: 1.4s; transform-box: fill-box; transform-origin: 50% 100%; }
+  @keyframes pop { from { opacity: 0; transform: scale(.2); } to { opacity: 1; transform: none; } }
+  .route .rd { transform-box: fill-box; transform-origin: center; }
+  @keyframes drop { from { opacity: 0; transform: translateY(-30px); } to { opacity: 1; transform: none; } }
+
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    *, *::before, *::after { animation: none !important; transition: none !important; }
+    .js .rv { opacity: 1; transform: none; }
+    button.shot:hover img { transform: none; }
+  }
+
+  /* ---------- responsive ---------- */
+  @media (max-width: 1100px) {
+    .hero-head { grid-template-columns: 1fr; }
+    .route { display: none; }
+    nav.main a.opt { display: none; }
+    .features { grid-template-columns: 1fr 1fr; }
+    ol.steps { grid-template-columns: 1fr 1fr; }
+  }
+  @media (max-width: 900px) {
+    nav.main { display: none; }
+    .hdr-dl { display: inline-flex; }
+    .hero-head { grid-template-columns: 1fr; }
+    .stats { grid-template-columns: 1fr 1fr; }
+    .stat:nth-child(3) { border-left: 0; }
+    .stat:nth-child(n+3) { border-top: 1px solid var(--line); }
+    .skins, .editions, .extras, .build { grid-template-columns: 1fr; }
+    .gallery { grid-template-columns: 1fr 1fr; }
+    .gallery figure.big { grid-column: span 2; grid-row: auto; aspect-ratio: 1816/1056; }
+    .gallery figure:last-child { grid-column: span 2; }
+    .foot-grid { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 620px) {
+    body { font-size: 16px; }
+    .features, ol.steps, .foot-cols { grid-template-columns: 1fr; }
+    .gallery { grid-template-columns: 1fr; }
+    .gallery figure.big, .gallery figure:last-child { grid-column: auto; }
+    .card .top { margin-bottom: 24px; }
+    .stat { padding: 18px 18px; }
+    .callout { grid-template-columns: 1fr; }
+    h1 { font-size: 19.5vw; }
+    ol.steps li { display: grid; grid-template-columns: auto 1fr; gap: 18px; align-items: start; padding: 20px; }
+    ol.steps li::before { font-size: 34px; margin: 0; }
+    .foot-brand .word { display: none; }
+    .cta .btn { flex: 1 1 100%; }
+    .compare th, .compare td { padding: 12px 12px; font-size: 13.5px; }
+    .compare thead th { font-size: 10px; letter-spacing: .1em; }
+    .compare tbody th { width: 34%; }
+    .note { grid-template-columns: 1fr; }
+    .bezel { padding: 6px; border-radius: 20px; }
+    .bezel .shot { border-radius: 15px; }
+    .bezel-bar { font-size: 9.5px; letter-spacing: .12em; padding: 4px 6px 10px; }
+    .lb { padding: 10px; }
+    .kicker { letter-spacing: .16em; }
+    .foot-bottom { font-size: 10.5px; letter-spacing: 0; }
+    .badge, .warn-mini { font-size: 11px; letter-spacing: 0; padding: 10px 12px; }
+    .brand { letter-spacing: .14em; }
+  }
+  @media (max-width: 380px) {
+    header.top .brand span { display: none; }
+  }
+</style>
+</head>
+<body>
+<a class="skip" href="#main"><span data-en>Skip to content</span><span data-es>Saltar al contenido</span></a>
+
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="#top"><img src="icon.svg" width="26" height="26" alt=""><span>Nothing Maps</span></a>
+    <nav class="main" aria-label="Main">
+      <a href="#features"><span data-en>Features</span><span data-es>Funciones</span></a>
+      <a href="#skins" class="opt">Skins</a>
+      <a href="#gallery"><span data-en>Gallery</span><span data-es>Galería</span></a>
+      <a href="#download"><span data-en>Download</span><span data-es>Descargar</span></a>
+      <a href="#install"><span data-en>Install</span><span data-es>Instalar</span></a>
+      <a href="#build" class="opt"><span data-en>Build</span><span data-es>Compilar</span></a>
+    </nav>
+    <a class="hdr-dl" href="#download"><span data-en>Download</span><span data-es>Descargar</span></a>
+    <button class="lang" id="lang" type="button" aria-label="Cambiar a español" data-es-label="Switch to English"><span class="l-en" lang="en">EN</span><span class="l-es" lang="es">ES</span></button>
+  </div>
+</header>
+
+<main id="main">
+  <!-- ======================= HERO ======================= -->
+  <div class="hero" id="top">
+    <div class="wrap">
+      <div class="hero-head">
+        <div>
+          <p class="kicker rv"><i></i><span data-en>Android · Android Auto · Open source</span><span data-es>Android · Android Auto · Código abierto</span></p>
+          <h1 class="rv" style="--d:.08s"><span class="l">Nothing</span><span class="l">Maps<span class="pt" aria-hidden="true"></span></span></h1>
+          <p class="lead rv" style="--d:.16s">
+            <span data-en>A minimal, Nothing-inspired map app for your phone and your car — with its own OpenGL map engine, a neon retro-coastal skin, and a sky that follows the real time of day and weather.</span>
+            <span data-es>Una app de mapas minimalista inspirada en Nothing, para el móvil y el coche: con su propio motor de mapas en OpenGL, una skin neón de costa retro y un cielo que sigue la hora y el tiempo reales.</span>
+          </p>
+          <div class="cta rv" style="--d:.24s">
+            <a class="btn primary" href="#download"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2v10M3.5 7.5 8 12l4.5-4.5M3 14.5h10" fill="none" stroke="currentColor" stroke-width="1.8"/></svg><span data-en>Download APK</span><span data-es>Descargar APK</span></a>
+            <a class="btn ghost" href="https://github.com/jesus953/nothing-maps"><span data-en>Source on GitHub</span><span data-es>Código en GitHub</span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 11.5 11.5 4.5M5.5 4.5h6v6" fill="none" stroke="currentColor" stroke-width="1.8"/></svg></a>
+          </div>
+        </div>
+        <svg class="route" id="route" viewBox="0 0 440 300" aria-hidden="true"></svg>
+      </div>
+
+      <div class="shot-hero rv" style="--d:.3s">
+        <div class="bezel">
+          <div class="bezel-bar" aria-hidden="true"><span class="live"><i class="dot"></i>Android Auto</span><span>Neon Coast · <span data-en>Night</span><span data-es>Noche</span></span></div>
+          <button class="shot" type="button" data-lb>
+            <img src="screenshots/aa-neoncoast-night-route.webp" width="1816" height="1056" fetchpriority="high"
+                 alt="Neon Coast skin at night in Android Auto, with a pink route and the next-turn card"
+                 data-es-alt="La skin Neon Coast de noche en Android Auto, con la ruta rosa y la tarjeta del próximo giro"
+                 data-cap-en="Neon Coast · night route" data-cap-es="Neon Coast · ruta de noche">
+          </button>
+        </div>
+      </div>
+
+      <div class="stats rv">
+        <div class="stat"><div class="big">60<small>FPS</small></div><p><span data-en>steady in Android Auto</span><span data-es>estables en Android Auto</span></p></div>
+        <div class="stat"><div class="big">3D</div><p><span data-en>buildings &amp; chase camera</span><span data-es>edificios y cámara de persecución</span></p></div>
+        <div class="stat"><div class="big">18</div><p><span data-en>hand-drawn place icons</span><span data-es>iconos de lugares a mano</span></p></div>
+        <div class="stat"><div class="big">02</div><p><span data-en>skins, switch any time</span><span data-es>skins, cámbialas cuando quieras</span></p></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================= FEATURES ======================= -->
+  <section id="features">
+    <div class="wrap">
+      <p class="kicker rv"><i></i><span class="n">01</span><span data-en>Features</span><span data-es>Funciones</span></p>
+      <h2 class="rv"><span data-en>What it does</span><span data-es>Qué hace</span></h2>
+      <div class="features">
+        <div class="card rv"><div class="top"><svg class="glyph" data-g="nav" aria-hidden="true"></svg><span class="idx">A</span></div><h3>Android Auto</h3><p><span data-en>Full turn-by-turn navigation on the car screen: maneuver card, “then…” hint, arrival time, and settings and exit always one tap away.</span><span data-es>Navegación giro a giro en la pantalla del coche: tarjeta de maniobra, aviso de «luego…», hora de llegada, y ajustes y salir siempre a un toque.</span></p></div>
+        <div class="card rv" style="--d:.06s"><div class="top"><svg class="glyph" data-g="city" aria-hidden="true"></svg><span class="idx">B</span></div><h3><span data-en>Own map engine</span><span data-es>Motor propio</span></h3><p><span data-en>OpenGL ES 3.0 renderer with its own vector-tile decoder, 3D buildings, chase camera, MSAA and fog — holding 60 fps in Android Auto.</span><span data-es>Renderizado en OpenGL ES 3.0 con su propio decodificador de teselas vectoriales, edificios 3D, cámara de persecución, MSAA y niebla, a 60 fps estables en Android Auto.</span></p></div>
+        <div class="card rv" style="--d:.12s"><div class="top"><svg class="glyph" data-g="sun" aria-hidden="true"></svg><span class="idx">C</span></div><h3><span data-en>Living sky</span><span data-es>Cielo vivo</span></h3><p><span data-en>The palette follows the sun’s real position — dawn, day, dusk, night — and the current weather: clouds, fog and rain with particles.</span><span data-es>La paleta sigue la posición real del sol (amanecer, día, atardecer, noche) y el tiempo actual: nubes, niebla y lluvia con partículas.</span></p></div>
+        <div class="card rv"><div class="top"><svg class="glyph" data-g="phone" aria-hidden="true"></svg><span class="idx">D</span></div><h3><span data-en>Phone app</span><span data-es>App del móvil</span></h3><p><span data-en>Search, route planning, walking and cycling recordings, and the same skins on the phone, switchable at any time.</span><span data-es>Búsqueda, planificación de rutas, grabación a pie y en bici, y las mismas skins en el móvil, intercambiables cuando quieras.</span></p></div>
+        <div class="card rv" style="--d:.06s"><div class="top"><svg class="glyph" data-g="pin" aria-hidden="true"></svg><span class="idx">E</span></div><h3><span data-en>Own icons</span><span data-es>Iconos propios</span></h3><p><span data-en>18 hand-drawn place icons with no third-party artwork. Important places stay pinned to the screen edge when off-view.</span><span data-es>18 iconos de lugares dibujados a mano, sin material de terceros. Los importantes se quedan anclados al borde cuando salen de la vista.</span></p></div>
+        <div class="card rv" style="--d:.12s"><div class="top"><svg class="glyph" data-g="play" aria-hidden="true"></svg><span class="idx">F</span></div><h3><span data-en>Demo mode</span><span data-es>Modo demo</span></h3><p><span data-en>A self-driving demo route to preview any skin on the car screen while parked.</span><span data-es>Una ruta de demostración que se conduce sola para ver cualquier skin en la pantalla del coche con el coche parado.</span></p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ======================= SKINS ======================= -->
+  <section id="skins">
+    <div class="wrap">
+      <p class="kicker rv"><i></i><span class="n">02</span>Skins</p>
+      <h2 class="rv"><span data-en>Two moods</span><span data-es>Dos estilos</span></h2>
+      <p class="intro rv"><span data-en>Pick a look from the settings button, on the phone or in the car. The map, the route and the sky all change with it.</span><span data-es>Elige el aspecto desde el botón de ajustes, en el móvil o en el coche. El mapa, la ruta y el cielo cambian con él.</span></p>
+      <div class="skins">
+        <article class="skin nothing rv">
+          <div class="pic"><img loading="lazy" src="screenshots/aa-nothing-world-idle.webp" width="1816" height="1056" alt="Nothing skin: a monochrome world map on the Android Auto home screen" data-es-alt="Skin Nothing: un mapamundi monocromo en la pantalla de inicio de Android Auto"></div>
+          <div class="body">
+            <span class="tag"><span data-en>Default</span><span data-es>De serie</span></span>
+            <h3>Nothing</h3>
+            <p><span data-en>Monochrome, dotted, calm. The default.</span><span data-es>Monocromo, de puntos, tranquilo. La de serie.</span></p>
+            <div class="swatch" aria-hidden="true"><i style="background:#000"></i><i style="background:#2a2a2a"></i><i style="background:#8a8a8a"></i><i style="background:#f2f2f2"></i><i style="background:#d71921"></i></div>
+          </div>
+        </article>
+        <article class="skin neon rv" style="--d:.08s">
+          <div class="pic"><img loading="lazy" src="screenshots/aa-neoncoast-dusk-route.webp" width="1816" height="1056" alt="Neon Coast skin at dusk with a route" data-es-alt="Skin Neon Coast al atardecer con una ruta"></div>
+          <div class="body">
+            <span class="tag"><span data-en>Retro coastal</span><span data-es>Costa retro</span></span>
+            <h3>Neon Coast</h3>
+            <p><span data-en>A translucent, retro-coastal minimap with a flat neon route, 3D blocks and a sky that changes all day long.</span><span data-es>Un minimapa translúcido de costa retro, con ruta neón plana, bloques 3D y un cielo que cambia durante todo el día.</span></p>
+            <div class="swatch" aria-hidden="true"><i style="background:#25264a"></i><i style="background:#3e3ba0"></i><i style="background:#1e7f74"></i><i style="background:#ff5fae"></i><i style="background:#22ddf2"></i></div>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- ======================= GALLERY ======================= -->
+  <section id="gallery">
+    <div class="wrap">
+      <p class="kicker rv"><i></i><span class="n">03</span><span data-en>Gallery</span><span data-es>Galería</span></p>
+      <h2 class="rv"><span data-en>On the car screen</span><span data-es>En la pantalla del coche</span></h2>
+      <p class="intro rv"><span data-en>Real captures from Android Auto. Tap any of them to enlarge.</span><span data-es>Capturas reales de Android Auto. Toca cualquiera para ampliarla.</span></p>
+      <div class="gallery">
+        <figure class="big rv"><button class="shot" type="button" data-lb><img loading="lazy" src="screenshots/aa-neoncoast-day-route.webp" width="1816" height="1056" alt="Neon Coast by day with route" data-es-alt="Neon Coast de día con ruta" data-cap-en="Neon Coast · day" data-cap-es="Neon Coast · día"></button><figcaption><span data-en>Neon Coast · day</span><span data-es>Neon Coast · día</span></figcaption></figure>
+        <figure class="rv" style="--d:.1s"><button class="shot" type="button" data-lb><img loading="lazy" src="screenshots/aa-neoncoast-night-controls.webp" width="1816" height="1056" alt="Neon Coast at night with on-screen controls" data-es-alt="Neon Coast de noche con los controles en pantalla" data-cap-en="Neon Coast · night" data-cap-es="Neon Coast · noche"></button><figcaption><span data-en>Night</span><span data-es>Noche</span></figcaption></figure>
+        <figure class="rv" style="--d:.05s"><button class="shot" type="button" data-lb><img loading="lazy" src="screenshots/aa-neoncoast-night-rain.webp" width="1816" height="1056" alt="Neon Coast at night in the rain" data-es-alt="Neon Coast de noche con lluvia" data-cap-en="Rain at night" data-cap-es="Lluvia de noche"></button><figcaption><span data-en>Rain at night</span><span data-es>Lluvia de noche</span></figcaption></figure>
+        <figure class="rv" style="--d:.1s"><button class="shot" type="button" data-lb><img loading="lazy" src="screenshots/aa-neoncoast-day-rain.webp" width="1816" height="1056" alt="Neon Coast in daytime rain" data-es-alt="Neon Coast con lluvia de día" data-cap-en="Rain by day" data-cap-es="Lluvia de día"></button><figcaption><span data-en>Rain by day</span><span data-es>Lluvia de día</span></figcaption></figure>
+        <figure class="rv"><button class="shot" type="button" data-lb><img loading="lazy" src="screenshots/aa-neoncoast-fog.webp" width="1816" height="1056" alt="Neon Coast in fog" data-es-alt="Neon Coast con niebla" data-cap-en="Fog" data-cap-es="Niebla"></button><figcaption><span data-en>Fog</span><span data-es>Niebla</span></figcaption></figure>
+        <figure class="rv" style="--d:.05s"><button class="shot" type="button" data-lb><img loading="lazy" src="screenshots/aa-nothing-world-idle.webp" width="1816" height="1056" alt="Nothing skin home screen in Android Auto" data-es-alt="Pantalla de inicio con la skin Nothing en Android Auto" data-cap-en="Nothing skin · home" data-cap-es="Skin Nothing · inicio"></button><figcaption><span data-en>Nothing · home</span><span data-es>Nothing · inicio</span></figcaption></figure>
+      </div>
+
+      <div class="video grid-bg rv" id="video">
+        <div class="in">
+          <svg class="glyph" data-g="play" aria-hidden="true"></svg>
+          <div class="soon"><span data-en>Demo video</span><span data-es>Vídeo demo</span></div>
+          <p><span data-en>A recording of the app running in Android Auto is coming soon.</span><span data-es>Muy pronto, una grabación de la app funcionando en Android Auto.</span></p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ======================= DOWNLOAD ======================= -->
+  <section id="download">
+    <div class="wrap">
+      <p class="kicker rv"><i></i><span class="n">04</span><span data-en>Download</span><span data-es>Descarga</span></p>
+      <h2 class="rv"><span data-en>Pick your edition</span><span data-es>Elige tu edición</span></h2>
+      <p class="intro rv"><span data-en>Two builds of the same app. If in doubt, get <b>Nothing Maps</b>: it’s the recommended one and the one scanned for malware.</span><span data-es>Dos versiones de la misma app. Si dudas, descarga <b>Nothing Maps</b>: es la recomendada y la que está analizada contra malware.</span></p>
+
+      <div class="editions">
+        <!-- Basic edition -->
+        <article class="ed basic rv" aria-labelledby="ed-basic">
+          <div class="ed-top"><span class="pill red"><span data-en>Recommended</span><span data-es>Recomendada</span></span><span class="ed-code">01 / <span data-en>Standard</span><span data-es>Estándar</span></span></div>
+          <h3 class="ed-name" id="ed-basic">Nothing Maps<span class="dt" aria-hidden="true"><span data-en>Basic</span><span data-es>Básica</span><span class="pt"></span></span></h3>
+          <p class="ed-sub"><span data-en>The standard app: everything you need on the phone and in the car.</span><span data-es>La app estándar: todo lo que necesitas en el móvil y en el coche.</span></p>
+          <ul class="ticks">
+            <li><span data-en>Phone app + Android Auto, with both skins</span><span data-es>App del móvil + Android Auto, con las dos skins</span></li>
+            <li><span data-en>Turn-by-turn guidance and speed-camera alerts with a soft chime + your phone’s text-to-speech</span><span data-es>Indicaciones giro a giro y avisos de radar con un tono suave + la voz del sistema (texto a voz)</span></li>
+            <li><span data-en>No special permissions for screen capture or accessibility</span><span data-es>Sin permisos especiales de captura de pantalla ni de accesibilidad</span></li>
+          </ul>
+          <div class="ed-foot">
+            <a class="btn primary" href="https://github.com/jesus953/nothing-maps/releases/latest/download/nothing-maps-basic.apk"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2v10M3.5 7.5 8 12l4.5-4.5M3 14.5h10" fill="none" stroke="currentColor" stroke-width="1.8"/></svg><span data-en>Download Nothing Maps</span><span data-es>Descargar Nothing Maps</span></a>
+            <p class="file">nothing-maps-basic.apk</p>
+            <!-- TODO(koodous): replace this placeholder with the real Koodous report link for nothing-maps-basic.apk once the scan is published, e.g.
+                 <a class="badge" href="https://koodous.com/apks/SHA256">…</a>  (text only, no Koodous logo) -->
+            <span class="badge"><i class="dot"></i><span data-en>Koodous scan · report link coming soon</span><span data-es>Análisis en Koodous · informe muy pronto</span></span>
+          </div>
+        </article>
+
+        <!-- Complete edition -->
+        <article class="ed complete rv" style="--d:.08s" aria-labelledby="ed-complete">
+          <div class="ed-top"><span class="pill">+ 2 extras</span><span class="ed-code">02 / <span data-en>Complete</span><span data-es>Completa</span></span></div>
+          <h3 class="ed-name" id="ed-complete">Nothing Maps<span class="dt"><span data-en>Complete</span><span data-es>Completa</span><span class="pt" aria-hidden="true"></span></span></h3>
+          <p class="ed-sub"><span data-en>The same app, plus Hera’s voice and a hidden screen mirror for when you’re parked.</span><span data-es>La misma app, más la voz de Hera y un espejo de pantalla oculto para cuando estés aparcado.</span></p>
+          <ul class="ticks">
+            <li><span data-en>Everything in Nothing Maps</span><span data-es>Todo lo de Nothing Maps</span></li>
+            <li class="x"><span data-en><b>Hera voice</b> — recorded voice prompts (Spanish)</span><span data-es><b>Voz de Hera</b>: avisos con voz grabada (en español)</span></li>
+            <li class="x"><span data-en><b>Screen mirror</b> — easter egg, parked only</span><span data-es><b>Espejo de pantalla</b>: easter egg, solo aparcado</span></li>
+          </ul>
+          <div class="ed-foot">
+            <a class="btn ghost" href="https://github.com/jesus953/nothing-maps/releases/latest/download/nothing-maps-complete.apk"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2v10M3.5 7.5 8 12l4.5-4.5M3 14.5h10" fill="none" stroke="currentColor" stroke-width="1.8"/></svg><span data-en>Download Complete</span><span data-es>Descargar Completa</span></a>
+            <p class="file">nothing-maps-complete.apk</p>
+            <p class="warn-mini"><i class="dot"></i><span><span data-en>Antivirus apps may flag it. <a href="#heads-up">Here’s why</a>.</span><span data-es>Los antivirus pueden marcarla. <a href="#heads-up">Por qué</a>.</span></span></p>
+          </div>
+        </article>
+      </div>
+
+      <div class="compare-wrap rv">
+        <table class="compare">
+          <caption class="sr"><span data-en>Edition comparison</span><span data-es>Comparativa de ediciones</span></caption>
+          <thead><tr><th scope="col"><span data-en>Feature</span><span data-es>Función</span></th><th scope="col">Nothing Maps</th><th scope="col"><span data-en>Complete</span><span data-es>Completa</span></th></tr></thead>
+          <tbody>
+            <tr><th scope="row"><span data-en>Phone app + Android Auto</span><span data-es>App del móvil + Android Auto</span></th><td class="yes"><span class="sr"><span data-en>Yes</span><span data-es>Sí</span></span></td><td class="yes"><span class="sr"><span data-en>Yes</span><span data-es>Sí</span></span></td></tr>
+            <tr><th scope="row"><span data-en>Skins: Nothing &amp; Neon Coast</span><span data-es>Skins: Nothing y Neon Coast</span></th><td class="yes"><span class="sr"><span data-en>Yes</span><span data-es>Sí</span></span></td><td class="yes"><span class="sr"><span data-en>Yes</span><span data-es>Sí</span></span></td></tr>
+            <tr><th scope="row"><span data-en>Voice for directions &amp; speed cameras</span><span data-es>Voz de indicaciones y radares</span></th><td><span data-en>Chime + system text-to-speech</span><span data-es>Tono + texto a voz del sistema</span></td><td class="hl"><span data-en>Hera’s recorded voice (Spanish)</span><span data-es>Voz grabada de Hera (español)</span></td></tr>
+            <tr><th scope="row"><span data-en>Phone screen on the car display</span><span data-es>Pantalla del móvil en la del coche</span></th><td class="no">—</td><td class="hl"><span data-en>Easter egg · parked only</span><span data-es>Easter egg · solo aparcado</span></td></tr>
+            <tr><th scope="row"><span data-en>Screen capture + accessibility</span><span data-es>Captura de pantalla + accesibilidad</span></th><td><span data-en>Not needed</span><span data-es>No hace falta</span></td><td><span data-en>Needed for the mirror</span><span data-es>Necesarios para el espejo</span></td></tr>
+            <tr><th scope="row"><span data-en>Koodous scan</span><span data-es>Análisis en Koodous</span></th><td><span data-en>Scan coming soon</span><span data-es>Análisis muy pronto</span></td><td><span data-en>May be flagged</span><span data-es>Puede salir marcada</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="sub-h rv"><span data-en>The two extras, explained</span><span data-es>Los dos extras, explicados</span></div>
+      <div class="extras">
+        <article class="extra rv">
+          <div class="wave" id="wave" aria-hidden="true"></div>
+          <h3><span data-en>Hera voice</span><span data-es>Voz de Hera</span></h3>
+          <p><span data-en>Recorded voice prompts for turn-by-turn guidance and speed-camera alerts, in Spanish. The basic edition uses a soft chime and the system’s text-to-speech instead.</span><span data-es>Avisos con voz grabada para las indicaciones giro a giro y las alertas de radar, en español. La edición básica usa en su lugar un tono suave y el texto a voz del sistema.</span></p>
+          <p class="fine"><span data-en>The clips were made with Coqui XTTS. Its model licence (Coqui Public Model License) is non-commercial, so the clips may not be used commercially.</span><span data-es>Los audios se hicieron con Coqui XTTS. La licencia de su modelo (Coqui Public Model License) es no comercial, así que los audios no se pueden usar con fines comerciales.</span></p>
+        </article>
+        <article class="extra rv" style="--d:.08s">
+          <div class="taps" aria-hidden="true"><span class="path"><span data-en>Car settings › Version</span><span data-es>Ajustes del coche › Versión</span></span><span class="seven"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span><span class="x7">×7</span></div>
+          <h3><span data-en>Screen mirror</span><span data-es>Espejo de pantalla</span></h3>
+          <p><span data-en>An easter egg hidden in the car settings: tap <b>“Version”</b> seven times. It shows your phone screen on the car display and lets you tap it from the car.</span><span data-es>Un easter egg escondido en los ajustes del coche: toca <b>«Versión»</b> siete veces. Muestra la pantalla del móvil en la del coche y te deja tocarla desde el coche.</span></p>
+          <div class="parked">
+            <span class="p" aria-hidden="true">P</span>
+            <p><span data-en><b>Only works while the car is parked.</b> It pauses itself as soon as the car moves faster than ~5 km/h and comes back after the car has been stopped for a few seconds.</span><span data-es><b>Solo funciona con el coche parado.</b> Se pausa en cuanto el coche supera unos 5 km/h y vuelve cuando lleva unos segundos detenido.</span></p>
+          </div>
+        </article>
+      </div>
+
+      <div class="note rv" id="heads-up">
+        <span class="bang" aria-hidden="true">!</span>
+        <div>
+          <h4><span data-en>Heads-up about the Complete edition</span><span data-es>Aviso sobre la edición Completa</span></h4>
+          <p><span data-en>The mirror needs the <b>screen-capture permission</b> and an <b>accessibility service</b> called “Car touches” (“Toques del coche” in the app). It only repeats your taps from the car; it doesn’t read the screen.</span><span data-es>El espejo necesita el <b>permiso de captura de pantalla</b> y un <b>servicio de accesibilidad</b> llamado «Toques del coche». Solo repite tus toques desde el coche; no lee la pantalla.</span></p>
+          <p><span data-en>Malware also uses this combination, so antivirus scanners such as Koodous may flag this edition. That’s why the scanned, recommended download is the basic one.</span><span data-es>El malware también usa esta combinación, así que antivirus como Koodous pueden marcar esta edición. Por eso la descarga analizada y recomendada es la básica.</span></p>
+        </div>
+      </div>
+
+      <div class="links rv">
+        <p class="same"><span data-en>Both editions share the same package name, so install one or the other, not both. They’re signed with the same key, so you can switch between them and keep your settings.</span><span data-es>Las dos ediciones comparten nombre de paquete: instala una u otra, no las dos. Están firmadas con la misma clave, así que puedes cambiar de una a otra sin perder tus ajustes.</span></p>
+        <a class="lnk" href="https://github.com/jesus953/nothing-maps/releases"><span data-en>All releases</span><span data-es>Todas las versiones</span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 11.5 11.5 4.5M5.5 4.5h6v6" fill="none" stroke="currentColor" stroke-width="1.8"/></svg></a>
+        <a class="lnk" href="https://github.com/jesus953/nothing-maps"><span data-en>Source code</span><span data-es>Código fuente</span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 11.5 11.5 4.5M5.5 4.5h6v6" fill="none" stroke="currentColor" stroke-width="1.8"/></svg></a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ======================= INSTALL ======================= -->
+  <section id="install">
+    <div class="wrap">
+      <p class="kicker rv"><i></i><span class="n">05</span><span data-en>Install</span><span data-es>Instalación</span></p>
+      <h2 class="rv"><span data-en>Get it in the car</span><span data-es>Llévala al coche</span></h2>
+      <div class="callout rv" role="note">
+        <div class="must"><span data-en>Must</span><span data-es>Obli&shy;gatorio</span></div>
+        <div>
+          <h3>Android Auto · KingInstaller</h3>
+          <p><span data-en>Installing the APK with <b>KingInstaller</b> is <b>mandatory</b> for the app to appear in Android Auto.</span><span data-es>Para que la app aparezca en Android Auto es <b>obligatorio</b> instalar el APK con <b>KingInstaller</b>.</span></p>
+          <p><span data-en>Android Auto only lists apps it thinks came from Google Play. Installed any other way, the app works on the phone but won’t show up in the car.</span><span data-es>Android Auto solo muestra las apps que cree que vienen de Google Play. Instalada de cualquier otra forma, la app funciona en el móvil pero no aparece en el coche.</span></p>
+        </div>
+      </div>
+      <ol class="steps">
+        <li class="rv"><span data-en>Download one edition <a href="#download">from above</a> (or any version from <a href="https://github.com/jesus953/nothing-maps/releases">Releases</a>).</span><span data-es>Descarga una edición <a href="#download">desde arriba</a> (o cualquier versión desde <a href="https://github.com/jesus953/nothing-maps/releases">Releases</a>).</span></li>
+        <li class="rv key" style="--d:.06s"><span data-en>Install it with <b>KingInstaller</b>.</span><span data-es>Instálalo con <b>KingInstaller</b>.</span></li>
+        <li class="rv" style="--d:.12s"><span data-en>In Android Auto, tap the version number in Settings 10 times to unlock developer settings, then enable <b>Unknown sources</b>.</span><span data-es>En Android Auto, toca 10 veces el número de versión en Ajustes para desbloquear los ajustes de desarrollador y activa <b>Fuentes desconocidas</b>.</span></li>
+        <li class="rv" style="--d:.18s"><span data-en>Connect to your car and pick Nothing Maps from the app launcher. Change the skin from the settings button.</span><span data-es>Conéctate al coche y elige Nothing Maps en el lanzador de apps. Cambia la skin con el botón de ajustes.</span></li>
+      </ol>
+    </div>
+  </section>
+
+  <!-- ======================= BUILD ======================= -->
+  <section id="build">
+    <div class="wrap build">
+      <div>
+        <p class="kicker rv"><i></i><span class="n">06</span><span data-en>Build</span><span data-es>Compilar</span></p>
+        <h2 class="rv"><span data-en>Build it yourself</span><span data-es>Compílala tú</span></h2>
+        <p class="rv"><span data-en>Requires JDK 17+ and the Android SDK. Each edition is its own build variant.</span><span data-es>Necesitas JDK 17+ y el SDK de Android. Cada edición es una variante de compilación.</span></p>
+      </div>
+      <div class="term rv" style="--d:.08s">
+        <div class="bar" aria-hidden="true"><i></i><i></i><i></i><span>shell</span></div>
+<pre><span class="p">$ </span>git clone https://github.com/jesus953/nothing-maps.git
+<span class="p">$ </span>cd nothing-maps
+<span class="p">$ </span>./gradlew assembleGenericBasicaDebug    <span class="c"># Nothing Maps</span>
+<span class="p">$ </span>./gradlew assembleGenericCompletaDebug  <span class="c"># Complete</span></pre>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="foot-grid">
+      <div class="foot-brand">
+        <a class="brand" href="#top"><img src="icon.svg" width="26" height="26" alt=""><span>Nothing Maps</span></a>
+        <div class="word" aria-hidden="true">Maps<span class="pt"></span></div>
+      </div>
+      <div class="foot-cols">
+        <div>
+          <h4><span data-en>Disclaimer</span><span data-es>Aviso</span></h4>
+          <p><span data-en>Unofficial fan project — not affiliated with, endorsed by or sponsored by Nothing Technology Limited.</span><span data-es>Proyecto de fans no oficial: sin relación con Nothing Technology Limited, ni respaldado ni patrocinado por ella.</span></p>
+          <p><span data-en>“Nothing” is a trademark of Nothing Technology Limited, used here only to describe the design inspiration. Android and Android Auto are trademarks of Google LLC.</span><span data-es>«Nothing» es una marca de Nothing Technology Limited y aquí solo se usa para describir la inspiración del diseño. Android y Android Auto son marcas de Google LLC.</span></p>
+        </div>
+        <div>
+          <h4><span data-en>Map data</span><span data-es>Datos del mapa</span></h4>
+          <p><span data-en>Map data © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors, served by OpenFreeMap. Rendering with MapLibre and an in-house engine.</span><span data-es>Datos del mapa © colaboradores de <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>, servidos por OpenFreeMap. Renderizado con MapLibre y un motor propio.</span></p>
+        </div>
+        <div>
+          <h4><span data-en>Licences</span><span data-es>Licencias</span></h4>
+          <p><span data-en>Code: Apache-2.0 (<a href="https://github.com/jesus953/nothing-maps">source</a>).</span><span data-es>Código: Apache-2.0 (<a href="https://github.com/jesus953/nothing-maps">fuente</a>).</span></p>
+          <p><span data-en>Hera voice clips (Complete edition): made with Coqui XTTS, Coqui Public Model License — non-commercial use only.</span><span data-es>Audios de la voz de Hera (edición Completa): hechos con Coqui XTTS, Coqui Public Model License; solo uso no comercial.</span></p>
+          <p><span data-en>Fonts: Doto, Space Grotesk and Space Mono, under the <a href="fonts/OFL.txt">SIL Open Font License</a>.</span><span data-es>Fuentes: Doto, Space Grotesk y Space Mono, con la <a href="fonts/OFL.txt">SIL Open Font License</a>.</span></p>
+        </div>
+        <div>
+          <h4><span data-en>Privacy</span><span data-es>Privacidad</span></h4>
+          <p><span data-en>This page uses no cookies, analytics or trackers, and loads nothing from other servers. Your language choice is only kept in your own browser.</span><span data-es>Esta página no usa cookies, analíticas ni rastreadores, y no carga nada de otros servidores. El idioma que elijas solo se guarda en tu propio navegador.</span></p>
+        </div>
+      </div>
+    </div>
+    <div class="foot-bottom">
+      <span>Nothing Maps · Apache-2.0</span>
+      <span class="ok"><i class="dot"></i><span data-en>0 cookies · 0 trackers · 0 third-party requests</span><span data-es>0 cookies · 0 rastreadores · 0 peticiones a terceros</span></span>
+    </div>
+  </div>
+</footer>
+
+<div class="lb" id="lb" role="dialog" aria-modal="true" aria-label="Screenshot" data-es-label="Captura" hidden>
+  <div class="lb-top">
+    <span class="lb-count" id="lb-count">01 / 08</span>
+    <button class="ib" type="button" id="lb-close" aria-label="Close" data-es-label="Cerrar"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 3.5l9 9M12.5 3.5l-9 9" stroke="currentColor" stroke-width="1.8" fill="none"/></svg></button>
+  </div>
+  <div class="lb-stage" id="lb-stage"><img id="lb-img" alt=""></div>
+  <div class="lb-bottom">
+    <button class="ib" type="button" id="lb-prev" aria-label="Previous" data-es-label="Anterior"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3 5 8l5 5" stroke="currentColor" stroke-width="1.8" fill="none"/></svg></button>
+    <span class="lb-cap" id="lb-cap" aria-live="polite"></span>
+    <button class="ib" type="button" id="lb-next" aria-label="Next" data-es-label="Siguiente"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3l5 5-5 5" stroke="currentColor" stroke-width="1.8" fill="none"/></svg></button>
+  </div>
+</div>
+
+<script>
+  (function () {
+    var html = document.documentElement;
+    var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    /* ----- language ----- */
+    var swapAttr = [['alt', 'data-es-alt'], ['aria-label', 'data-es-label']];
+    swapAttr.forEach(function (p) {
+      document.querySelectorAll('[' + p[1] + ']').forEach(function (el) { el.setAttribute('data-en-' + p[0], el.getAttribute(p[0]) || ''); });
+    });
+    function setLang(l) {
+      html.lang = l;
+      swapAttr.forEach(function (p) {
+        document.querySelectorAll('[' + p[1] + ']').forEach(function (el) {
+          el.setAttribute(p[0], l === 'es' ? el.getAttribute(p[1]) : el.getAttribute('data-en-' + p[0]));
+        });
+      });
+      try { localStorage.setItem('lang', l); } catch (e) {}
+      if (lbOpen) show(cur);
+    }
+    document.getElementById('lang').addEventListener('click', function () { setLang(html.lang === 'es' ? 'en' : 'es'); });
+
+    /* ----- dot-matrix glyphs (7x7) ----- */
+    var G = {
+      nav:   ['...#...', '..###..', '.#####.', '###.###', '##...##', '#.....#', '.......'],
+      city:  ['.....##', '..#..##', '..#..##', '#.##.##', '#.#####', '#######', '#######'],
+      sun:   ['#..#..#', '.#...#.', '..###..', '#######', '..###..', '.#...#.', '#..#..#'],
+      phone: ['.#####.', '.#...#.', '.#...#.', '.#...#.', '.#...#.', '.#.#.#.', '.#####.'],
+      pin:   ['..###..', '.#####.', '##...##', '##...##', '.#####.', '..###..', '...#...'],
+      play:  ['.#.....', '.##....', '.###...', '.####..', '.###...', '.##....', '.#.....']
+    };
+    var NS = 'http://www.w3.org/2000/svg';
+    document.querySelectorAll('svg[data-g]').forEach(function (s) {
+      var m = G[s.getAttribute('data-g')]; if (!m) return;
+      s.setAttribute('viewBox', '0 0 70 70');
+      m.forEach(function (row, y) {
+        for (var x = 0; x < 7; x++) {
+          var c = document.createElementNS(NS, 'circle');
+          c.setAttribute('cx', x * 10 + 5); c.setAttribute('cy', y * 10 + 5); c.setAttribute('r', 3.6);
+          if (row[x] === '#') c.setAttribute('class', 'on');
+          s.appendChild(c);
+        }
+      });
+    });
+
+    /* ----- hero route (dots from a ring to a red pin, like the app icon) ----- */
+    var r = document.getElementById('route');
+    if (r) {
+      var P = [[40, 250], [150, 270], [200, 150], [395, 92]];
+      function bz(t, i) { var u = 1 - t; return u*u*u*P[0][i] + 3*u*u*t*P[1][i] + 3*u*t*t*P[2][i] + t*t*t*P[3][i]; }
+      var road = document.createElementNS(NS, 'path');
+      road.setAttribute('d', 'M10 120 L120 60 L180 150 M180 150 L300 210 L430 160 M180 150 L250 40 M300 210 L330 300');
+      road.setAttribute('class', 'road'); r.appendChild(road);
+      var ring = document.createElementNS(NS, 'circle');
+      ring.setAttribute('cx', P[0][0]); ring.setAttribute('cy', P[0][1]); ring.setAttribute('r', 12); ring.setAttribute('class', 'ring'); r.appendChild(ring);
+      var n = 16;
+      for (var i = 1; i < n; i++) {
+        var t = i / n, d = document.createElementNS(NS, 'circle');
+        d.setAttribute('cx', bz(t, 0).toFixed(1)); d.setAttribute('cy', bz(t, 1).toFixed(1)); d.setAttribute('r', 5);
+        d.setAttribute('class', 'rd'); d.style.setProperty('--i', i); r.appendChild(d);
+      }
+      var g = document.createElementNS(NS, 'g'); g.setAttribute('class', 'pin-g');
+      g.innerHTML = '<path class="pin" d="M400 20a26 26 0 0 0-26 26c0 20 26 44 26 44s26-24 26-44a26 26 0 0 0-26-26z"/><circle cx="400" cy="46" r="9.5" fill="#000"/>';
+      r.appendChild(g);
+      if (!reduce) { r.classList.add('go'); setTimeout(function () { r.classList.remove('go'); }, 2600); }
+    }
+
+    /* ----- voice wave ----- */
+    var w = document.getElementById('wave');
+    if (w) {
+      var hts = [18, 34, 56, 80, 62, 40, 92, 70, 48, 30, 60, 84, 100, 66, 44, 28, 52, 74, 46, 26, 38, 20, 14, 10];
+      hts.forEach(function (h, i) {
+        var b = document.createElement('i'); b.style.height = h + '%';
+        b.className = i === 12 ? 'r' : (i < 20 ? 'on' : '');
+        b.style.animationDelay = (i * 0.07) + 's'; w.appendChild(b);
+      });
+    }
+
+    /* ----- scroll reveal ----- */
+    var rv = document.querySelectorAll('.rv');
+    if ('IntersectionObserver' in window && !reduce) {
+      var io = new IntersectionObserver(function (es) {
+        es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } });
+      }, { rootMargin: '0px 0px -8% 0px', threshold: 0.08 });
+      rv.forEach(function (el) { io.observe(el); });
+      if (w) new IntersectionObserver(function (es) { es.forEach(function (e) { w.classList.toggle('go', e.isIntersecting); }); }).observe(w);
+    } else {
+      rv.forEach(function (el) { el.classList.add('in'); });
+    }
+
+    /* ----- lightbox ----- */
+    var lb = document.getElementById('lb'), lbImg = document.getElementById('lb-img'), lbCap = document.getElementById('lb-cap'),
+        lbCount = document.getElementById('lb-count'), btnClose = document.getElementById('lb-close'),
+        btnPrev = document.getElementById('lb-prev'), btnNext = document.getElementById('lb-next');
+    var items = Array.prototype.slice.call(document.querySelectorAll('button[data-lb]'));
+    var cur = 0, lbOpen = false, opener = null;
+    function pad(n) { return (n < 10 ? '0' : '') + n; }
+    function show(i) {
+      cur = (i + items.length) % items.length;
+      var img = items[cur].querySelector('img'), es = html.lang === 'es';
+      lbImg.src = img.currentSrc || img.src; lbImg.alt = img.alt;
+      lbCap.textContent = img.getAttribute(es ? 'data-cap-es' : 'data-cap-en') || img.alt;
+      lbCount.textContent = pad(cur + 1) + ' / ' + pad(items.length);
+    }
+    function open(i) {
+      opener = document.activeElement; lbOpen = true; show(i);
+      lb.hidden = false; lb.classList.add('on'); document.body.style.overflow = 'hidden'; btnClose.focus();
+    }
+    function close() {
+      lbOpen = false; lb.classList.remove('on'); lb.hidden = true; document.body.style.overflow = '';
+      if (opener && opener.focus) opener.focus();
+    }
+    items.forEach(function (b, i) { b.addEventListener('click', function () { open(i); }); });
+    btnClose.addEventListener('click', close);
+    btnPrev.addEventListener('click', function () { show(cur - 1); });
+    btnNext.addEventListener('click', function () { show(cur + 1); });
+    document.getElementById('lb-stage').addEventListener('click', function (e) { if (e.target !== lbImg) close(); });
+    var sx = null;
+    lb.addEventListener('touchstart', function (e) { sx = e.touches[0].clientX; }, { passive: true });
+    lb.addEventListener('touchend', function (e) {
+      if (sx === null) return; var dx = e.changedTouches[0].clientX - sx; sx = null;
+      if (Math.abs(dx) > 50) show(cur + (dx < 0 ? 1 : -1));
+    });
+    document.addEventListener('keydown', function (e) {
+      if (!lbOpen) return;
+      if (e.key === 'Escape') { e.preventDefault(); close(); }
+      else if (e.key === 'ArrowRight') { e.preventDefault(); show(cur + 1); }
+      else if (e.key === 'ArrowLeft') { e.preventDefault(); show(cur - 1); }
+      else if (e.key === 'Tab') {
+        var f = [btnClose, btnPrev, btnNext], k = f.indexOf(document.activeElement);
+        e.preventDefault();
+        f[(k + (e.shiftKey ? f.length - 1 : 1) + f.length) % f.length].focus();
+      }
+    });
+
+    setLang(html.lang === 'es' ? 'es' : 'en');
+  })();
+</script>
+</body>
+</html>
