@@ -31,13 +31,13 @@ object CrashReporter {
         val report = runCatching { file.readText() }.getOrDefault("")
         file.delete()
         AlertDialog.Builder(activity)
-            .setTitle("La app se cerró")
+            .setTitle(R.string.crash_title)
             .setMessage(report.take(4000))
-            .setPositiveButton("Compartir") { _, _ ->
+            .setPositiveButton(R.string.crash_share) { _, _ ->
                 val send = Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, report)
-                activity.startActivity(Intent.createChooser(send, "Compartir error"))
+                activity.startActivity(Intent.createChooser(send, activity.getString(R.string.crash_share_chooser)))
             }
-            .setNegativeButton("Cerrar", null)
+            .setNegativeButton(R.string.crash_close, null)
             .show()
     }
 

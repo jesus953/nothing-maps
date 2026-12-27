@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- G.5 — Saved components and user markers (docs/plan-guardados.md §4, mockup 10) -->
+
+    <!-- Long press (Explore) -->
+    <string name="saved_marked_point">Ponto marcado</string>
+    <string name="saved_resolving_address">Buscando o endereço…</string>
+    <string name="saved_directions">Rotas</string>
+    <string name="saved_put_marker">Colocar marcador</string>
+
+    <!-- Marker editor (grid of 20 icons) -->
+    <string name="saved_name_optional">Nome (opcional)</string>
+    <string name="saved_save">Salvar</string>
+    <string name="saved_cancel">Cancelar</string>
+    <string name="cd_marker_icon_grid">Ícone do marcador</string>
+
+    <!-- Sheet of a placed marker -->
+    <string name="saved_marker_default_name">Marcador</string>
+    <string name="saved_edit">Editar</string>
+    <string name="saved_delete">Excluir</string>
+    <string name="saved_marker_deleted">Marcador excluído</string>
+    <string name="saved_undo">Desfazer</string>
+
+    <!-- Star / «Save to» -->
+    <string name="saved_added_to_favorites">Salvo em Favoritos</string>
+    <string name="saved_change">Alterar</string>
+    <string name="saved_save_in">Salvar em</string>
+    <string name="saved_new_list">Nova lista</string>
+    <string name="saved_home">Casa</string>
+    <string name="saved_work">Trabalho</string>
+    <string name="cd_checked">Marcado</string>
+    <string name="cd_not_checked">Desmarcado</string>
+
+    <!-- Saved screen (mockup 10) -->
+    <string name="saved_tab_favoritos">Favoritos</string>
+    <string name="saved_tab_quiero_ir">Quero ir</string>
+    <string name="saved_tab_rutas">Rotas</string>
+    <string name="saved_tab_marcadores">Marcadores</string>
+    <string name="saved_add_home">Adicionar casa</string>
+    <string name="saved_add_work">Adicionar trabalho</string>
+    <string name="saved_tag_fav">FAV</string>
+    <string name="saved_section_routes">Rotas salvas</string>
+    <string name="saved_section_history">Histórico</string>
+    <string name="saved_empty_places">Toque na estrela de um lugar para salvá-lo</string>
+    <string name="saved_empty_markers">Mantenha o mapa pressionado para colocar um marcador</string>
+    <string name="cd_saved_directions">Rotas até %1$s</string>
+    <string name="cd_marker_row_icon">Ícone do marcador</string>
+</resources>

@@ -1,5 +1,6 @@
 package com.nothingmaps.core.domain.saved
 
+import com.nothingmaps.core.i18n.tr
 import com.nothingmaps.core.model.Place
 import com.nothingmaps.core.model.SavedList
 import com.nothingmaps.core.model.SavedListKind
@@ -46,7 +47,7 @@ class SaveToListController(
     fun quickToggle(place: Place) {
         scope.launch {
             val saved = repo.toggleSaved(place)
-            _toast.emit(if (saved) SaveToast.GuardadoEn("Favoritos") else SaveToast.Quitado)
+            _toast.emit(if (saved) SaveToast.GuardadoEn(tr("Favoritos", "Favorites", "Favoritos")) else SaveToast.Quitado)
         }
     }
 
@@ -115,8 +116,9 @@ class SaveToListController(
     }
 
     private fun primaryListName(targets: SaveTargets): String = when {
-        targets.home -> "Casa"
-        targets.work -> "Trabajo"
-        else -> targets.lists.firstOrNull { it.id in targets.checked }?.name ?: "Guardados"
+        targets.home -> tr("Casa", "Home", "Casa")
+        targets.work -> tr("Trabajo", "Work", "Trabalho")
+        else -> targets.lists.firstOrNull { it.id in targets.checked }?.name
+            ?: tr("Guardados", "Saved", "Salvos", ptPt = "Guardados")
     }
 }

@@ -21,7 +21,7 @@ import org.robolectric.annotation.GraphicsMode
  */
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
-@Config(qualifiers = "w412dp-h1400dp-420dpi", sdk = [34])
+@Config(qualifiers = "+w412dp-h1400dp-420dpi", sdk = [34])
 class SettingsScreenTest {
 
     @get:Rule

@@ -1,5 +1,6 @@
 package com.nothingmaps.feature.navigation.ui.navigation
 
+import com.nothingmaps.feature.navigation.R
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -48,12 +49,12 @@ fun TripSummarySheet(summary: TripEndUi, onClose: () -> Unit, modifier: Modifier
             .padding(start = 20.dp, end = 20.dp, top = 20.dp, bottom = 16.dp),
     ) {
         Text(
-            text = if (summary.arrived) "Has llegado" else "Ruta terminada",
+            text = if (summary.arrived) stringResource(R.string.trip_arrived) else stringResource(R.string.trip_finished),
             style = NTheme.typography.subtitle,
             color = NColors.g95,
         )
         Text(
-            text = "Resumen del recorrido".uppercase(),
+            text = stringResource(R.string.trip_summary_title).uppercase(),
             style = NTheme.typography.section,
             color = NColors.g57,
             modifier = Modifier.padding(top = 4.dp),
@@ -80,7 +81,7 @@ fun TripSummarySheet(summary: TripEndUi, onClose: () -> Unit, modifier: Modifier
             TripElevation(elevation, modifier = Modifier.padding(top = 16.dp))
         }
         NButton(
-            text = "Cerrar",
+            text = stringResource(R.string.trip_close),
             onClick = onClose,
             variant = NButtonVariant.SECONDARY,
             modifier = Modifier.fillMaxWidth().padding(top = 20.dp),

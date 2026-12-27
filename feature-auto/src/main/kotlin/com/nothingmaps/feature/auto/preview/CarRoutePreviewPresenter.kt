@@ -1,6 +1,7 @@
 package com.nothingmaps.feature.auto.preview
 
 import com.nothingmaps.core.domain.FormatUseCase
+import com.nothingmaps.core.i18n.tr
 import com.nothingmaps.core.model.AppPreferences
 import com.nothingmaps.core.model.LocationProvider
 import com.nothingmaps.core.model.NavigationSessionController
@@ -149,8 +150,9 @@ class CarRoutePreviewPresenter(
         val duration = format.duration(r.durationS)
         val arrival = format.arrival(clock(), r.durationS, zone)
         val distance = format.distance(r.lengthM)
-        val detail = "$distance · Llegada $arrival"
-        val via = r.maneuvers.firstOrNull { !it.streetName.isNullOrBlank() }?.streetName?.let { "por $it" } ?: r.summaryName
+        val detail = tr(es = "$distance · Llegada $arrival", en = "$distance · Arrival $arrival", pt = "$distance · Chegada $arrival")
+        val via = r.maneuvers.firstOrNull { !it.streetName.isNullOrBlank() }?.streetName
+            ?.let { tr(es = "por $it", en = "via $it", pt = "via $it") } ?: r.summaryName
         return CarRouteOption(
             routeId = r.id,
             durationText = duration,

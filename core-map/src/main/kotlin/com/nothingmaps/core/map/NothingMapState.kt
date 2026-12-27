@@ -453,6 +453,11 @@ class NothingMapState internal constructor() {
             },
         )
         if (!markersDirty && lead == drawnLead) return
+        // Cada escritura de esta fuente crea símbolos nuevos y MapLibre recoloca TODAS las etiquetas del mapa cada
+        // 30 ms en vez de cada 300; con mucho zoom en ciudad (miles de POIs y portales en la tesela) eso son tirones
+        // continuos solo por el temblor de la brújula con el móvil en la mano (cliente, 27-dic). Lo que no se nota en
+        // pantalla no se reescribe.
+        if (!markersDirty && !leadVisiblyChanged(drawnLead, lead, metersPerPixel(lead))) return
         val source = style.getSourceAs<GeoJsonSource>(MARKERS_SOURCE) ?: return
         if (markersDirty) {
             fixedFeatures = MarkerFeatures.fixed(m.copy(destination = destinationPosition), desired.staticDestination)
@@ -461,6 +466,12 @@ class NothingMapState internal constructor() {
         source.setGeoJsonSync(FeatureCollection.fromFeatures(MarkerFeatures.lead(lead) + fixedFeatures))
         drawnLead = lead
         markersDirty = false
+    }
+
+    /** Metros por píxel del mapa en la latitud del marcador (0 si aún no hay mapa: entonces siempre se redibuja). */
+    private fun metersPerPixel(lead: MapMarkers): Double {
+        val lat = lead.puck?.position?.lat ?: lead.navArrow?.position?.lat ?: return 0.0
+        return runCatching { map?.projection?.getMetersPerPixelAtLatitude(lat) }.getOrNull() ?: 0.0
     }
 
     private fun applyCamera(frame: CameraFrame) {
@@ -489,7 +500,7 @@ class NothingMapState internal constructor() {
         const val SAVED_SOURCE = "saved"
         const val RADARS_SOURCE = "radars"
         private const val RADARS_BELOW = "puck-accuracy"
-        val POI_LAYER_IDS = listOf("pois", "pois-parking-sin-nombre", "pois-destacados")
+        val POI_LAYER_IDS = listOf("pois", "pois-parking-sin-nombre", "pois-destacados", "pois-estaciones", "pois-accesos")
         const val HOUSE_NUMBERS_LAYER = "portales"
         private const val EASE_DURATION_MS = 750
         private const val FIT_ANIMATION_MS = 1_200

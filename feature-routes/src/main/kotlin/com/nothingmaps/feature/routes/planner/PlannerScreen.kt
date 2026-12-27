@@ -26,6 +26,8 @@ import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -174,6 +176,21 @@ private fun PlannerScreen(
         }
     }
 
+    // Transporte: encuadre a la opción que se ve (la más rápida o la abierta) cada vez que cambia; al salir de la
+    // pestaña, otra vez a la ruta del modo elegido.
+    LaunchedEffect(state.mapFitKey) {
+        if (state.mapFitKey != null || fitted) {
+            fitBounds(state.routesOnMap)?.let {
+                fitted = true
+                centeredOnUser = false
+                mapState.fit(it)
+            }
+        }
+    }
+    if (state.transit.detail != null && state.transitSelected) {
+        BackHandler { onEvent(PlannerEvent.TransitDetailClosed) }
+    }
+
     Box(modifier = Modifier.fillMaxSize().background(NColors.negro)) {
         Column(modifier = Modifier.fillMaxSize()) {
             Column(modifier = Modifier.fillMaxWidth().background(NColors.negro).statusBarsPadding().padding(top = 8.dp, bottom = 8.dp)) {
@@ -191,131 +208,156 @@ private fun PlannerScreen(
                     selected = state.mode,
                     onSelected = { onEvent(PlannerEvent.ModeSelected(it)) },
                     modifier = Modifier.padding(horizontal = 16.dp),
+                    // Cuarta pestaña: transporte público (no es un TravelMode: sin navegación guiada).
+                    transitTab = state.transitTab,
+                    transitSelected = state.transitSelected,
+                    onTransitSelected = { onEvent(PlannerEvent.TransitSelected) },
                 )
             }
 
-            Box(modifier = Modifier.weight(1f).fillMaxWidth()) {
-                NothingMap(
-                    state = mapState,
-                    modifier = Modifier.fillMaxSize(),
-                    routes = state.routesOnMap,
-                    markers = MapMarkers(
-                        puck = puck,
-                        destination = state.destination?.position,
-                        destinationDraggable = true,
-                        // Marcadores propios y guardados también en el planificador (§4, D-45; sin crear nuevos).
-                        userMarkers = state.userMarkers,
-                        savedPins = state.savedPins,
-                    ),
-                    onRouteClick = { onEvent(PlannerEvent.AlternativeChosen) },
-                    onPoiClick = { poi -> onEvent(PlannerEvent.PoiTapped(poi)) },
-                    onDestinationDragged = { p -> onEvent(PlannerEvent.DestinationDragged(p)) },
-                    onUserGesture = { userMoved = true; centeredOnUser = false },
-                    onUserMarkerClick = { id -> onEvent(PlannerEvent.UserMarkerTapped(id)) },
-                    onSavedPlaceClick = { placeId -> onEvent(PlannerEvent.SavedPinTapped(placeId)) },
-                )
-                state.toast?.let { toast ->
-                    UndoPill(
-                        undo = toast.ui,
-                        onActionClick = { onEvent(PlannerEvent.ToastActionClicked) },
-                        modifier = Modifier.align(Alignment.BottomStart).padding(16.dp),
-                    )
-                }
-                NFab(
-                    icon = NIcons.ubicar,
-                    contentDescription = stringResource(R.string.planner_my_location_cd),
-                    onClick = {
-                        val p = puck
-                        if (p != null) {
-                            if (!centeredOnUser) {
-                                mapState.moveTo(p.position, 16.5)
-                                centeredOnUser = true
-                            } else {
-                                fitBounds(state.routesOnMap)?.let { mapState.fit(it) }
-                                centeredOnUser = false
+            BoxWithConstraints(modifier = Modifier.weight(1f).fillMaxWidth()) {
+                // Con transporte, la hoja (lista o detalle) se desplaza dentro y deja ver al menos el 40 % del mapa.
+                val transitSheetMax = maxHeight * 0.6f
+                Column(modifier = Modifier.fillMaxSize()) {
+                    Box(modifier = Modifier.weight(1f).fillMaxWidth()) {
+                        NothingMap(
+                            state = mapState,
+                            modifier = Modifier.fillMaxSize(),
+                            routes = state.routesOnMap,
+                            markers = MapMarkers(
+                                puck = puck,
+                                destination = state.destination?.position,
+                                destinationDraggable = true,
+                                // Marcadores propios y guardados también en el planificador (§4, D-45; sin crear nuevos).
+                                userMarkers = state.userMarkers,
+                                savedPins = state.savedPins,
+                            ),
+                            onRouteClick = { onEvent(PlannerEvent.AlternativeChosen) },
+                            onPoiClick = { poi -> onEvent(PlannerEvent.PoiTapped(poi)) },
+                            onDestinationDragged = { p -> onEvent(PlannerEvent.DestinationDragged(p)) },
+                            onUserGesture = { userMoved = true; centeredOnUser = false },
+                            onUserMarkerClick = { id -> onEvent(PlannerEvent.UserMarkerTapped(id)) },
+                            onSavedPlaceClick = { placeId -> onEvent(PlannerEvent.SavedPinTapped(placeId)) },
+                        )
+                        state.toast?.let { toast ->
+                            UndoPill(
+                                undo = toast.ui,
+                                onActionClick = { onEvent(PlannerEvent.ToastActionClicked) },
+                                modifier = Modifier.align(Alignment.BottomStart).padding(16.dp),
+                            )
+                        }
+                        NFab(
+                            icon = NIcons.ubicar,
+                            contentDescription = stringResource(R.string.planner_my_location_cd),
+                            onClick = {
+                                val p = puck
+                                if (p != null) {
+                                    if (!centeredOnUser) {
+                                        mapState.moveTo(p.position, 16.5)
+                                        centeredOnUser = true
+                                    } else {
+                                        fitBounds(state.routesOnMap)?.let { mapState.fit(it) }
+                                        centeredOnUser = false
+                                    }
+                                }
+                            },
+                            modifier = Modifier.align(Alignment.BottomEnd).padding(16.dp),
+                        )
+                        if (state.offline) {
+                            Row(
+                                modifier = Modifier.align(Alignment.TopCenter).padding(12.dp)
+                                    .background(NColors.g11, com.nothingmaps.core.ui.theme.NShapes.pill)
+                                    .padding(horizontal = 14.dp, vertical = 8.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                            ) {
+                                Icon(painter = painterResource(NIcons.aviso), contentDescription = null, tint = NColors.amarillo)
+                                Spacer(modifier = Modifier.width(8.dp))
+                                Text(stringResource(R.string.planner_offline), color = NColors.g95)
+                            }
+                        } else if (state.error != null) {
+                            // Fallo de cálculo (o de ubicación) fuera de la caída de conexión: mismo aviso g95 +
+                            // icono `aviso` amarillo (§3.3), con «Reintentar» (PlannerEvent.Retry).
+                            Row(
+                                modifier = Modifier.align(Alignment.TopCenter).padding(12.dp)
+                                    .background(NColors.g11, com.nothingmaps.core.ui.theme.NShapes.pill)
+                                    .padding(horizontal = 14.dp, vertical = 8.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                            ) {
+                                Icon(painter = painterResource(NIcons.aviso), contentDescription = null, tint = NColors.amarillo)
+                                Spacer(modifier = Modifier.width(8.dp))
+                                Text(state.error, color = NColors.g95)
+                                Spacer(modifier = Modifier.width(8.dp))
+                                Text(
+                                    text = stringResource(R.string.planner_retry),
+                                    color = NColors.rojo,
+                                    modifier = Modifier.clickable { onEvent(PlannerEvent.Retry) },
+                                )
                             }
                         }
-                    },
-                    modifier = Modifier.align(Alignment.BottomEnd).padding(16.dp),
-                )
-                if (state.offline) {
-                    Row(
-                        modifier = Modifier.align(Alignment.TopCenter).padding(12.dp)
-                            .background(NColors.g11, com.nothingmaps.core.ui.theme.NShapes.pill)
-                            .padding(horizontal = 14.dp, vertical = 8.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        Icon(painter = painterResource(NIcons.aviso), contentDescription = null, tint = NColors.amarillo)
-                        Spacer(modifier = Modifier.width(8.dp))
-                        Text(stringResource(R.string.planner_offline), color = NColors.g95)
                     }
-                } else if (state.error != null) {
-                    // Fallo de cálculo (o de ubicación) fuera de la caída de conexión: mismo aviso g95 +
-                    // icono `aviso` amarillo (§3.3), con «Reintentar» (PlannerEvent.Retry).
-                    Row(
-                        modifier = Modifier.align(Alignment.TopCenter).padding(12.dp)
-                            .background(NColors.g11, com.nothingmaps.core.ui.theme.NShapes.pill)
-                            .padding(horizontal = 14.dp, vertical = 8.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        Icon(painter = painterResource(NIcons.aviso), contentDescription = null, tint = NColors.amarillo)
-                        Spacer(modifier = Modifier.width(8.dp))
-                        Text(state.error, color = NColors.g95)
-                        Spacer(modifier = Modifier.width(8.dp))
-                        Text(
-                            text = stringResource(R.string.planner_retry),
-                            color = NColors.rojo,
-                            modifier = Modifier.clickable { onEvent(PlannerEvent.Retry) },
-                        )
-                    }
-                }
-            }
 
-            Column(modifier = Modifier.fillMaxWidth().background(NColors.g11).padding(16.dp)) {
-                RouteSheetHeader(minutesLabel = state.header?.minutes ?: "—", mode = state.mode, meta = state.meta)
-                Spacer(modifier = Modifier.height(12.dp))
-                when (state.mode) {
-                    TravelMode.COCHE -> state.alternative?.let {
-                        AlternativeRow(mode = state.mode, alternative = it, onChoose = { onEvent(PlannerEvent.AlternativeChosen) })
-                    }
-                    TravelMode.PIE -> {
-                        FirstSteps(steps = state.firstSteps)
-                        RouteTagsRow(tags = state.tags)
-                    }
-                    TravelMode.BICI -> state.elevation?.let { ElevationBlock(elevation = it) }
-                }
-                Spacer(modifier = Modifier.height(16.dp))
-                Row(modifier = Modifier.fillMaxWidth().navigationBarsPadding().padding(bottom = 8.dp)) {
-                    NButton(
-                        text = stringResource(R.string.planner_start),
-                        onClick = { onEvent(PlannerEvent.StartClicked) },
-                        icon = NIcons.navegar,
-                        enabled = state.canStart,
-                        modifier = Modifier.weight(1f),
-                    )
-                    Spacer(modifier = Modifier.width(12.dp))
-                    // Estrella del destino (G.9): 48 dp a la izquierda de «Pasos»; rellena y amarilla si está
-                    // guardado. Oculta si no se puede guardar (sin destino o destino = mi ubicación).
-                    state.destinationSaved?.let { saved ->
-                        NIconButton(
-                            icon = if (saved) NIcons.estrellaLlena else NIcons.estrella,
-                            contentDescription = stringResource(
-                                if (saved) R.string.planner_unsave_destination_cd else R.string.planner_save_destination_cd,
-                            ),
-                            onClick = { onEvent(PlannerEvent.SaveDestinationClicked) },
-                            size = 48.dp,
-                            background = NColors.g11,
-                            tint = if (saved) NColors.amarillo else NColors.g95,
-                            modifier = Modifier.border(1.dp, NColors.g28, CircleShape),
+                    if (state.transitSelected) {
+                        TransitSheet(
+                            ui = state.transit,
+                            hasEndpoints = state.origin != null && state.destination != null,
+                            onEvent = onEvent,
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                // Mínimo para que el mapa no dé saltos entre «cargando», la lista y el detalle.
+                                .heightIn(min = minOf(TRANSIT_SHEET_MIN, transitSheetMax), max = transitSheetMax)
+                                .background(NColors.g11)
+                                .navigationBarsPadding()
+                                .padding(top = 8.dp, start = 4.dp, end = 4.dp),
                         )
-                        Spacer(modifier = Modifier.width(12.dp))
+                    } else {
+                        Column(modifier = Modifier.fillMaxWidth().background(NColors.g11).padding(16.dp)) {
+                            RouteSheetHeader(minutesLabel = state.header?.minutes ?: "—", mode = state.mode, meta = state.meta)
+                            Spacer(modifier = Modifier.height(12.dp))
+                            when (state.mode) {
+                                TravelMode.COCHE -> state.alternative?.let {
+                                    AlternativeRow(mode = state.mode, alternative = it, onChoose = { onEvent(PlannerEvent.AlternativeChosen) })
+                                }
+                                TravelMode.PIE -> {
+                                    FirstSteps(steps = state.firstSteps)
+                                    RouteTagsRow(tags = state.tags)
+                                }
+                                TravelMode.BICI -> state.elevation?.let { ElevationBlock(elevation = it) }
+                            }
+                            Spacer(modifier = Modifier.height(16.dp))
+                            Row(modifier = Modifier.fillMaxWidth().navigationBarsPadding().padding(bottom = 8.dp)) {
+                                NButton(
+                                    text = stringResource(R.string.planner_start),
+                                    onClick = { onEvent(PlannerEvent.StartClicked) },
+                                    icon = NIcons.navegar,
+                                    enabled = state.canStart,
+                                    modifier = Modifier.weight(1f),
+                                )
+                                Spacer(modifier = Modifier.width(12.dp))
+                                // Estrella del destino (G.9): 48 dp a la izquierda de «Pasos»; rellena y amarilla si está
+                                // guardado. Oculta si no se puede guardar (sin destino o destino = mi ubicación).
+                                state.destinationSaved?.let { saved ->
+                                    NIconButton(
+                                        icon = if (saved) NIcons.estrellaLlena else NIcons.estrella,
+                                        contentDescription = stringResource(
+                                            if (saved) R.string.planner_unsave_destination_cd else R.string.planner_save_destination_cd,
+                                        ),
+                                        onClick = { onEvent(PlannerEvent.SaveDestinationClicked) },
+                                        size = 48.dp,
+                                        background = NColors.g11,
+                                        tint = if (saved) NColors.amarillo else NColors.g95,
+                                        modifier = Modifier.border(1.dp, NColors.g28, CircleShape),
+                                    )
+                                    Spacer(modifier = Modifier.width(12.dp))
+                                }
+                                NButton(
+                                    text = stringResource(R.string.planner_steps),
+                                    onClick = { onEvent(PlannerEvent.StepsClicked) },
+                                    variant = NButtonVariant.SECONDARY,
+                                    enabled = state.canStart,
+                                )
+                            }
+                        }
                     }
-                    NButton(
-                        text = stringResource(R.string.planner_steps),
-                        onClick = { onEvent(PlannerEvent.StepsClicked) },
-                        variant = NButtonVariant.SECONDARY,
-                        enabled = state.canStart,
-                    )
                 }
             }
         }
@@ -454,6 +496,7 @@ private fun NewListOverlay(onConfirm: (String) -> Unit, onDismiss: () -> Unit, m
 }
 
 private const val MAX_LIST_NAME = 40
+private val TRANSIT_SHEET_MIN = 220.dp
 
 private fun fitBounds(routes: List<com.nothingmaps.core.map.RouteDisplay>): BoundingBox? {
     val points = routes.flatMap { it.geometry }

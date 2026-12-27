@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Botón Glyph de la barra inferior de navegación (accesibilidad) -->
+    <string name="cd_glyph_on">Guiado por Glyph activado</string>
+    <string name="cd_glyph_off">Guiado por Glyph desactivado</string>
+</resources>

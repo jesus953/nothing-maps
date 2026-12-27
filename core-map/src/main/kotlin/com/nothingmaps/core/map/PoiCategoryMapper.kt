@@ -15,6 +15,15 @@ internal fun poiCategoryFor(osmClass: String?, osmSubclass: String?): PoiCategor
         "supermarket", "convenience", "greengrocer" -> return PoiCategory.SUPER
         "beach_resort" -> return PoiCategory.PLAYA
         "bus_stop", "bus_station" -> return PoiCategory.BUS
+        // Transporte público. `station` es de dos clases (tren o teleférico); los accesos van en `pois-accesos`.
+        "subway", "subway_entrance" -> return PoiCategory.METRO
+        "station", "halt" -> when (osmClass) {
+            "railway" -> return PoiCategory.TREN
+            "aerialway" -> return PoiCategory.TELEFERICO
+        }
+        "train_station_entrance" -> return PoiCategory.TREN
+        "tram_stop" -> return PoiCategory.TRANVIA
+        "ferry_terminal" -> return PoiCategory.FERRY
         "ruins", "castle", "fort" -> return PoiCategory.CASTILLO
         // Correos y oficinas (icono `ayuntamiento` en el mapa): sin categoría propia; la ficha afina la etiqueta con OSM.
         "post_office", "telecommunication", "estate_agent", "insurance", "travel_agent", "lawyer", "notary", "accountant",

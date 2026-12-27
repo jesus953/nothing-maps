@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Espejo de pantalla (T8.11), solo en la edición Completa. -->
+    <string name="mirror_titulo">Espejo del móvil</string>
+    <string name="mirror_aviso">Verás la pantalla del móvil en el coche y podrás tocarla desde aquí. Solo funciona con el coche parado: en marcha se pone en pausa.</string>
+    <string name="mirror_activar">Activar</string>
+    <string name="mirror_acepta_en_movil">Acepta «Compartir pantalla» en el móvil</string>
+    <string name="mirror_denegado">No se ha dado permiso para compartir la pantalla del móvil</string>
+    <string name="mirror_sin_toques">Para tocar, activa «Toques del coche» en Accesibilidad del móvil</string>
+    <string name="mirror_channel">Espejo del móvil en el coche</string>
+    <string name="mirror_notif_permiso">Toca para compartir la pantalla con el coche</string>
+    <string name="mirror_notif_toques">Toca y activa «Toques del coche» para usar el móvil desde el coche</string>
+    <string name="mirror_notif_activo">Compartiendo la pantalla con el coche</string>
+    <string name="mirror_parar">Parar</string>
+    <string name="mirror_toques_nombre">Toques del coche</string>
+    <string name="mirror_toques_descripcion">Repite en el móvil los toques que haces en la pantalla del coche mientras ves el espejo del móvil en Android Auto. No lee el contenido de la pantalla.</string>
+    <string name="mirror_en_marcha">Espejo en pausa: solo funciona con el coche parado</string>
+</resources>

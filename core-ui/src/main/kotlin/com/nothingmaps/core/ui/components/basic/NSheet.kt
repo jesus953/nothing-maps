@@ -16,11 +16,13 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import com.nothingmaps.core.ui.R
 import com.nothingmaps.core.ui.theme.NColors
 import com.nothingmaps.core.ui.theme.NShapes
 import com.nothingmaps.core.ui.theme.NothingTheme
@@ -50,6 +52,7 @@ fun NSheet(
         },
         label = "n-sheet-height",
     )
+    val handleDescription = stringResource(R.string.cd_sheet_handle)
     Column(
         modifier = modifier
             .fillMaxWidth()
@@ -67,7 +70,7 @@ fun NSheet(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(top = 10.dp)
-                .semantics { contentDescription = "Arrastra para ver más" },
+                .semantics { contentDescription = handleDescription },
             contentAlignment = Alignment.TopCenter,
         ) {
             Box(

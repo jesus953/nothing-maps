@@ -12,6 +12,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 
@@ -34,7 +35,7 @@ fun GlyphToggleButton(enabled: Boolean, available: Boolean, onToggle: () -> Unit
     ) {
         Icon(
             painter = painterResource(R.drawable.ic_glyph),
-            contentDescription = if (enabled) "Guiado por Glyph activado" else "Guiado por Glyph desactivado",
+            contentDescription = stringResource(if (enabled) R.string.cd_glyph_on else R.string.cd_glyph_off),
             tint = if (enabled) Color.White else Color(0xFFF3F3F3),
             modifier = Modifier.size(20.dp),
         )

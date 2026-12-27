@@ -15,6 +15,7 @@ import com.nothingmaps.core.ui.model.ModeTabUi
 import com.nothingmaps.core.ui.model.PlannerHeaderUi
 import com.nothingmaps.core.ui.model.RouteTagUi
 import com.nothingmaps.core.ui.model.StepUi
+import com.nothingmaps.core.ui.model.TransitSheetUi
 import com.nothingmaps.core.ui.model.UndoUi
 
 /** Planificador (brief §9.4), recortado a hoy: sin `RouteOptions` (desplegable "más") todavía. */
@@ -45,6 +46,17 @@ data class PlannerUiState(
     /** Marcadores propios y guardados en el mapa del planificador (solo lectura, D-45). */
     val userMarkers: List<UserMarkerPin> = emptyList(),
     val savedPins: List<SavedPin> = emptyList(),
+    // ---- Transporte público (pestaña «Transporte») ----
+    /**
+     * La pestaña de transporte está abierta. No es un [TravelMode] (no hay navegación guiada ni voz ni coche): con
+     * ella, [mode] sigue siendo el último modo de navegación elegido, pero la hoja y el mapa son los del transporte.
+     */
+    val transitSelected: Boolean = false,
+    /** Tiempo de la pestaña: null («— min») hasta que hay resultado; luego, el de la opción más rápida. */
+    val transitTab: ModeTabUi = ModeTabUi(),
+    val transit: TransitSheetUi = TransitSheetUi(),
+    /** Cambia cuando el mapa tiene que encuadrar otra opción de transporte; null fuera de la pestaña. */
+    val mapFitKey: String? = null,
 )
 
 enum class PlannerToastAction { CAMBIAR, DESHACER }
@@ -82,6 +94,13 @@ sealed interface PlannerEvent {
     // Tocar un marcador propio o un guardado en el mapa lo pone de destino (como tocar un POI).
     data class UserMarkerTapped(val id: String) : PlannerEvent
     data class SavedPinTapped(val placeId: String) : PlannerEvent
+
+    // ---- Transporte público: la red solo se usa con estos toques (pestaña, «Más tarde», «Reintentar») ----
+    data object TransitSelected : PlannerEvent
+    data class TransitOptionClicked(val id: String) : PlannerEvent
+    data object TransitDetailClosed : PlannerEvent
+    data object TransitLater : PlannerEvent
+    data object TransitRetry : PlannerEvent
 }
 
 sealed interface PlannerEffect {

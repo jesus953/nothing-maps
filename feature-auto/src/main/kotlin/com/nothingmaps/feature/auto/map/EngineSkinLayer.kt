@@ -50,15 +50,31 @@ class EngineSkinLayer(appContext: Context, skin: MapSkin) : SurfaceSkinLayer {
     private var weatherLon = 0.0
     @Volatile private var destroyed = false
 
+    // Si el motor muere, su vista se esconde (ahora y en las que se creen después): se ve el mapa normal.
+    @Volatile private var fatal = false
+    override val isDead: Boolean get() = fatal
+    private var view: java.lang.ref.WeakReference<View>? = null
+    private val mainHandler = android.os.Handler(android.os.Looper.getMainLooper())
+
     init {
         engine.setHudEnabled(true)
-        engine.onFatal = { e -> com.nothingmaps.feature.auto.CarDiag.log(appContext, "MOTOR DE SKIN MUERTO: ${e.javaClass.simpleName}: ${e.message?.take(300)}") }
+        engine.onFatal = { e ->
+            runCatching { com.nothingmaps.feature.auto.CarDiag.log(appContext, "MOTOR DE SKIN MUERTO: ${e.javaClass.simpleName}: ${e.message?.take(300)}") }
+            // El motor ya no pinta: se quita su vista para que se vea el mapa normal de debajo en vez de una imagen
+            // congelada (y nunca se cierra la app por ello).
+            fatal = true
+            mainHandler.post { view?.get()?.visibility = View.GONE }
+        }
         // Icono de parado propio del usuario: Android/data/com.nothingmaps.app/files/iconpacks/logo.png
         appContext.getExternalFilesDir(null)?.let { File(it, "iconpacks/logo.png") }?.takeIf { it.isFile }?.let { engine.setUserLogo(it.path) }
         engine.setRouteColor(ROUTE_MISSION)
     }
 
-    override fun createView(context: Context, density: Float): View = EngineTextureView(context, engine, density)
+    override fun createView(context: Context, density: Float): View =
+        EngineTextureView(context, engine, density).also { v ->
+            if (fatal) v.visibility = View.GONE
+            view = java.lang.ref.WeakReference(v)
+        }
 
     /** Ajustes de la skin dinámica: [hour] 0..24 o negativa = automática; [weather] "auto" o el id de un clima. */
     fun setDynamics(hour: Float, weather: String) {

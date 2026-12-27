@@ -40,7 +40,7 @@ object SearchModule {
     private const val BASE_URL = "https://photon.komoot.io/"
     private const val OSM_BASE_URL = "https://api.openstreetmap.org/"
     // TODO(app): sustituir por BuildConfig.VERSION_NAME cuando :app inyecte un User-Agent compartido (T4.0).
-    private const val USER_AGENT = "NothingMaps/0.1"
+    private const val USER_AGENT = "NothingMaps/0.2"
     private const val MAX_REQUESTS_PER_HOST = 2
 
     @Provides

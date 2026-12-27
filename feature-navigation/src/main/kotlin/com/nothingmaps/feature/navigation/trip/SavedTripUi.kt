@@ -3,6 +3,8 @@ package com.nothingmaps.feature.navigation.trip
 import com.nothingmaps.core.domain.FormatUseCase
 import com.nothingmaps.core.domain.navigation.TripSummary
 import com.nothingmaps.core.domain.trips.track
+import com.nothingmaps.core.i18n.Lang
+import com.nothingmaps.core.i18n.tr
 import com.nothingmaps.core.model.SavedTrip
 import com.nothingmaps.core.model.TravelMode
 import java.time.Instant
@@ -28,9 +30,9 @@ fun SavedTrip.toRowUi(format: FormatUseCase, zone: ZoneId): TripRowUi = TripRowU
 
 /** Título de un recorrido sin destino. */
 fun defaultTripTitle(mode: TravelMode): String = when (mode) {
-    TravelMode.BICI -> "Ruta en bici"
-    TravelMode.PIE -> "Paseo"
-    TravelMode.COCHE -> "Ruta en coche"
+    TravelMode.BICI -> tr(es = "Ruta en bici", en = "Bike ride", pt = "Passeio de bike", ptPt = "Passeio de bicicleta")
+    TravelMode.PIE -> tr(es = "Paseo", en = "Walk", pt = "Caminhada")
+    TravelMode.COCHE -> tr(es = "Ruta en coche", en = "Drive", pt = "Viagem de carro")
 }
 
 /**
@@ -48,11 +50,21 @@ fun SavedTrip.toTripEndUi(format: FormatUseCase): TripEndUi {
     )
 }
 
-/** «27 sept, 04:18» (es-ES, abreviaturas fijas para no depender de los datos de idioma del sistema). */
-fun shortDateTime(epochMs: Long, zone: ZoneId): String {
+/**
+ * «27 sept, 04:18» en español, «Sep 27, 04:18» en inglés y «27 set, 04:18» en portugués (abreviaturas fijas para no
+ * depender de los datos de idioma del sistema). Siempre reloj de 24 h.
+ */
+fun shortDateTime(epochMs: Long, zone: ZoneId, lang: Lang = Lang.current): String {
     val time = Instant.ofEpochMilli(epochMs).atZone(zone)
-    val month = SPANISH_MONTHS[time.monthValue - 1]
-    return "${time.dayOfMonth} $month, ${time.hour.toString().padStart(2, '0')}:${time.minute.toString().padStart(2, '0')}"
+    val i = time.monthValue - 1
+    val clock = "${time.hour.toString().padStart(2, '0')}:${time.minute.toString().padStart(2, '0')}"
+    return when (lang) {
+        Lang.ES -> "${time.dayOfMonth} ${SPANISH_MONTHS[i]}, $clock"
+        Lang.EN -> "${ENGLISH_MONTHS[i]} ${time.dayOfMonth}, $clock"
+        Lang.PT, Lang.PT_PT -> "${time.dayOfMonth} ${PORTUGUESE_MONTHS[i]}, $clock"
+    }
 }
 
 private val SPANISH_MONTHS = listOf("ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sept", "oct", "nov", "dic")
+private val ENGLISH_MONTHS = listOf("Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec")
+private val PORTUGUESE_MONTHS = listOf("jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "out", "nov", "dez")

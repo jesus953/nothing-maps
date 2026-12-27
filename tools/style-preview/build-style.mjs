@@ -184,13 +184,12 @@ L(10, {
 
 // ======================= 11 · edificios =======================
 // OpenMapTiles no trae la clase del edificio (castle/church/townhall): todos van en g14 con contorno g25.
+// El contorno es el del propio relleno (`fill-outline-color`, 1 px, desde z15), no una capa `line` aparte: las
+// teselas llegan solo hasta z14 y MapLibre Native pinta la tesela entera aunque se vea un trozo, así que a z18–19 en
+// ciudad la capa de líneas eran 260–425 mil vértices por fotograma (tirones con mucho zoom; cliente, 27-dic).
 L(11, {
   id: 'edificios', type: 'fill', source: 'openmaptiles', 'source-layer': 'building', minzoom: 14,
-  paint: { 'fill-color': C.g14, 'fill-antialias': true },
-});
-L(11, {
-  id: 'edificios-contorno', type: 'line', source: 'openmaptiles', 'source-layer': 'building', minzoom: 15,
-  paint: { 'line-color': C.g25, 'line-width': ['step', zoom, 0.5, 16, 0.75] },
+  paint: { 'fill-color': C.g14, 'fill-antialias': true, 'fill-outline-color': ['step', zoom, C.g14, 15, C.g25] },
 });
 
 // ======================= 12 · senderos =======================
@@ -370,6 +369,29 @@ for (const part of ['altHalo', 'alt', 'traveled', 'mainHalo', 'main']) {
   }
 }
 
+// Transporte público en el planificador: cada tramo en vehículo es una LineString {mode: linea, role: main,
+// color: '#RRGGBB' de su línea} y sus paradas de subida y bajada, Point {kind: parada, color}. El color llega en
+// los datos (es el de la empresa, no de la paleta): sin él, g79. Los tramos a pie del mismo viaje van por
+// route-pie-* (puntos). Encima de las rutas normales, que con transporte no se pintan a la vez.
+const lineColor = ['coalesce', ['get', 'color'], C.g79];
+L(19, {
+  id: 'route-linea-main-halo', type: 'line', source: 'routes', filter: routeFilter('linea', 'main'), layout: ROUND,
+  paint: { 'line-color': C.negro, 'line-width': plus(RW.coche, 3.6), 'line-opacity': 1, 'line-opacity-transition': FADE },
+});
+L(19, {
+  id: 'route-linea-main', type: 'line', source: 'routes', filter: routeFilter('linea', 'main'), layout: ROUND,
+  paint: { 'line-color': lineColor, 'line-width': RW.coche, 'line-opacity': 1, 'line-opacity-transition': FADE },
+});
+L(19, {
+  id: 'route-linea-paradas', type: 'circle', source: 'routes', filter: ['all', isPoint, ['==', ['get', 'kind'], 'parada']],
+  paint: {
+    'circle-radius': ['interpolate', ['linear'], zoom, 13, 3.5, 16, 5, 19, 6.5],
+    'circle-color': C.negro,
+    'circle-stroke-color': lineColor,
+    'circle-stroke-width': ['interpolate', ['linear'], zoom, 13, 2, 16, 2.5, 19, 3],
+  },
+});
+
 // ======================= 20 · números de portal =======================
 L(20, {
   id: 'portales', type: 'symbol', source: 'openmaptiles', 'source-layer': 'housenumber', minzoom: 17,
@@ -383,7 +405,10 @@ L(20, {
 // ======================= 21 · nombres de calle =======================
 const STREET_TEXT = {
   'symbol-placement': 'line', 'text-field': ['coalesce', ['get', 'name'], ['get', 'ref']], 'text-font': F.reg,
-  'text-size': 10.2, 'text-letter-spacing': 0.02, 'text-max-angle': 30, 'symbol-spacing': 280,
+  'text-size': 10.2, 'text-letter-spacing': 0.02, 'text-max-angle': 30,
+  // Por encima de z14 la tesela se amplía (el doble de píxeles por nivel) y con una separación fija los nombres
+  // repetidos se doblaban en cada nivel (miles a z18): la separación crece con el zoom.
+  'symbol-spacing': ['interpolate', ['linear'], zoom, 15, 280, 17, 420, 19, 640],
   'text-rotation-alignment': 'map', 'text-padding': 4,
 };
 L(21, {
@@ -403,9 +428,11 @@ L(21, {
 });
 
 // ======================= 22 · POIs =======================
-// class/subclass de OpenMapTiles → sprite poi-<categoría> (iconos/poi, PoiCategory en minúsculas). Solo se reutilizan
-// los 17 sprites existentes (el cliente no quiere iconos nuevos): tiendas → carrito (`mercado`), bancos y cajeros →
-// edificio con columnas (`museo`), alojamiento y oficinas → `ayuntamiento`. Un class/subclass sin sprite se filtra.
+// class/subclass de OpenMapTiles → sprite poi-<categoría> (iconos/poi, PoiCategory en minúsculas). Los negocios
+// reutilizan los 17 sprites de siempre (el cliente no quería iconos nuevos para ellos): tiendas → carrito (`mercado`),
+// bancos y cajeros → edificio con columnas (`museo`), alojamiento y oficinas → `ayuntamiento`. El transporte público
+// sí tiene iconos propios (cliente, 27-dic): metro, tren, tranvía, ferri y teleférico. Un class/subclass sin sprite
+// se filtra.
 export const POI_ICON = ['match', ['get', 'subclass'],
   // Plazas sueltas y entradas de parking: nunca (hay pueblos con decenas mapeadas una a una; cliente, 8-oct).
   ['parking_space', 'parking_entrance'], '',
@@ -414,6 +441,13 @@ export const POI_ICON = ['match', ['get', 'subclass'],
   ['supermarket', 'convenience', 'greengrocer'], 'super',
   ['beach_resort'], 'playa',
   ['bus_stop', 'bus_station'], 'bus',
+  // Transporte público (datos que ya traen las teselas: sin red nueva). El metro llega como railway/subway
+  // (railway=station + station=subway); un funicular, como railway/halt. `station` es de dos clases: tren o teleférico.
+  // Los accesos (entrance/subway_entrance…) NO van aquí: tienen su capa propia, sin texto (`pois-accesos`).
+  ['subway'], 'metro',
+  ['station', 'halt'], ['match', ['get', 'class'], 'railway', 'tren', 'aerialway', 'teleferico', ''],
+  ['tram_stop'], 'tranvia',
+  ['ferry_terminal'], 'ferry',
   ['ruins', 'castle', 'fort'], 'castillo',
   ['post_office', 'telecommunication', 'estate_agent', 'insurance', 'travel_agent', 'lawyer', 'notary', 'accountant',
     'financial'], 'ayuntamiento',
@@ -443,28 +477,52 @@ export const POI_ICON = ['match', ['get', 'subclass'],
 // usuario van en otra fuente y nunca se filtran.
 export const POI_ALWAYS_CLASSES = ['castle', 'sally_port', 'monument', 'museum', 'art_gallery', 'attraction', 'place_of_worship',
   'town_hall', 'park', 'beach', 'zoo', 'aquarium', 'theme_park', 'water_park', 'theatre', 'parking', 'bicycle_parking',
-  'motorcycle_parking', 'bus', 'school', 'college', 'university', 'kindergarten', 'hospital'];
+  'motorcycle_parking', 'bus', 'school', 'college', 'university', 'kindergarten', 'hospital',
+  'railway', 'ferry_terminal', 'aerialway'];
 export const POI_ALWAYS_SUBCLASSES = ['viewpoint', 'ruins', 'castle', 'fort', 'beach_resort', 'bus_stop', 'bus_station',
-  'post_office'];
+  'post_office', 'subway_entrance', 'train_station_entrance'];
+// Estaciones (metro, tren, ferri): se ven antes que los negocios (capa `pois-estaciones`, z12–14), ganan la colisión
+// de etiquetas y llevan el nombre en Medium g79. El tranvía y el teleférico se quedan como un POI más.
+const TRANSIT_STATION = ['all', inClass(['railway', 'ferry_terminal']),
+  inSub(['subway', 'station', 'halt', 'ferry_terminal'])];
+const TRAM_STOP = ['==', ['get', 'subclass'], 'tram_stop'];
 const POI_LAYOUT = {
   'icon-image': ['concat', 'poi-', POI_ICON], 'icon-size': 1, 'icon-padding': 2,
   // Los parques (leisure=park) llevan el nombre en cursiva sobre halo g20, como los topónimos de §6-23.
-  'text-field': ['get', 'name'], 'text-font': ['match', ['get', 'class'], 'park', ['literal', F.it], ['literal', F.reg]],
+  'text-field': ['get', 'name'],
+  'text-font': ['case', TRANSIT_STATION, ['literal', F.med],
+    ['match', ['get', 'class'], 'park', ['literal', F.it], ['literal', F.reg]]],
   'text-size': 10, 'text-anchor': 'top', 'text-offset': [0, 0.9],
   'text-max-width': 8, 'text-padding': 2, 'text-optional': true, 'icon-optional': true,
-  'symbol-sort-key': ['coalesce', ['get', 'rank'], 99],
+  // MapLibre coloca primero la clave más baja: las estaciones van antes que cualquier negocio.
+  'symbol-sort-key': ['case', TRANSIT_STATION, ['-', ['coalesce', ['get', 'rank'], 99], 50],
+    ['coalesce', ['get', 'rank'], 99]],
 };
 const POI_PAINT = {
-  'icon-opacity': 1, 'text-color': C.g57, 'text-halo-width': 1.2,
+  'icon-opacity': 1, 'text-color': ['case', TRANSIT_STATION, C.g79, C.g57], 'text-halo-width': 1.2,
   'text-halo-color': ['match', ['get', 'class'], 'park', C.g20, C.g11],
 };
 // Aparcamiento sin nombre: en los pueblos cada tramo de calle con aparcamiento es uno (decenas de «P» en el centro de
 // cliente 8-oct). Los que tienen nombre (parkings de verdad) salen como el resto; los demás, solo desde z17.
 const PARKING_SIN_NOMBRE = ['all', inClass(['parking', 'bicycle_parking', 'motorcycle_parking']), ['!', ['has', 'name']]];
+// Accesos del metro y de las estaciones (una boca por esquina: 86 solo en Sol): icono pequeño, sin nombre, desde z17.
+// Va la primera del grupo para que cualquier otro POI le gane la colisión.
+L(22, {
+  id: 'pois-accesos', type: 'symbol', source: 'openmaptiles', 'source-layer': 'poi', minzoom: 17,
+  filter: ['all', isPoint, ['==', ['get', 'class'], 'entrance'], inSub(['subway_entrance', 'train_station_entrance'])],
+  layout: {
+    'icon-image': ['match', ['get', 'subclass'], 'subway_entrance', 'poi-metro', 'poi-tren'],
+    'icon-size': 0.75, 'icon-padding': 1,
+  },
+  paint: { 'icon-opacity': 0.85 },
+});
 L(22, {
   // Los negocios salen desde z14 (con z15 solo se veían al acercarse al barrio); la colisión de MapLibre y `rank` ordenan.
+  // Las paradas de tranvía (una cada pocos metros en Lisboa), desde z15.
   id: 'pois', type: 'symbol', source: 'openmaptiles', 'source-layer': 'poi', minzoom: 14,
-  filter: ['all', isPoint, ['!=', POI_ICON, ''], ['!', PARKING_SIN_NOMBRE]], layout: POI_LAYOUT, paint: POI_PAINT,
+  filter: ['all', isPoint, ['!=', POI_ICON, ''], ['!', PARKING_SIN_NOMBRE],
+    ['any', ['!', TRAM_STOP], ['>=', ['zoom'], 15]]],
+  layout: POI_LAYOUT, paint: POI_PAINT,
 });
 L(22, {
   id: 'pois-parking-sin-nombre', type: 'symbol', source: 'openmaptiles', 'source-layer': 'poi', minzoom: 17,
@@ -472,8 +530,17 @@ L(22, {
 });
 L(22, {
   id: 'pois-destacados', type: 'symbol', source: 'openmaptiles', 'source-layer': 'poi', minzoom: 13, maxzoom: 14,
-  filter: ['all', isPoint, ['!=', POI_ICON, ''],
+  filter: ['all', isPoint, ['!=', POI_ICON, ''], ['!', TRANSIT_STATION], ['!', TRAM_STOP],
     ['any', ['<=', ['coalesce', ['get', 'rank'], 99], 5], inClass(['castle', 'monument'])]],
+  layout: POI_LAYOUT, paint: POI_PAINT,
+});
+// Estaciones antes de z14: metro, tren y ferri desde z13; a z12 solo las de tren y ferri más importantes. Encima de
+// `pois-destacados` para que ganen la colisión. Desde z14 las pinta `pois`.
+L(22, {
+  id: 'pois-estaciones', type: 'symbol', source: 'openmaptiles', 'source-layer': 'poi', minzoom: 12, maxzoom: 14,
+  filter: ['all', isPoint, TRANSIT_STATION, ['!=', POI_ICON, ''],
+    ['any', ['>=', ['zoom'], 13],
+      ['all', ['!=', ['get', 'subclass'], 'subway'], ['<=', ['coalesce', ['get', 'rank'], 99], 3]]]],
   layout: POI_LAYOUT, paint: POI_PAINT,
 });
 // Guardados (fuente `saved`, Point con {id, name, kind: fav|casa|trabajo}): círculo negro r10.5 con borde g25 (MapLibre
@@ -672,7 +739,7 @@ export const style = {
   metadata: {
     'nm:fuente': 'tools/style-preview/build-style.mjs (no editar a mano: regenerar)',
     'nm:capas': 'nm:capa = fila de brief §6 (1–25); 26 = marcadores de §7.3 encima de las etiquetas',
-    'nm:routes': 'LineString {id, mode: coche|pie|bici, role: main|alt|traveled}; Point {kind: bubble, image, anchor}',
+    'nm:routes': 'LineString {id, mode: coche|pie|bici|linea, role: main|alt|traveled, color? (linea)}; Point {kind: bubble, image, anchor} | {kind: parada, color}',
     'nm:markers': 'Point {kind: puck (accuracy_m, lat, heading?) | nav-arrow (bearing) | dest | dest-dot | marked}',
     'nm:results': 'Point {placeId, category: poi en minúsculas, name}',
     'nm:saved': 'Point {id, name?, kind: fav|casa|trabajo}',

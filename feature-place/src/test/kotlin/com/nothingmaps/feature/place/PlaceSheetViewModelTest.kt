@@ -76,12 +76,14 @@ class PlaceSheetViewModelTest {
         lastKnown: LocationFix? = LocationFix(olmar, 5f, null, null, 0L),
         geocoder: FakeGeocoder = FakeGeocoder(),
         details: FakeDetails = FakeDetails(),
+        transit: FakeTransit = FakeTransit(),
     ) = PlaceSheetViewModel(
         placeCache = placeCache,
         savedPlaces = saved,
         locationProvider = FakeLocation(lastKnown),
         resolvePlaceName = ResolvePlaceNameUseCase(geocoder),
         placeDetails = details,
+        transit = transit,
     ).apply { now = { saturdayNoon } }
 
     // Sábado 3-oct-2026 a las 12:00.
@@ -327,18 +329,18 @@ class PlaceSheetViewModelTest {
         }
     }
 
-    private class FakeDetails(private val result: Result<PlaceDetails> = Result.failure(IllegalStateException("sin datos"))) : PlaceDetailsRepository {
+    internal class FakeDetails(private val result: Result<PlaceDetails> = Result.failure(IllegalStateException("sin datos"))) : PlaceDetailsRepository {
         override suspend fun details(place: Place): Result<PlaceDetails> = result.map { it.copy(place = place) }
     }
 
-    private class FakeLocation(private val last: LocationFix?) : LocationProvider {
+    internal class FakeLocation(private val last: LocationFix?) : LocationProvider {
         override fun fixes(intervalMs: Long): Flow<LocationFix> = kotlinx.coroutines.flow.emptyFlow()
         override fun compassHeading(): Flow<Float> = kotlinx.coroutines.flow.emptyFlow()
         override suspend fun lastKnown(): LocationFix? = last
         override fun hasPermission(): Boolean = true
     }
 
-    private class FakeGeocoder(private val reverseResult: Place? = null) : GeocoderRepository {
+    internal class FakeGeocoder(private val reverseResult: Place? = null) : GeocoderRepository {
         override suspend fun search(query: String, near: LatLng?, limit: Int): Result<List<SearchResult>> = Result.success(emptyList())
         override suspend fun searchCategory(category: SearchCategory, near: LatLng, limit: Int): Result<List<SearchResult>> =
             Result.success(emptyList())
@@ -347,7 +349,7 @@ class PlaceSheetViewModelTest {
 
     /** Guardados en memoria: lo que `SaveToListController`/`PlaceSheetViewModel` necesitan (mismo patrón que
      *  `SearchViewModelTest.FakeSaved`/`PlannerViewModelTest`). */
-    private class FakeSaved(places: List<SavedPlace>) : SavedPlacesRepository {
+    internal class FakeSaved(places: List<SavedPlace>) : SavedPlacesRepository {
         val all = MutableStateFlow(places)
         override val isAvailable = true
         override fun quickAccess(): Flow<List<QuickAccessPlace>> = flowOf(emptyList())

@@ -1,5 +1,6 @@
 package com.nothingmaps.feature.navigation.ui.navigation
 
+import com.nothingmaps.core.i18n.tr
 import com.nothingmaps.feature.navigation.voice.NavVoice
 import com.nothingmaps.core.model.RadarAlert
 import com.nothingmaps.core.model.SpeedCameraKind
@@ -215,7 +216,7 @@ private fun NavigationState.toUiState(format: FormatUseCase, zone: ZoneId, camer
         phase = phase,
         maneuverKind = currentManeuver?.kind,
         distanceText = if (hasArrived) "" else format.distance(distanceToManeuverM),
-        streetName = if (hasArrived) "Has llegado" else currentManeuver?.let { m -> m.streetName?.takeIf { it.isNotBlank() } ?: m.instruction },
+        streetName = if (hasArrived) arrivedText() else currentManeuver?.let { m -> m.streetName?.takeIf { it.isNotBlank() } ?: m.instruction },
         nextManeuverKind = if (hasArrived) null else nextManeuver?.kind,
         // Sin nombre de vía, la indicación («Continúa recto»): solo la flecha en «LUEGO» no se entendía (repaso 8-oct).
         nextStreetName = if (hasArrived) null else nextManeuver?.let { m -> m.streetName?.takeIf { it.isNotBlank() } ?: m.instruction },
@@ -237,20 +238,35 @@ private fun NavigationState.toUiState(format: FormatUseCase, zone: ZoneId, camer
     )
 }
 
-/** «Radar 80 · 450 m», «Semáforo · 300 m», «Tramo 80 · 2,1 km» o, dentro, «Tramo · media 78 / 80 · 2,1 km». */
+private fun arrivedText(): String = tr(es = "Has llegado", en = "You have arrived", pt = "Você chegou", ptPt = "Chegaste")
+
+/**
+ * «Radar 80 · 450 m», «Semáforo · 300 m», «Tramo 80 · 2,1 km» o, dentro, «Tramo · media 78 / 80 · 2,1 km»
+ * (en inglés «Speed camera 80 · 450 m», «Red-light camera · 300 m», «Avg speed zone 80 · 2.1 km», «Zone · avg 78 / 80»).
+ */
 private fun radarText(alert: RadarAlert, format: FormatUseCase): String {
     val d = format.distance(alert.distanceM)
     val limit = alert.limitKmh?.let { " $it" } ?: ""
     return when {
-        alert.inSection -> "Tramo · media ${alert.sectionAverageKmh ?: "—"}${alert.limitKmh?.let { " / $it" } ?: ""} · $d"
-        alert.kind == SpeedCameraKind.SEMAFORO -> "Semáforo · $d"
-        alert.kind == SpeedCameraKind.TRAMO -> "Tramo$limit · $d"
-        else -> "Radar$limit · $d"
+        alert.inSection -> {
+            val avg = "${alert.sectionAverageKmh ?: "—"}${alert.limitKmh?.let { " / $it" } ?: ""}"
+            tr(es = "Tramo · media $avg · $d", en = "Zone · avg $avg · $d", pt = "Trecho · média $avg · $d", ptPt = "Troço · média $avg · $d")
+        }
+        alert.kind == SpeedCameraKind.SEMAFORO ->
+            tr(es = "Semáforo · $d", en = "Red-light camera · $d", pt = "Radar de semáforo · $d")
+        alert.kind == SpeedCameraKind.TRAMO ->
+            tr(es = "Tramo$limit · $d", en = "Avg speed zone$limit · $d", pt = "Trecho$limit · $d", ptPt = "Troço$limit · $d")
+        else -> tr(es = "Radar$limit · $d", en = "Speed camera$limit · $d", pt = "Radar$limit · $d")
     }
 }
 
 private fun contextPillText(hint: ContextHint, distanceM: Double?, format: FormatUseCase): String = when (hint) {
-    ContextHint.ESCALERAS_PROXIMAS -> if (distanceM != null) "Escaleras en ${format.distance(distanceM)}" else "Escaleras"
-    ContextHint.SENDERO -> "Sendero"
-    ContextHint.EMPEDRADO -> "Empedrado"
+    ContextHint.ESCALERAS_PROXIMAS -> if (distanceM != null) {
+        val d = format.distance(distanceM)
+        tr(es = "Escaleras en $d", en = "Stairs in $d", pt = "Escadas em $d", ptPt = "Escadas a $d")
+    } else {
+        tr(es = "Escaleras", en = "Stairs", pt = "Escadas")
+    }
+    ContextHint.SENDERO -> tr(es = "Sendero", en = "Trail", pt = "Trilha", ptPt = "Trilho")
+    ContextHint.EMPEDRADO -> tr(es = "Empedrado", en = "Cobblestones", pt = "Paralelepípedo", ptPt = "Calçada")
 }

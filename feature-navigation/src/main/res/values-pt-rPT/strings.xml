@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- European Portuguese: only the strings that differ from Brazilian Portuguese (values-pt). -->
+<resources>
+    <string name="nav_channel_description">Notificação persistente enquanto navegas</string>
+    <string name="nav_notification_default_title">A navegar</string>
+    <string name="nav_notification_arrived">Chegaste</string>
+
+    <string name="steps_from_here">Da tua localização</string>
+    <string name="rec_channel_description">Notificação persistente enquanto gravas um percurso</string>
+    <string name="rec_notification_bici">A gravar passeio de bicicleta</string>
+    <string name="rec_notification_pie">A gravar caminhada</string>
+    <string name="rec_notification_coche">A gravar viagem de carro</string>
+    <string name="cd_share">Partilhar</string>
+    <string name="trip_arrived">Chegaste</string>
+    <string name="trip_finished">Rota terminada</string>
+    <string name="rec_follow_location_cd">Seguir a minha localização</string>
+    <string name="rec_status_recording">A gravar</string>
+    <string name="rec_finish_body">Vai ficar guardada nos teus percursos.</string>
+    <string name="rec_no_location_permission">Sem permissão de localização não é possível gravar</string>
+    <string name="rec_subtitle">Grava um percurso livre</string>
+    <string name="rec_mode_bike">De bicicleta</string>
+    <string name="rec_mode_walk">A pé</string>
+    <string name="rec_blocked_by_navigation">Termina a navegação em curso para gravar um percurso</string>
+    <string name="trips_empty">Ainda não há percursos. Os que gravares ou terminares a navegar vão aparecer aqui.</string>
+    <string name="trip_rename">Mudar o nome</string>
+    <string name="trip_delete">Apagar</string>
+    <string name="trip_unsave">Remover dos guardados</string>
+    <string name="trip_save_title">Guardar rota</string>
+    <string name="trip_save_hint">Vai aparecer em Guardados, em Rotas guardadas</string>
+    <string name="trip_save">Guardar</string>
+</resources>

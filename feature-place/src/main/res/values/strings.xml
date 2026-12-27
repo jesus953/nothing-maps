@@ -1,26 +1,38 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Ficha de lugar: tarjeta de información con datos de OpenStreetMap (brief §9.3) -->
-    <string name="place_open">Abierto</string>
-    <string name="place_closed">Cerrado</string>
-    <string name="place_open_24h">Las 24 horas</string>
-    <string name="place_closes_at">Cierra a las %1$s</string>
-    <string name="place_closes_tomorrow_at">Cierra mañana a las %1$s</string>
-    <string name="place_closes_day_at">Cierra el %1$s a las %2$s</string>
-    <string name="place_opens_at">Abre a las %1$s</string>
-    <string name="place_opens_tomorrow_at">Abre mañana a las %1$s</string>
-    <string name="place_opens_day_at">Abre el %1$s a las %2$s</string>
-    <string name="place_cuisine">Cocina</string>
-    <string name="place_wheelchair_yes">Accesible en silla de ruedas</string>
-    <string name="place_wheelchair_limited">Accesibilidad parcial en silla de ruedas</string>
-    <string name="place_wheelchair_no">No accesible en silla de ruedas</string>
-    <string name="place_elevation">Altitud %1$d m</string>
+    <!-- Place sheet: info card with OpenStreetMap data (brief §9.3) -->
+    <string name="place_open">Open</string>
+    <string name="place_closed">Closed</string>
+    <string name="place_open_24h">Open 24 hours</string>
+    <string name="place_closes_at">Closes at %1$s</string>
+    <string name="place_closes_tomorrow_at">Closes tomorrow at %1$s</string>
+    <string name="place_closes_day_at">Closes %1$s at %2$s</string>
+    <string name="place_opens_at">Opens at %1$s</string>
+    <string name="place_opens_tomorrow_at">Opens tomorrow at %1$s</string>
+    <string name="place_opens_day_at">Opens %1$s at %2$s</string>
+    <string name="place_cuisine">Cuisine</string>
+    <string name="place_wheelchair_yes">Wheelchair accessible</string>
+    <string name="place_wheelchair_limited">Partially wheelchair accessible</string>
+    <string name="place_wheelchair_no">Not wheelchair accessible</string>
+    <string name="place_elevation">Elevation %1$d m</string>
     <string name="place_wikipedia">Wikipedia</string>
-    <!-- Ficha de lugar: filas de datos y botonera (maqueta 03_lugar) -->
-    <string name="place_elevation_short">%1$d m alt.</string>
-    <string name="place_accessible">Accesible</string>
-    <string name="place_save">Guardar</string>
-    <string name="place_saved">Guardado</string>
-    <string name="place_call">Llamar</string>
-    <string name="place_share">Compartir</string>
+    <!-- Place sheet: data rows and button bar (mockup 03_lugar) -->
+    <string name="place_elevation_short">%1$d m elev.</string>
+    <string name="place_accessible">Accessible</string>
+    <string name="place_save">Save</string>
+    <string name="place_saved">Saved</string>
+    <string name="place_call">Call</string>
+    <string name="place_share">Share</string>
+    <!-- Stop sheet: lines and next departures (public transport) -->
+    <string name="place_transit_lines">Lines</string>
+    <string name="place_transit_departures">Next departures</string>
+    <string name="place_transit_refresh">Refresh</string>
+    <string name="place_transit_offline">No connection</string>
+    <string name="place_transit_retry">Retry</string>
+    <string name="place_transit_no_departures">No upcoming departures</string>
+    <string name="place_transit_exhausted">These departures have already left. Refresh to see the next ones.</string>
+    <string name="place_transit_show_more">Show %1$d more</string>
+    <string name="place_transit_show_less">Show less</string>
+    <string name="place_transit_more_lines">Show %1$d more lines</string>
+    <string name="place_transit_source_prefix">Transit data:</string>
 </resources>

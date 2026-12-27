@@ -4,6 +4,8 @@ import java.time.LocalTime
 
 enum class PoiCategory { CASTILLO, PARKING, IGLESIA, AYUNTAMIENTO, MUSEO, CAFE, MERCADO, FARMACIA,
     GASOLINERA, BUS, SALUD, PLAYA, RESTAURANTE, SUPER, COLEGIO, MIRADOR, PARQUE,
+    /** Transporte público (27-dic): con SVG, drawable y sprite propios, como los de arriba. Room guarda el nombre. */
+    METRO, TREN, TRANVIA, FERRY, TELEFERICO,
     /** Negocios y emblemáticos añadidos con la búsqueda de OSM: sin SVG/sprite propio, reutilizan uno existente
      *  (`NIcons.poi` y `styleKey` del mapa). */
     BAR, TIENDA, BANCO, HOTEL, MONUMENTO,

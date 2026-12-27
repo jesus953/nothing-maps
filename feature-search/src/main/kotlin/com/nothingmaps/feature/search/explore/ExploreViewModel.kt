@@ -6,6 +6,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.nothingmaps.core.domain.FormatUseCase
 import com.nothingmaps.core.domain.place.OsmPoi
+import com.nothingmaps.core.i18n.tr
 import com.nothingmaps.core.domain.routes.InMemoryPlaceCache
 import com.nothingmaps.core.domain.saved.PlaceIds
 import com.nothingmaps.core.domain.saved.ResolvePlaceNameUseCase
@@ -453,9 +454,9 @@ class ExploreViewModel @Inject constructor(
         const val EARTH_RADIUS_M = 6_371_000.0
         // Mismo texto que `core-ui` strings_guardados.xml (`saved_marker_default_name`/`saved_marker_deleted`/
         // `saved_undo`, en mayúsculas); en literal por el `Resources$NotFoundException` de más arriba.
-        const val MARKER_DEFAULT_NAME = "Marcador"
-        const val MARKER_DELETED_MESSAGE = "Marcador borrado"
-        const val UNDO_ACTION_LABEL = "DESHACER"
+        val MARKER_DEFAULT_NAME: String get() = tr(es = "Marcador", en = "Marker", pt = "Marcador")
+        val MARKER_DELETED_MESSAGE: String get() = tr(es = "Marcador borrado", en = "Marker deleted", pt = "Marcador excluído", ptPt = "Marcador eliminado")
+        val UNDO_ACTION_LABEL: String get() = tr(es = "DESHACER", en = "UNDO", pt = "DESFAZER", ptPt = "ANULAR")
     }
 }
 

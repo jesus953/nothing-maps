@@ -1,5 +1,7 @@
 package com.nothingmaps.feature.navigation.ui.steps
 
+import com.nothingmaps.feature.navigation.R
+import androidx.compose.ui.res.stringResource
 import android.content.Intent
 import androidx.compose.foundation.background
 import androidx.compose.foundation.verticalScroll
@@ -73,7 +75,7 @@ fun StepsScreen(state: StepsUiState, onEvent: (StepsEvent) -> Unit, modifier: Mo
                 modifier = Modifier.fillMaxWidth().padding(16.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                NIconButton(icon = NIcons.atras, contentDescription = "Atrás", onClick = { onEvent(StepsEvent.Back) })
+                NIconButton(icon = NIcons.atras, contentDescription = stringResource(com.nothingmaps.core.ui.R.string.cd_back), onClick = { onEvent(StepsEvent.Back) })
                 Column(modifier = Modifier.weight(1f).padding(start = 12.dp)) {
                     Text(text = state.title, style = NTheme.typography.subtitle, color = NColors.g95)
                     Text(text = state.subtitle, style = NTheme.typography.body2)
@@ -96,7 +98,7 @@ fun StepsScreen(state: StepsUiState, onEvent: (StepsEvent) -> Unit, modifier: Mo
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
                 if (state.canStart) {
                     NButton(
-                        text = "Iniciar",
+                        text = stringResource(R.string.action_iniciar),
                         onClick = { onEvent(StepsEvent.Start) },
                         icon = NIcons.navegar,
                         modifier = Modifier.weight(1f),
@@ -104,7 +106,7 @@ fun StepsScreen(state: StepsUiState, onEvent: (StepsEvent) -> Unit, modifier: Mo
                 }
                 NIconButton(
                     icon = NIcons.compartir,
-                    contentDescription = "Compartir",
+                    contentDescription = stringResource(R.string.cd_share),
                     onClick = { onEvent(StepsEvent.Share) },
                     size = 56.dp,
                     background = NColors.g20,

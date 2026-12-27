@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Só o que em Portugal se diz de outra forma; o resto vem de values-pt. -->
+    <string name="mirror_titulo">Espelhamento do telemóvel</string>
+    <string name="mirror_aviso">Vais ver o ecrã do telemóvel no carro e podes tocar-lhe a partir daqui. Só funciona com o carro parado: em andamento, fica em pausa.</string>
+    <string name="mirror_acepta_en_movil">Aceita «Partilhar ecrã» no telemóvel</string>
+    <string name="mirror_denegado">Não foi dada permissão para partilhar o ecrã do telemóvel</string>
+    <string name="mirror_sin_toques">Para tocar, ativa «Toques do carro» em Acessibilidade no telemóvel</string>
+    <string name="mirror_channel">Espelhamento do telemóvel no carro</string>
+    <string name="mirror_notif_permiso">Toca para partilhar o ecrã com o carro</string>
+    <string name="mirror_notif_toques">Toca e ativa «Toques do carro» para usar o telemóvel a partir do carro</string>
+    <string name="mirror_notif_activo">A partilhar o ecrã com o carro</string>
+    <string name="mirror_toques_descripcion">Repete no telemóvel os toques que fazes no ecrã do carro enquanto vês o espelhamento do telemóvel no Android Auto. Não lê o conteúdo do ecrã.</string>
+    <string name="mirror_en_marcha">Espelhamento em pausa: só funciona com o carro parado</string>
+</resources>

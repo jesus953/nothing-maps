@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Só o que em Portugal se diz de outra forma; o resto vem de values-pt. -->
+    <string name="explore_cd_my_location">A minha localização</string>
+    <string name="explore_cd_plan_route">Planear percurso</string>
+    <string name="search_error_generic">Não foi possível pesquisar</string>
+    <string name="voice_section_offline">A ouvir · pt-PT · sem ligação</string>
+    <string name="voice_section_online">A ouvir · pt-PT</string>
+    <string name="voice_section_not_heard">Não te oiço</string>
+    <string name="voice_mic_blocked_hint">Se não captar nada, verifica se o «Acesso ao microfone» não está bloqueado nas definições rápidas.</string>
+    <string name="voice_tap_to_stop">Toca para parar</string>
+    <string name="voice_tap_to_retry">Toca para voltares a falar</string>
+    <string name="voice_example_home">Leva-me a casa</string>
+    <string name="voice_example_fuel">Bomba de gasolina mais próxima</string>
+    <string name="voice_autopick_hint">Levo-te à mais indicada · toca noutra para mudar</string>
+    <string name="voice_no_home">Não tens Casa guardada</string>
+    <string name="voice_no_work">Não tens Trabalho guardado</string>
+</resources>

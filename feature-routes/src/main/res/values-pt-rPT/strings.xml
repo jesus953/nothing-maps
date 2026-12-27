@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- European Portuguese: only the strings that differ from Brazilian Portuguese (values-pt). -->
+<resources>
+    <string name="planner_choose_destination">Escolhe o destino</string>
+    <string name="planner_my_location_cd">A minha localização</string>
+    <string name="planner_offline">Sem ligação · não é possível calcular a rota</string>
+    <string name="planner_location_unavailable">Não foi possível obter a tua localização</string>
+    <string name="planner_steps">Passos</string>
+
+    <string name="planner_saved_in">Guardado em %1$s</string>
+    <string name="planner_save_destination_cd">Guardar destino</string>
+    <string name="planner_unsave_destination_cd">Remover destino dos guardados</string>
+
+    <string name="tag_sendero">Trilho</string>
+    <string name="tag_empedrado">Calçada</string>
+</resources>

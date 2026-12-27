@@ -8,6 +8,7 @@ import androidx.car.app.model.ActionStrip
 import androidx.car.app.model.Template
 import androidx.car.app.navigation.model.NavigationTemplate
 import androidx.lifecycle.lifecycleScope
+import com.nothingmaps.core.i18n.Lang
 import com.nothingmaps.core.domain.FormatUseCase
 import com.nothingmaps.core.map.NavArrowMarker
 import com.nothingmaps.core.map.RouteDisplay
@@ -144,7 +145,7 @@ class CarSkinDemoScreen(
             onVoice = {},
             nextLabel = next?.kind?.let { carContext.getString(nextLabel(it)) }.orEmpty(),
             remainingMin = if (arrived) "0" else max(1, kotlin.math.ceil(remainingS / 60.0).toInt()).toString(),
-            remainingKm = String.format(java.util.Locale.ROOT, "%.1f", remaining / 1000.0).replace('.', ','),
+            remainingKm = String.format(Lang.current.locale, "%.1f", remaining / 1000.0),
             arrivalLabel = carContext.getString(R.string.car_mm_llegada),
             minLabel = carContext.getString(R.string.car_mm_min),
             kmLabel = carContext.getString(R.string.car_mm_km),

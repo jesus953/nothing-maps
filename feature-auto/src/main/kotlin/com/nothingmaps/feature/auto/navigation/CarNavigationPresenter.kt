@@ -3,6 +3,8 @@ package com.nothingmaps.feature.auto.navigation
 import com.nothingmaps.core.domain.DistanceUnit
 import com.nothingmaps.core.domain.DistanceValue
 import com.nothingmaps.core.domain.FormatUseCase
+import com.nothingmaps.core.i18n.Lang
+import com.nothingmaps.core.i18n.tr
 import com.nothingmaps.core.model.LatLng
 import com.nothingmaps.core.model.ManeuverKind
 import com.nothingmaps.core.model.NavPhase
@@ -238,9 +240,16 @@ object CarNavUiMapper {
      * «Destino · Lidl» (con «Has llegado» bajo un giro a 1 km parecía que ya se había llegado; DHU 8-oct).
      */
     fun nextCue(kind: ManeuverKind, exitNumber: Int?, street: String?, instruction: String, destination: String? = null): String = when {
-        kind == ManeuverKind.LLEGADA -> destination?.takeIf(String::isNotBlank)?.let { "Destino · $it" } ?: "Destino"
-        kind == ManeuverKind.ROTONDA && exitNumber != null && exitNumber >= 1 -> "Rotonda, $exitNumber.ª salida"
-        kind == ManeuverKind.ROTONDA -> "Rotonda"
+        kind == ManeuverKind.LLEGADA -> destination?.takeIf(String::isNotBlank)
+            ?.let { tr(es = "Destino · $it", en = "Destination · $it", pt = "Destino · $it") }
+            ?: tr(es = "Destino", en = "Destination", pt = "Destino")
+        kind == ManeuverKind.ROTONDA && exitNumber != null && exitNumber >= 1 -> tr(
+            es = "Rotonda, $exitNumber.ª salida",
+            en = "Roundabout, ${ordinalEn(exitNumber)} exit",
+            pt = "Rotatória, ${exitNumber}ª saída",
+            ptPt = "Rotunda, $exitNumber.ª saída",
+        )
+        kind == ManeuverKind.ROTONDA -> tr(es = "Rotonda", en = "Roundabout", pt = "Rotatória", ptPt = "Rotunda")
         !street.isNullOrBlank() -> street
         else -> instruction
     }
@@ -250,18 +259,19 @@ object CarNavUiMapper {
         val d = format.distance(alert.distanceM.coerceAtLeast(0.0))
         val road = roadAt(s, if (alert.inSection) s.traveledM else s.traveledM + alert.distanceM)
         val limit = alert.limitKmh
+        val words = RadarWords.current()
         val title = when {
-            alert.inSection -> "Tramo · media ${alert.sectionAverageKmh ?: "—"}${limit?.let { " / $it" } ?: ""}"
-            alert.kind == SpeedCameraKind.TRAMO -> "Tramo${limit?.let { " · $it" } ?: ""}"
-            alert.kind == SpeedCameraKind.SEMAFORO -> "Radar de semáforo"
-            else -> "Radar fijo${limit?.let { " · $it" } ?: ""}"
+            alert.inSection -> "${words.section} · ${words.average} ${alert.sectionAverageKmh ?: "—"}${limit?.let { " / $it" } ?: ""}"
+            alert.kind == SpeedCameraKind.TRAMO -> "${words.section}${limit?.let { " · $it" } ?: ""}"
+            alert.kind == SpeedCameraKind.SEMAFORO -> words.redLightCamera
+            else -> "${words.fixedCamera}${limit?.let { " · $it" } ?: ""}"
         }
-        val where = if (alert.inSection) "quedan $d" else "a $d"
+        val where = if (alert.inSection) words.left(d) else words.inDistance(d)
         val pill = when {
             alert.inSection -> "$title · $d"
-            alert.kind == SpeedCameraKind.TRAMO -> "Tramo${limit?.let { " $it" } ?: ""} · $d"
-            alert.kind == SpeedCameraKind.SEMAFORO -> "Semáforo · $d"
-            else -> "Radar${limit?.let { " $it" } ?: ""} · $d"
+            alert.kind == SpeedCameraKind.TRAMO -> "${words.section}${limit?.let { " $it" } ?: ""} · $d"
+            alert.kind == SpeedCameraKind.SEMAFORO -> "${words.redLight} · $d"
+            else -> "${words.camera}${limit?.let { " $it" } ?: ""} · $d"
         }
         return CarRadarUi(
             pill = pill,
@@ -273,6 +283,33 @@ object CarNavUiMapper {
             inSection = alert.inSection,
             overLimit = alert.overLimit,
         )
+    }
+
+    /** Palabras del aviso de radar en el idioma de la interfaz (en español, las de siempre). */
+    private class RadarWords(
+        val section: String,
+        val average: String,
+        val redLightCamera: String,
+        val fixedCamera: String,
+        val redLight: String,
+        val camera: String,
+        val left: (String) -> String,
+        val inDistance: (String) -> String,
+    ) {
+        companion object {
+            fun current(): RadarWords = when (Lang.current) {
+                Lang.ES -> RadarWords("Tramo", "media", "Radar de semáforo", "Radar fijo", "Semáforo", "Radar", { "quedan $it" }, { "a $it" })
+                Lang.EN -> RadarWords("Section", "avg", "Red light camera", "Speed camera", "Red light", "Camera", { "$it left" }, { "in $it" })
+                Lang.PT -> RadarWords("Trecho", "média", "Radar de semáforo", "Radar fixo", "Semáforo", "Radar", { "faltam $it" }, { "a $it" })
+                Lang.PT_PT -> RadarWords("Troço", "média", "Radar de semáforo", "Radar fixo", "Semáforo", "Radar", { "faltam $it" }, { "a $it" })
+            }
+        }
+    }
+
+    /** 1st, 2nd, 3rd, 4th… 11th, 12th, 13th, 21st. */
+    private fun ordinalEn(n: Int): String {
+        val suffix = if (n % 100 in 11..13) "th" else when (n % 10) { 1 -> "st"; 2 -> "nd"; 3 -> "rd"; else -> "th" }
+        return "$n$suffix"
     }
 
     /** La barra de la píldora empieza a llenarse a la distancia del primer aviso. */

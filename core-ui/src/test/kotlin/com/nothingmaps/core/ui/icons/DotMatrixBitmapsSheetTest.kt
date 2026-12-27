@@ -31,7 +31,7 @@ import org.robolectric.annotation.GraphicsMode
  */
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
-@Config(qualifiers = "w1100dp-h180dp-160dpi", sdk = [34])
+@Config(qualifiers = "+w1100dp-h180dp-160dpi", sdk = [34])
 class DotMatrixBitmapsSheetTest {
 
     @get:Rule

@@ -25,7 +25,7 @@ import com.nothingmaps.core.map.MapScene
 import com.nothingmaps.core.map.NothingMapState
 import com.nothingmaps.core.map.PaddingPx
 import com.nothingmaps.core.map.RouteDisplay
-import com.nothingmaps.core.map.STYLE_URI
+import com.nothingmaps.core.map.nothingStyleBuilder
 import com.nothingmaps.core.model.BoundingBox
 import com.nothingmaps.core.model.LatLng
 import com.nothingmaps.core.ui.theme.NColors
@@ -94,9 +94,11 @@ class SurfaceMapHost(context: Context) {
                     val flat = activeFit != null && !following
                     // Siguiendo, la cámara la mueve nuestro bucle y el mapa tapado puede ir a 2 fps; con el usuario
                     // moviéndolo, sus inercias y zooms animados avanzan al pintar: vuelve a 60.
-                    if (following != skinMapSlow) {
-                        skinMapSlow = following
-                        mapView?.setMaximumFps(if (following) SKIN_MAP_FPS else MAX_FPS)
+                    // Si el motor de la skin ha muerto, el mapa de debajo es el que se ve: no se frena.
+                    val slow = following && !layer.isDead
+                    if (slow != skinMapSlow) {
+                        skinMapSlow = slow
+                        mapView?.setMaximumFps(if (slow) SKIN_MAP_FPS else MAX_FPS)
                     }
                     val st = stableArea
                     val areaOy = if (st != null && !st.isEmpty && heightPx > 0) (st.top - (heightPx - st.bottom)) / 2f else 0f
@@ -160,7 +162,7 @@ class SurfaceMapHost(context: Context) {
         this.widthPx = widthPx
         this.heightPx = heightPx
         this.densityDpi = densityDpi
-        MapLibre.getInstance(context.applicationContext)
+        com.nothingmaps.core.map.MapHttp.install(context.applicationContext)
         MapDebugLog.install(context)
 
         val displayManager = context.getSystemService(DisplayManager::class.java)
@@ -558,7 +560,7 @@ class SurfaceMapHost(context: Context) {
      */
     private fun loadStyle(map: MapLibreMap, view: MapView) {
         styleAccent = NColors.rojo.toArgb()
-        map.setStyle(Style.Builder().fromUri(STYLE_URI)) { style ->
+        map.setStyle(nothingStyleBuilder(view.context)) { style ->
             if (mapView !== view) return@setStyle
             AccentStyle.apply(style)
             state.onStyleLoaded(style)

@@ -1,0 +1,31 @@
+<resources>
+    <!-- Só o que em Portugal se diz de outra forma; o resto vem de values-pt. -->
+    <string name="car_buscar">Pesquisar</string>
+    <string name="car_buscar_hint">Pesquisar destino</string>
+    <string name="car_recentrar">Recentrar</string>
+    <string name="car_recalculando">A recalcular…</string>
+    <string name="car_calculando">A calcular o percurso…</string>
+    <string name="car_has_llegado">Chegaste</string>
+    <string name="car_iniciando_en">A iniciar em {s} s</string>
+    <string name="car_sin_conexion">Sem ligação · não é possível calcular o percurso</string>
+    <string name="car_error_ruta">Não foi possível calcular o percurso</string>
+    <string name="car_permiso_titulo">O Nothing Maps precisa da tua localização</string>
+    <string name="car_permiso_texto">Aceita a permissão no telemóvel</string>
+    <string name="car_escuchando">A ouvir…</string>
+    <string name="car_voz_no_disponible">Diz «Ok Google, navegar para…»</string>
+    <string name="car_voz_no_oido">Não te ouvi</string>
+    <string name="car_ajustes">Definições</string>
+    <string name="car_buscando">A pesquisar</string>
+    <string name="car_buscar_vacio">Escreve ou diz um destino. Casa, Trabalho e os teus guardados do telemóvel aparecem aqui.</string>
+    <string name="car_seccion_guardados">Guardados</string>
+    <string name="car_teclado_intro">Escreve e carrega em Enter</string>
+    <string name="car_voz_toca_repetir">Toca para repetir</string>
+    <string name="car_mm_luego_vuelta">Depois inverte a marcha</string>
+    <string name="car_ajuste_demo_texto">Conduz sozinha pelo centro de Madrid, sem GPS</string>
+    <string name="car_demo_sin_ruta">Não foi possível calcular o percurso da demo (sem ligação?)</string>
+    <string name="car_ajuste_ruta">Cor do percurso</string>
+    <string name="car_voz_pitido">Sinal sonoro suave em cada manobra</string>
+    <string name="car_ajuste_micro">Microfone para pesquisar por voz</string>
+    <string name="car_micro_movil">Do telemóvel (sem aviso; ouve pior se estiver longe)</string>
+    <string name="car_media_subtitulo">Toca para abrir o mapa</string>
+</resources>

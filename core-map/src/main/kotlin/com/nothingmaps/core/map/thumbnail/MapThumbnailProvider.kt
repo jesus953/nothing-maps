@@ -8,7 +8,7 @@ import androidx.compose.ui.graphics.asImageBitmap
 import com.google.gson.JsonObject
 import com.nothingmaps.core.map.MapDebugLog
 import com.nothingmaps.core.map.NothingMapState
-import com.nothingmaps.core.map.STYLE_URI
+import com.nothingmaps.core.map.nothingStyleBuilder
 import com.nothingmaps.core.model.LatLng
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.Dispatchers
@@ -68,13 +68,13 @@ class MapThumbnailProvider @Inject constructor(@ApplicationContext private val c
     }
 
     private suspend fun snapshot(point: LatLng, sizePx: Int, zoom: Double): Bitmap? {
-        MapLibre.getInstance(context)
+        com.nothingmaps.core.map.MapHttp.install(context)
         val density = context.resources.displayMetrics.density
         // El snapshotter mide en dp y multiplica por pixelRatio: se reparte para dar exactamente sizePx.
         val sizeDp = max(1, (sizePx / density).roundToInt())
         val options = MapSnapshotter.Options(sizeDp, sizeDp)
             .withPixelRatio(sizePx / sizeDp.toFloat())
-            .withStyleBuilder(Style.Builder().fromUri(STYLE_URI))
+            .withStyleBuilder(nothingStyleBuilder(context))
             .withCameraPosition(
                 CameraPosition.Builder()
                     .target(org.maplibre.android.geometry.LatLng(point.lat, point.lon))

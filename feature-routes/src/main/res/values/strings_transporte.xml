@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Public transport tab of the planner -->
+    <string name="planner_transit_leave_now">Leaving now</string>
+    <string name="planner_transit_loading">Looking for public transport routes…</string>
+    <string name="planner_transit_need_points">Choose a start and a destination to see public transport routes</string>
+    <string name="planner_transit_error">Couldn\'t load public transport routes</string>
+    <string name="planner_transit_error_hint">Check your connection and try again.</string>
+    <string name="planner_transit_empty">No public transport routes for this trip</string>
+    <string name="planner_transit_empty_hint">There may be no service at this time, or timetables for this area aren\'t available yet.</string>
+    <string name="planner_transit_later">Later</string>
+    <string name="planner_transit_later_failed">Couldn\'t load later departures · Retry</string>
+    <string name="planner_transit_source">Transit data: %1$s</string>
+    <string name="planner_transit_back_cd">Back to the options</string>
+</resources>

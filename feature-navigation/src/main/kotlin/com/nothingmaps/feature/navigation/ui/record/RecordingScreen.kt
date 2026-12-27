@@ -1,5 +1,7 @@
 package com.nothingmaps.feature.navigation.ui.record
 
+import com.nothingmaps.feature.navigation.R
+import androidx.compose.ui.res.stringResource
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -159,7 +161,7 @@ fun RecordingScreen(state: RecordingUiState, onEvent: (RecordingEvent) -> Unit, 
             if (!following) {
                 NFab(
                     icon = NIcons.ubicar,
-                    contentDescription = "Seguir mi ubicación",
+                    contentDescription = stringResource(R.string.rec_follow_location_cd),
                     onClick = { following = true },
                     modifier = Modifier.align(Alignment.CenterEnd).padding(end = 16.dp),
                 )
@@ -198,7 +200,7 @@ private fun RecordingCard(live: RecordingLiveUi, modifier: Modifier = Modifier) 
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(
-                text = (if (live.paused) "En pausa" else "Grabando").uppercase(),
+                text = (if (live.paused) stringResource(R.string.rec_status_paused) else stringResource(R.string.rec_status_recording)).uppercase(),
                 style = NTheme.typography.section,
                 color = if (live.paused) NColors.amarillo else NColors.g57,
             )
@@ -210,7 +212,7 @@ private fun RecordingCard(live: RecordingLiveUi, modifier: Modifier = Modifier) 
         ) {
             // La velocidad actual va en el mini velocímetro de abajo: aquí no se repite.
             LiveStat(value = live.distance.first, label = live.distance.second)
-            LiveStat(value = live.avgSpeed, label = "km/h media")
+            LiveStat(value = live.avgSpeed, label = stringResource(R.string.rec_stat_avg_speed))
         }
     }
 }
@@ -240,21 +242,21 @@ private fun RecordingControls(paused: Boolean, confirming: Boolean, onEvent: (Re
             .padding(start = 20.dp, end = 20.dp, top = 18.dp, bottom = 16.dp),
     ) {
         if (confirming) {
-            Text(text = "¿Terminar la grabación?", style = NTheme.typography.subtitle, color = NColors.g95)
+            Text(text = stringResource(R.string.rec_finish_title), style = NTheme.typography.subtitle, color = NColors.g95)
             Text(
-                text = "Se guardará en tus recorridos.",
+                text = stringResource(R.string.rec_finish_body),
                 style = NTheme.typography.body2,
                 modifier = Modifier.padding(top = 4.dp),
             )
             Row(modifier = Modifier.fillMaxWidth().padding(top = 16.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 NButton(
-                    text = "Seguir",
+                    text = stringResource(R.string.rec_continue),
                     onClick = { onEvent(RecordingEvent.FinishCancelled) },
                     variant = NButtonVariant.SECONDARY,
                     modifier = Modifier.weight(1f),
                 )
                 NButton(
-                    text = "Terminar",
+                    text = stringResource(R.string.rec_finish),
                     onClick = { onEvent(RecordingEvent.FinishConfirmed) },
                     modifier = Modifier.weight(1f),
                 )
@@ -262,13 +264,13 @@ private fun RecordingControls(paused: Boolean, confirming: Boolean, onEvent: (Re
         } else {
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 NButton(
-                    text = if (paused) "Reanudar" else "Pausar",
+                    text = if (paused) stringResource(R.string.rec_resume) else stringResource(R.string.rec_pause),
                     onClick = { onEvent(if (paused) RecordingEvent.Resume else RecordingEvent.Pause) },
                     variant = NButtonVariant.SECONDARY,
                     modifier = Modifier.weight(1f),
                 )
                 NButton(
-                    text = "Terminar",
+                    text = stringResource(R.string.rec_finish),
                     onClick = { onEvent(RecordingEvent.FinishClicked) },
                     modifier = Modifier.weight(1f),
                 )

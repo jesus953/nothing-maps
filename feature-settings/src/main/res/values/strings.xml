@@ -1,72 +1,76 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Ajustes (brief §9.9, mínimo F8a) -->
-    <string name="settings_title">Ajustes</string>
-    <string name="cd_settings_back">Atrás</string>
+    <!-- Settings (brief §9.9, minimum F8a) -->
+    <string name="settings_title">Settings</string>
+    <string name="cd_settings_back">Back</string>
 
-    <!-- MAPA -->
-    <string name="settings_section_map">Mapa</string>
-    <string name="settings_map_style">Estilo</string>
-    <string name="settings_map_style_value">Nothing · oscuro</string>
+    <!-- MAP -->
+    <string name="settings_section_map">Map</string>
+    <string name="settings_map_style">Style</string>
+    <string name="settings_map_style_value">Nothing · dark</string>
     <string name="settings_map_style_badge">Nothing</string>
     <string name="settings_style_essential">Essential</string>
-    <string name="settings_style_essential_value">Essential · oscuro, acento amarillo</string>
-    <string name="settings_show_businesses">Mostrar negocios en el mapa</string>
-    <string name="settings_voice_guidance">Indicaciones por voz</string>
-    <string name="settings_voice_guidance_subtitle">«En doscientos metros, gira a la derecha», «Toma la primera salida»…</string>
-    <string name="settings_hera_phrases">Frases y avisos de Hera</string>
-    <string name="settings_hera_phrases_subtitle">«Vamos para allá», avisos de radar y respuestas de la búsqueda por voz</string>
-    <string name="settings_voice_auto_go">Ir directo al buscar por voz</string>
-    <string name="settings_voice_auto_go_subtitle">Marca la opción más indicada y, si no tocas otra en 10 s, empieza el viaje</string>
-    <string name="settings_voice_online">Reconocer la voz con Google</string>
-    <string name="settings_voice_online_subtitle">Más preciso con nombres de sitios, pero usa datos. Apagado: el del móvil, sin conexión</string>
-    <string name="settings_show_radars">Radares en el mapa</string>
-    <string name="settings_show_radars_subtitle">En Explorar. Navegando en coche se ven y te avisan siempre</string>
-    <string name="settings_show_businesses_subtitle">Apagado oculta tiendas, bares, bancos, hoteles…; siguen los lugares emblemáticos y tus guardados</string>
+    <string name="settings_style_essential_value">Essential · dark, yellow accent</string>
+    <string name="settings_show_businesses">Show businesses on the map</string>
+    <string name="settings_voice_guidance">Voice guidance</string>
+    <string name="settings_voice_guidance_subtitle">“In two hundred meters, turn right”, “Take the first exit”…</string>
+    <string name="settings_hera_phrases">Hera\'s phrases and alerts</string>
+    <string name="settings_hera_phrases_subtitle">“Let\'s go”, speed camera alerts and voice search replies</string>
+    <string name="settings_voice_auto_go">Go straight away on voice search</string>
+    <string name="settings_voice_auto_go_subtitle">Picks the best match and, if you don\'t tap another within 10 s, starts the trip</string>
+    <string name="settings_voice_online">Recognize voice with Google</string>
+    <string name="settings_voice_online_subtitle">More accurate with place names, but uses data. Off: the phone\'s own, offline</string>
+    <string name="settings_show_radars">Speed cameras on the map</string>
+    <string name="settings_show_radars_subtitle">In Explore. When driving they\'re always shown and announced</string>
+    <string name="settings_show_businesses_subtitle">Off hides shops, bars, banks, hotels…; landmarks and your saved places stay</string>
 
-    <!-- NAVEGACIÓN -->
-    <string name="settings_section_navigation">Navegación</string>
+    <!-- NAVIGATION -->
+    <string name="settings_section_navigation">Navigation</string>
     <string name="settings_section_auto">Android Auto</string>
-    <string name="settings_car_voice">Voz en el coche</string>
-    <string name="settings_car_voice_all">Todo: maniobras, radares y frases</string>
-    <string name="settings_car_voice_radars">Solo radares</string>
-    <string name="settings_car_voice_maneuvers">Solo maniobras</string>
-    <string name="settings_car_voice_none">Sin voz</string>
-    <string name="settings_open_place_sheet">Abrir ficha al tocar un lugar</string>
-    <string name="settings_open_place_sheet_subtitle">Un lugar o un resultado de Buscar abre su ficha en vez de ir directo al planificador</string>
+    <string name="settings_car_voice">Voice in the car</string>
+    <string name="settings_car_voice_all">All: maneuvers, cameras and phrases</string>
+    <string name="settings_car_voice_radars">Speed cameras only</string>
+    <string name="settings_car_voice_maneuvers">Maneuvers only</string>
+    <string name="settings_car_voice_none">No voice</string>
+    <string name="settings_open_place_sheet">Open details when tapping a place</string>
+    <string name="settings_open_place_sheet_subtitle">A place or a Search result opens its details instead of going straight to the planner</string>
 
-    <!-- TIPOGRAFÍA (G.17) -->
-    <string name="settings_section_typography">Tipografía</string>
-    <string name="settings_typography_subtitle">Las etiquetas del mapa no cambian: sus glifos van precompilados</string>
-    <string name="settings_font_role_ui">Texto</string>
-    <string name="settings_font_role_mono">Datos</string>
-    <string name="settings_font_role_dot">Matriz de puntos</string>
+    <!-- TYPOGRAPHY (G.17) -->
+    <string name="settings_section_typography">Typography</string>
+    <string name="settings_typography_subtitle">Map labels don\'t change: their glyphs are precompiled</string>
+    <string name="settings_font_role_ui">Text</string>
+    <string name="settings_font_role_mono">Data</string>
+    <string name="settings_font_role_dot">Dot matrix</string>
     <string name="settings_font_factory_ui">Space Grotesk</string>
     <string name="settings_font_factory_mono">Space Mono</string>
     <string name="settings_font_factory_dot">Doto</string>
-    <string name="settings_font_preview_ui">Castillo del Cerro</string>
-    <string name="settings_font_preview_mono">1,2 KM</string>
+    <string name="settings_font_preview_ui">Castle Hill</string>
+    <string name="settings_font_preview_mono">1.2 KM</string>
     <string name="settings_font_preview_dot">24</string>
-    <string name="settings_font_pick">Elegir fichero…</string>
-    <string name="settings_font_reset">Restablecer</string>
-    <string name="settings_font_error">No es un fichero de fuente válido (.ttf / .otf)</string>
-    <string name="cd_font_error_dismiss">Cerrar aviso</string>
+    <string name="settings_font_pick">Choose file…</string>
+    <string name="settings_font_reset">Reset</string>
+    <string name="settings_font_error">Not a valid font file (.ttf / .otf)</string>
+    <string name="cd_font_error_dismiss">Dismiss alert</string>
 
-    <!-- ACERCA DE (§15) -->
-    <string name="settings_section_about">Acerca de</string>
-    <string name="settings_about_osm">Datos de mapa © colaboradores de OpenStreetMap (ODbL)</string>
-    <string name="settings_about_tiles">Teselas: OpenFreeMap / OpenMapTiles</string>
-    <string name="settings_about_maplibre">Motor de mapa: MapLibre (BSD)</string>
-    <string name="settings_about_valhalla">Rutas: Valhalla (MIT)</string>
-    <string name="settings_about_photon">Búsqueda: Photon (Apache 2.0)</string>
-    <string name="settings_about_fonts">Fuentes: Doto, Space Grotesk, Space Mono, Noto Sans (SIL OFL 1.1)</string>
-    <string name="settings_about_glyph">Geometría de los Glyphs del Phone (2): proyecto glyph-studio (MIT)</string>
-    <string name="settings_about_trademark">«Nothing», «Glyph» y el Nothing Phone (2) son marcas de Nothing Technology Ltd.; esta es una app independiente no afiliada</string>
-    <string name="settings_car_media_key">Entrada como multimedia</string>
-    <string name="settings_car_media_key_on">Activada: el coche la lista como app de música</string>
-    <string name="settings_car_media_key_off">Desactivada: solo como app de navegación</string>
-    <string name="settings_car_voice_beep">Pitido suave en cada maniobra</string>
-    <string name="settings_section_map_skin">Skin del mapa</string>
+    <!-- ABOUT (§15) -->
+    <string name="settings_section_about">About</string>
+    <string name="settings_about_osm">Map data © OpenStreetMap contributors (ODbL)</string>
+    <string name="settings_about_tiles">Tiles: OpenFreeMap / OpenMapTiles</string>
+    <string name="settings_about_maplibre">Map engine: MapLibre (BSD)</string>
+    <string name="settings_about_valhalla">Routing: Valhalla (MIT)</string>
+    <string name="settings_about_photon">Search: Photon (Apache 2.0)</string>
+    <string name="settings_about_fonts">Fonts: Doto, Space Grotesk, Space Mono, Noto Sans (SIL OFL 1.1)</string>
+    <string name="settings_about_glyph">Phone (2) Glyph geometry: glyph-studio project (MIT)</string>
+    <string name="settings_about_trademark">“Nothing”, “Glyph” and Nothing Phone (2) are trademarks of Nothing Technology Ltd.; this is an independent, unaffiliated app</string>
+    <string name="settings_car_media_key">Media entry</string>
+    <string name="settings_car_media_key_on">On: the car lists it as a music app</string>
+    <string name="settings_car_media_key_off">Off: navigation app only</string>
+    <string name="settings_car_voice_beep">Soft beep at each maneuver</string>
+    <string name="settings_section_map_skin">Map skin</string>
     <string name="settings_map_skin_nothing">Nothing</string>
     <string name="settings_map_skin_neon_coast">Neon Coast</string>
+
+    <!-- LANGUAGE (Android 13+: the system\'s per-app language screen) -->
+    <string name="settings_section_general">General</string>
+    <string name="settings_language">Language</string>
 </resources>

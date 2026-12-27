@@ -2,6 +2,8 @@ package com.nothingmaps.core.map
 
 import android.content.Context
 import android.content.pm.ApplicationInfo
+import android.os.Handler
+import android.os.Looper
 import android.util.Log
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -15,9 +17,26 @@ import org.maplibre.android.log.LoggerDefinition
  */
 object MapDebugLog {
     private const val MAX_LINES = 8
+    /** Lo que dura un aviso en pantalla: antes se quedaba para siempre tapando el mapa (cliente, 27-dic). */
+    internal const val LINE_TTL_MS = 12_000L
     private val _lines = MutableStateFlow<List<String>>(emptyList())
     val lines: StateFlow<List<String>> = _lines
     @Volatile private var installed = false
+    private val mainHandler by lazy { Handler(Looper.getMainLooper()) }
+
+    /**
+     * Fallos de red (sin cobertura, itinerancia, DNS, tiempo de espera): son lo normal al moverse y MapLibre reintenta
+     * solo. No se pintan sobre el mapa; solo van a logcat.
+     */
+    internal fun isNetworkNoise(line: String): Boolean =
+        NETWORK_NOISE.any { line.contains(it, ignoreCase = true) }
+
+    private val NETWORK_NOISE = listOf(
+        "Failed to load tile", "Failed to load source", "Failed to load glyph", "Failed to load sprite",
+        "Unable to resolve host", "No address associated", "timeout", "timed out", "Failed to connect",
+        "Connection reset", "connection abort", "Network is unreachable", "SSLException", "SocketException",
+        "unexpected end of stream", "HTTP status code 5", "HTTP status code 429",
+    )
 
     fun isEnabled(context: Context) = context.applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE != 0
 
@@ -49,6 +68,19 @@ object MapDebugLog {
         // Las miniaturas de Guardados (MapSnapshotter, ~112 dp) no tienen sitio para los créditos y MapLibre avisa;
         // los créditos de OSM/OpenFreeMap ya están en Ajustes → Acerca de (§15). No es un error.
         if (line.contains("Could not generate attribution", ignoreCase = true)) return
-        _lines.update { (it + line.take(160)).takeLast(MAX_LINES) }
+        if (isNetworkNoise(line)) return
+        val shown = line.take(160)
+        _lines.update { (it + shown).takeLast(MAX_LINES) }
+        // Cada aviso se retira solo a los [LINE_TTL_MS] (el más antiguo con ese texto).
+        runCatching { mainHandler.postDelayed({ expire(shown) }, LINE_TTL_MS) }
     }
+
+    internal fun expire(shown: String) {
+        _lines.update { current ->
+            val i = current.indexOf(shown)
+            if (i < 0) current else current.toMutableList().also { it.removeAt(i) }
+        }
+    }
+
+    internal fun clearForTest() { _lines.value = emptyList() }
 }

@@ -1,5 +1,7 @@
 package com.nothingmaps.feature.navigation.trip
 
+import com.nothingmaps.feature.navigation.R
+import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -117,9 +119,9 @@ fun TripSummaryOverlay(
                     .onGloballyPositioned { holder.fabsLeftPx = it.boundsInRoot().left.toInt() },
                 verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
-                NFab(icon = NIcons.brujula, contentDescription = "Ver todo el recorrido", onClick = { holder.fitRequest++ })
-                NFab(icon = NIcons.masZoom, contentDescription = "Acercar", onClick = { zoomBy(1.0) })
-                NFab(icon = NIcons.menosZoom, contentDescription = "Alejar", onClick = { zoomBy(-1.0) })
+                NFab(icon = NIcons.brujula, contentDescription = stringResource(R.string.cd_fit_trace), onClick = { holder.fitRequest++ })
+                NFab(icon = NIcons.masZoom, contentDescription = stringResource(R.string.cd_zoom_in), onClick = { zoomBy(1.0) })
+                NFab(icon = NIcons.menosZoom, contentDescription = stringResource(R.string.cd_zoom_out), onClick = { zoomBy(-1.0) })
             }
         }
         Column(

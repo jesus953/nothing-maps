@@ -1,5 +1,6 @@
 package com.nothingmaps.feature.navigation.ui.record
 
+import com.nothingmaps.core.i18n.tr
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.nothingmaps.core.domain.FormatUseCase
@@ -278,8 +279,8 @@ class RecordViewModel @Inject constructor(
     internal companion object {
         const val UNDO_TIMEOUT_MS = 5_000L
         // Literales como en Explorar (los recursos de `core-ui` no se fusionan en los tests de Robolectric).
-        const val TRIP_DELETED_MESSAGE = "Recorrido borrado"
-        const val UNDO_ACTION_LABEL = "DESHACER"
+        val TRIP_DELETED_MESSAGE: String get() = tr(es = "Recorrido borrado", en = "Trip deleted", pt = "Percurso excluído", ptPt = "Percurso apagado")
+        val UNDO_ACTION_LABEL: String get() = tr(es = "DESHACER", en = "UNDO", pt = "DESFAZER", ptPt = "ANULAR")
     }
 }
 

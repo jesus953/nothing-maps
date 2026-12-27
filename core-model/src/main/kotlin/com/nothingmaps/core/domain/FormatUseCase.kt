@@ -1,5 +1,6 @@
 package com.nothingmaps.core.domain
 
+import com.nothingmaps.core.i18n.Lang
 import com.nothingmaps.core.model.Units
 import java.math.BigDecimal
 import java.math.RoundingMode
@@ -19,12 +20,15 @@ enum class DistanceUnit { METROS, KM_UN_DECIMAL, KM }
 data class DistanceValue(val amount: Double, val unit: DistanceUnit)
 
 /**
- * Formateo de datos de ruta en español (brief SS10.1, D-11).
+ * Formateo de datos de ruta (brief SS10.1, D-11) con los usos del idioma de la interfaz ([Lang.current]: coma decimal
+ * en español y portugués, punto en inglés); [fixedLocale] lo fija, p. ej. en pruebas.
  * Nunca produce mayusculas: la UI las aplica con TextTransform/uppercase() sobre Space Mono.
  */
-class FormatUseCase(private val locale: Locale = Locale("es", "ES")) {
+class FormatUseCase(private val fixedLocale: Locale? = null) {
 
-    private val decimalSeparator: Char = DecimalFormatSymbols.getInstance(locale).decimalSeparator
+    private val locale: Locale get() = fixedLocale ?: Lang.current.locale
+
+    private val decimalSeparator: Char get() = DecimalFormatSymbols.getInstance(locale).decimalSeparator
 
     /** "160 m" (menos de 950 m, redondeo a 10 m) o "1,5 km" / "12 km" (D-11). */
     fun distance(m: Double, units: Units = Units.KM): String = when (units) {

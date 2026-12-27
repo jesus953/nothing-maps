@@ -15,6 +15,7 @@ import android.speech.SpeechRecognizer
 import android.util.Log
 import androidx.car.app.CarContext
 import androidx.car.app.media.CarAudioRecord
+import com.nothingmaps.core.i18n.Lang
 import com.nothingmaps.core.model.CarMicSource
 import com.nothingmaps.core.model.AppPreferences
 import java.io.IOException
@@ -128,7 +129,7 @@ class CarAudioRecordVoiceCapture(
         pumpJob = scope.launch(Dispatchers.IO) { pump(record, pipeFds[1]) }
         val intent = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).apply {
             putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
-            putExtra(RecognizerIntent.EXTRA_LANGUAGE, "es-ES")
+            putExtra(RecognizerIntent.EXTRA_LANGUAGE, recognitionLanguage())
             putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, true)
             putExtra(RecognizerIntent.EXTRA_PREFER_OFFLINE, !online)
             putExtra(RecognizerIntent.EXTRA_AUDIO_SOURCE, pipeFds[0])
@@ -162,7 +163,7 @@ class CarAudioRecordVoiceCapture(
         speech.startListening(
             Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).apply {
                 putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
-                putExtra(RecognizerIntent.EXTRA_LANGUAGE, "es-ES")
+                putExtra(RecognizerIntent.EXTRA_LANGUAGE, recognitionLanguage())
                 putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, true)
                 putExtra(RecognizerIntent.EXTRA_PREFER_OFFLINE, !online)
             },
@@ -321,3 +322,6 @@ class CarAudioRecordVoiceCapture(
         const val END_GRACE_MS = 3_000L
     }
 }
+
+/** Idioma del reconocimiento: el de la interfaz («es-ES» en español, «en-US», «pt-BR», «pt-PT»). */
+private fun recognitionLanguage(): String = Lang.current.locale.toLanguageTag()

@@ -20,8 +20,8 @@ const PALETTE = {
   g95: '#F3F3F3', blanco: '#FFFFFF', rojo: '#D71921', amarillo: '#FFC700',
 };
 const FONTSTACKS = ['Noto Sans Regular', 'Noto Sans Medium', 'Noto Sans SemiBold', 'Noto Sans Italic', 'Noto Sans Medium Italic'];
-const POI = ['ayuntamiento', 'bus', 'cafe', 'castillo', 'colegio', 'farmacia', 'gasolinera', 'iglesia', 'mercado', 'mirador',
-  'museo', 'parking', 'parque', 'playa', 'restaurante', 'salud', 'super'];
+const POI = ['ayuntamiento', 'bus', 'cafe', 'castillo', 'colegio', 'farmacia', 'ferry', 'gasolinera', 'iglesia', 'mercado',
+  'metro', 'mirador', 'museo', 'parking', 'parque', 'playa', 'restaurante', 'salud', 'super', 'teleferico', 'tranvia', 'tren'];
 // Marcadores propios (D-45): los 20 SVG de iconos/marcadores = MarkerIcon.key.
 const MARKERS = readdirSync(resolve(HERE, '../../iconos/marcadores')).filter((f) => f.endsWith('.svg'))
   .map((f) => f.slice(0, -4)).sort();
@@ -43,7 +43,7 @@ const EXPECTED = [
   [8, ['plaza', 'plaza-usos', 'plaza-borde', 'plaza-usos-borde']],
   [9, ['agua']],
   [10, ['rios']],
-  [11, ['edificios', 'edificios-contorno']],
+  [11, ['edificios']],
   [12, ['senderos-halo', 'senderos', 'senderos-ferrocarril']],
   [13, ['aceras-halo', 'aceras', 'aceras-escaleras']],
   [14, ['carril-bici-halo', 'carril-bici']],
@@ -52,10 +52,12 @@ const EXPECTED = [
   [17, [...R.map((r) => `puentes-casing-${r}`), ...R.map((r) => `puentes-relleno-${r}`)]],
   [18, [...R.map((r) => `tuneles-casing-${r}`), ...R.map((r) => `tuneles-relleno-${r}`)]],
   [19, [...M.map((m) => `route-${m}-alt-halo`), ...M.map((m) => `route-${m}-alt`), ...M.map((m) => `route-${m}-traveled`),
-    ...M.map((m) => `route-${m}-main-halo`), 'route-coche-main', 'route-pie-main', 'route-pie-main-dots', 'route-bici-main']],
+    ...M.map((m) => `route-${m}-main-halo`), 'route-coche-main', 'route-pie-main', 'route-pie-main-dots', 'route-bici-main',
+    'route-linea-main-halo', 'route-linea-main', 'route-linea-paradas']],
   [20, ['portales']],
   [21, ['calles-nombres', 'calles-nombres-principales']],
-  [22, ['pois', 'pois-parking-sin-nombre', 'pois-destacados', 'pois-guardados-disco', 'pois-guardados']],
+  [22, ['pois-accesos', 'pois', 'pois-parking-sin-nombre', 'pois-destacados', 'pois-estaciones', 'pois-guardados-disco',
+    'pois-guardados']],
   [23, ['toponimos-agua', 'toponimos-rios', 'toponimos-parques', 'toponimos-picos', 'toponimos-islas', 'toponimos-mar']],
   [24, ['barrios']],
   [25, ['pueblos-regiones', 'pueblos']],

@@ -121,6 +121,13 @@ const SCENES = [
   navScene('coche', { zoom: 17, pitch: 45, frac: 0.3 }),
   navScene('pie', { zoom: 18, pitch: 0, frac: 0.4 }),
   markersScene(),
+  // Transporte público (27-dic): estaciones desde z12–13, tranvía desde z15, accesos del metro desde z17.
+  { name: 'transporte-madrid-z13', camera: { center: CENTRO, zoom: 13 } },
+  { name: 'transporte-madrid-z15', camera: { center: CENTRO, zoom: 15 } },
+  { name: 'transporte-madrid-z17', camera: { center: CENTRO, zoom: 17.3 } },
+  { name: 'transporte-lisboa-z13', camera: { center: [-9.1393, 38.7106], zoom: 13 } },
+  { name: 'transporte-lisboa-z15', camera: { center: [-9.1393, 38.7106], zoom: 15.3 } },
+  { name: 'transporte-almeria-z15', camera: { center: [-2.4637, 36.8381], zoom: 15 } },
 ];
 
 const want = process.argv.slice(2);

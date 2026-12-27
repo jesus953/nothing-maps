@@ -74,7 +74,12 @@ object NIcons {
         PoiCategory.COLEGIO -> R.drawable.ic_poi_colegio
         PoiCategory.MIRADOR -> R.drawable.ic_poi_mirador
         PoiCategory.PARQUE -> R.drawable.ic_poi_parque
-        // Sin SVG propio (el cliente no quiere iconos nuevos): se reutilizan los de marcador/POI más parecidos.
+        PoiCategory.METRO -> R.drawable.ic_poi_metro
+        PoiCategory.TREN -> R.drawable.ic_poi_tren
+        PoiCategory.TRANVIA -> R.drawable.ic_poi_tranvia
+        PoiCategory.FERRY -> R.drawable.ic_poi_ferry
+        PoiCategory.TELEFERICO -> R.drawable.ic_poi_teleferico
+        // Sin SVG propio (el cliente no quería iconos nuevos para los negocios): se reutilizan los de marcador/POI más parecidos.
         PoiCategory.BAR -> R.drawable.ic_mk_copa
         PoiCategory.TIENDA -> R.drawable.ic_mk_tienda
         PoiCategory.BANCO -> R.drawable.ic_poi_museo // edificio con columnas, como en el mapa

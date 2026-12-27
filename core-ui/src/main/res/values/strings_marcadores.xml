@@ -1,25 +1,25 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Nombres de los 20 iconos de marcador propio (D-45, §8, G.2). Uno por MarkerIcon.key,
-     usados en la rejilla del editor de marcadores y como descripción de accesibilidad. -->
+<!-- Names of the 20 user marker icons (D-45, §8, G.2). One per MarkerIcon.key,
+     used in the marker editor grid and as the accessibility description. -->
 <resources>
-    <string name="mk_punto">Punto</string>
-    <string name="mk_corazon">Corazón</string>
-    <string name="mk_banderin">Banderín</string>
-    <string name="mk_mi_coche">Mi coche</string>
-    <string name="mk_tienda">Tienda de campaña</string>
-    <string name="mk_cumbre">Cumbre</string>
-    <string name="mk_fuente">Fuente</string>
-    <string name="mk_arbol">Árbol</string>
-    <string name="mk_pesca">Pesca</string>
-    <string name="mk_barco">Barco</string>
-    <string name="mk_foto">Foto</string>
-    <string name="mk_cama">Cama</string>
-    <string name="mk_copa">Copa</string>
-    <string name="mk_compras">Compras</string>
-    <string name="mk_huella">Huella</string>
-    <string name="mk_grupo">Grupo</string>
-    <string name="mk_maletin">Maletín</string>
-    <string name="mk_llave">Llave</string>
-    <string name="mk_enchufe">Enchufe</string>
-    <string name="mk_peligro">Peligro</string>
+    <string name="mk_punto">Dot</string>
+    <string name="mk_corazon">Heart</string>
+    <string name="mk_banderin">Pennant</string>
+    <string name="mk_mi_coche">My car</string>
+    <string name="mk_tienda">Tent</string>
+    <string name="mk_cumbre">Summit</string>
+    <string name="mk_fuente">Fountain</string>
+    <string name="mk_arbol">Tree</string>
+    <string name="mk_pesca">Fishing</string>
+    <string name="mk_barco">Boat</string>
+    <string name="mk_foto">Photo</string>
+    <string name="mk_cama">Bed</string>
+    <string name="mk_copa">Drinks</string>
+    <string name="mk_compras">Shopping</string>
+    <string name="mk_huella">Paw print</string>
+    <string name="mk_grupo">Group</string>
+    <string name="mk_maletin">Briefcase</string>
+    <string name="mk_llave">Key</string>
+    <string name="mk_enchufe">Plug</string>
+    <string name="mk_peligro">Danger</string>
 </resources>

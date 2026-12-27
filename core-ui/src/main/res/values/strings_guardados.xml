@@ -1,48 +1,48 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- G.5 — componentes de Guardados y marcadores propios (docs/plan-guardados.md §4, maqueta 10) -->
+    <!-- G.5 — Saved components and user markers (docs/plan-guardados.md §4, mockup 10) -->
 
-    <!-- Pulsación larga (Explorar) -->
-    <string name="saved_marked_point">Punto marcado</string>
-    <string name="saved_resolving_address">Buscando la dirección…</string>
-    <string name="saved_directions">Cómo llegar</string>
-    <string name="saved_put_marker">Poner marcador</string>
+    <!-- Long press (Explore) -->
+    <string name="saved_marked_point">Dropped pin</string>
+    <string name="saved_resolving_address">Finding the address…</string>
+    <string name="saved_directions">Directions</string>
+    <string name="saved_put_marker">Add marker</string>
 
-    <!-- Editor del marcador (rejilla de 20 iconos) -->
-    <string name="saved_name_optional">Nombre (opcional)</string>
-    <string name="saved_save">Guardar</string>
-    <string name="saved_cancel">Cancelar</string>
-    <string name="cd_marker_icon_grid">Icono del marcador</string>
+    <!-- Marker editor (grid of 20 icons) -->
+    <string name="saved_name_optional">Name (optional)</string>
+    <string name="saved_save">Save</string>
+    <string name="saved_cancel">Cancel</string>
+    <string name="cd_marker_icon_grid">Marker icon</string>
 
-    <!-- Hoja del marcador ya puesto -->
-    <string name="saved_marker_default_name">Marcador</string>
-    <string name="saved_edit">Editar</string>
-    <string name="saved_delete">Borrar</string>
-    <string name="saved_marker_deleted">Marcador borrado</string>
-    <string name="saved_undo">Deshacer</string>
+    <!-- Sheet of a placed marker -->
+    <string name="saved_marker_default_name">Marker</string>
+    <string name="saved_edit">Edit</string>
+    <string name="saved_delete">Delete</string>
+    <string name="saved_marker_deleted">Marker deleted</string>
+    <string name="saved_undo">Undo</string>
 
-    <!-- Estrella / «Guardar en» -->
-    <string name="saved_added_to_favorites">Guardado en Favoritos</string>
-    <string name="saved_change">Cambiar</string>
-    <string name="saved_save_in">Guardar en</string>
-    <string name="saved_new_list">Nueva lista</string>
-    <string name="saved_home">Casa</string>
-    <string name="saved_work">Trabajo</string>
-    <string name="cd_checked">Marcado</string>
-    <string name="cd_not_checked">Sin marcar</string>
+    <!-- Star / «Save to» -->
+    <string name="saved_added_to_favorites">Saved to Favorites</string>
+    <string name="saved_change">Change</string>
+    <string name="saved_save_in">Save to</string>
+    <string name="saved_new_list">New list</string>
+    <string name="saved_home">Home</string>
+    <string name="saved_work">Work</string>
+    <string name="cd_checked">Checked</string>
+    <string name="cd_not_checked">Not checked</string>
 
-    <!-- Pantalla Guardados (maqueta 10) -->
-    <string name="saved_tab_favoritos">Favoritos</string>
-    <string name="saved_tab_quiero_ir">Quiero ir</string>
-    <string name="saved_tab_rutas">Rutas</string>
-    <string name="saved_tab_marcadores">Marcadores</string>
-    <string name="saved_add_home">Añadir casa</string>
-    <string name="saved_add_work">Añadir trabajo</string>
+    <!-- Saved screen (mockup 10) -->
+    <string name="saved_tab_favoritos">Favorites</string>
+    <string name="saved_tab_quiero_ir">Want to go</string>
+    <string name="saved_tab_rutas">Routes</string>
+    <string name="saved_tab_marcadores">Markers</string>
+    <string name="saved_add_home">Add home</string>
+    <string name="saved_add_work">Add work</string>
     <string name="saved_tag_fav">FAV</string>
-    <string name="saved_section_routes">Rutas guardadas</string>
-    <string name="saved_section_history">Historial</string>
-    <string name="saved_empty_places">Toca la estrella de un sitio para guardarlo</string>
-    <string name="saved_empty_markers">Mantén pulsado el mapa para poner un marcador</string>
-    <string name="cd_saved_directions">Cómo llegar a %1$s</string>
-    <string name="cd_marker_row_icon">Icono del marcador</string>
+    <string name="saved_section_routes">Saved routes</string>
+    <string name="saved_section_history">History</string>
+    <string name="saved_empty_places">Tap a place\'s star to save it</string>
+    <string name="saved_empty_markers">Touch and hold the map to add a marker</string>
+    <string name="cd_saved_directions">Directions to %1$s</string>
+    <string name="cd_marker_row_icon">Marker icon</string>
 </resources>

@@ -1,31 +1,31 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- G.10 — pantalla Guardados (brief §9.8, maqueta 10, docs/plan-guardados.md §2.7/§6). Las cadenas
-         compartidas con los componentes (tabs, «Añadir casa/trabajo», vacíos de lugares/marcadores…) viven
-         en core-ui/values/strings_guardados.xml (G.5); aquí solo lo propio de esta pantalla. -->
-    <string name="saved_title">Guardados</string>
-    <string name="cd_saved_menu">Más opciones</string>
-    <string name="saved_empty_routes">Termina un recorrido o guarda una ruta para verla aquí</string>
+    <!-- G.10 — Saved screen (brief §9.8, mockup 10, docs/plan-guardados.md §2.7/§6). Strings shared with the
+         components (tabs, "Add home/work", empty places/markers…) live in
+         core-ui/values/strings_guardados.xml (G.5); only this screen's own strings are here. -->
+    <string name="saved_title">Saved</string>
+    <string name="cd_saved_menu">More options</string>
+    <string name="saved_empty_routes">Finish a trip or save a route to see it here</string>
 
-    <!-- Menú «mas» / nueva lista propia -->
-    <string name="saved_list_name_hint">Nombre de la lista</string>
+    <!-- "More" menu / new custom list -->
+    <string name="saved_list_name_hint">List name</string>
 
-    <!-- Renombrar / borrar una lista propia (VM ya listo; sin gancho de UI en la maqueta 10 todavía) -->
-    <string name="saved_rename_list">Cambiar nombre</string>
-    <string name="saved_delete_list_title">Borrar lista</string>
-    <string name="saved_delete_list_message">Se borrará la lista, no los lugares guardados en ella.</string>
+    <!-- Rename / delete a custom list (VM ready; no UI hook in mockup 10 yet) -->
+    <string name="saved_rename_list">Rename</string>
+    <string name="saved_delete_list_title">Delete list</string>
+    <string name="saved_delete_list_message">The list will be deleted, not the places saved in it.</string>
 
-    <!-- Pulsación larga en una ruta guardada / del historial -->
-    <string name="cd_route_row_options">Opciones de la ruta</string>
-    <string name="saved_rename_route">Cambiar nombre</string>
-    <string name="saved_route_name_hint">Nombre de la ruta</string>
+    <!-- Long press on a saved / history route -->
+    <string name="cd_route_row_options">Route options</string>
+    <string name="saved_rename_route">Rename</string>
+    <string name="saved_route_name_hint">Route name</string>
 
-    <!-- Pulsación larga en la tarjeta de un lugar guardado -->
-    <string name="saved_show_on_map">Ver en el mapa</string>
-    <string name="saved_remove_from_list">Quitar de esta lista</string>
-    <string name="saved_rename_place">Cambiar nombre</string>
-    <string name="saved_place_name_hint">Nombre del lugar</string>
+    <!-- Long press on a saved place card -->
+    <string name="saved_show_on_map">Show on map</string>
+    <string name="saved_remove_from_list">Remove from this list</string>
+    <string name="saved_rename_place">Rename</string>
+    <string name="saved_place_name_hint">Place name</string>
 
-    <!-- Pulsación larga en un marcador -->
-    <string name="saved_marker_name_hint">Nombre del marcador</string>
+    <!-- Long press on a marker -->
+    <string name="saved_marker_name_hint">Marker name</string>
 </resources>

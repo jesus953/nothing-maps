@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Separador de transportes públicos do planeador -->
+    <string name="planner_transit_leave_now">A sair agora</string>
+    <string name="planner_transit_loading">A procurar percursos em transportes públicos…</string>
+    <string name="planner_transit_need_points">Escolhe a origem e o destino para veres percursos em transportes públicos</string>
+    <string name="planner_transit_error">Não foi possível carregar os percursos em transportes públicos</string>
+    <string name="planner_transit_error_hint">Verifica a ligação e tenta novamente.</string>
+    <string name="planner_transit_empty">Não há percursos em transportes públicos para este trajeto</string>
+    <string name="planner_transit_empty_hint">Pode não haver serviço a esta hora ou esta zona ainda não ter os horários publicados.</string>
+    <string name="planner_transit_later">Mais tarde</string>
+    <string name="planner_transit_later_failed">Não foi possível carregar mais partidas · Tentar novamente</string>
+    <string name="planner_transit_source">Dados de transportes: %1$s</string>
+    <string name="planner_transit_back_cd">Voltar às opções</string>
+</resources>

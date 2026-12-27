@@ -1,18 +1,18 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Espejo de pantalla (T8.11), solo en la edición Completa. -->
-    <string name="mirror_titulo">Espejo del móvil</string>
-    <string name="mirror_aviso">Verás la pantalla del móvil en el coche y podrás tocarla desde aquí. Solo funciona con el coche parado: en marcha se pone en pausa.</string>
-    <string name="mirror_activar">Activar</string>
-    <string name="mirror_acepta_en_movil">Acepta «Compartir pantalla» en el móvil</string>
-    <string name="mirror_denegado">No se ha dado permiso para compartir la pantalla del móvil</string>
-    <string name="mirror_sin_toques">Para tocar, activa «Toques del coche» en Accesibilidad del móvil</string>
-    <string name="mirror_channel">Espejo del móvil en el coche</string>
-    <string name="mirror_notif_permiso">Toca para compartir la pantalla con el coche</string>
-    <string name="mirror_notif_toques">Toca y activa «Toques del coche» para usar el móvil desde el coche</string>
-    <string name="mirror_notif_activo">Compartiendo la pantalla con el coche</string>
-    <string name="mirror_parar">Parar</string>
-    <string name="mirror_toques_nombre">Toques del coche</string>
-    <string name="mirror_toques_descripcion">Repite en el móvil los toques que haces en la pantalla del coche mientras ves el espejo del móvil en Android Auto. No lee el contenido de la pantalla.</string>
-    <string name="mirror_en_marcha">Espejo en pausa: solo funciona con el coche parado</string>
+    <!-- Screen mirroring (T8.11), only in the Completa edition. -->
+    <string name="mirror_titulo">Phone mirroring</string>
+    <string name="mirror_aviso">You\'ll see your phone\'s screen in the car and can touch it from here. It only works while the car is parked: once you drive, it pauses.</string>
+    <string name="mirror_activar">Turn on</string>
+    <string name="mirror_acepta_en_movil">Accept “Share screen” on your phone</string>
+    <string name="mirror_denegado">Permission to share the phone\'s screen wasn\'t given</string>
+    <string name="mirror_sin_toques">To touch, turn on “Car touches” in your phone\'s Accessibility settings</string>
+    <string name="mirror_channel">Phone mirroring in the car</string>
+    <string name="mirror_notif_permiso">Tap to share your screen with the car</string>
+    <string name="mirror_notif_toques">Tap and turn on “Car touches” to use your phone from the car</string>
+    <string name="mirror_notif_activo">Sharing your screen with the car</string>
+    <string name="mirror_parar">Stop</string>
+    <string name="mirror_toques_nombre">Car touches</string>
+    <string name="mirror_toques_descripcion">Repeats on your phone the touches you make on the car\'s screen while you view phone mirroring in Android Auto. It doesn\'t read the screen\'s content.</string>
+    <string name="mirror_en_marcha">Mirroring paused: it only works while the car is parked</string>
 </resources>

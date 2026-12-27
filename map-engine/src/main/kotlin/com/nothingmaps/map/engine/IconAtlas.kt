@@ -11,7 +11,8 @@ import android.graphics.Typeface
 import androidx.core.graphics.PathParser
 
 /**
- * Pack de iconos por defecto de la skin Minimapa (brief de skins §6.1): 18 iconos PROPIOS — cuadrado redondeado de
+ * Pack de iconos por defecto de la skin Minimapa (brief de skins §6.1): 23 iconos PROPIOS (los 18 del prototipo
+ * más los 5 de transporte público del 27-dic, al final: el atlas se coloca por `ordinal`) — cuadrado redondeado de
  * 32 con radio 8, relleno del color de su categoría, glifo oscuro #1B1B20 y borde blanco de 2,5; los importantes
  * llevan además un anillo rojo #E0605E. Los glifos son los del prototipo (objeto `ICONS` de minimapa/app.js), en un
  * lienzo de 24. Aquí no hay ni habrá iconos ni logos de terceros: esos solo entran por los packs que importe el
@@ -45,7 +46,30 @@ enum class PoiIcon(
     PUERTO("puerto", TRAVEL, true, listOf("M12 2a3 3 0 0 1 1.1 5.8V10H17v2h-3.9v7.8a7 7 0 0 0 5.7-4.8H16l3.5-4 3.5 4h-2.1A9 9 0 0 1 3.1 15H1l3.5-4L8 15H5.2a7 7 0 0 0 5.7 4.8V12H7v-2h3.9V7.8A3 3 0 0 1 12 2zm0 2a1 1 0 1 0 0 2 1 1 0 0 0 0-2z")),
     AEROPUERTO("aeropuerto", TRAVEL, true, listOf("M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5z")),
     CASA("casa", HOME, true, listOf("M12 3 2 11.2h3V21h5.2v-6h3.6v6H19v-9.8h3z")),
-    PELUQUERIA("peluqueria", BEAUTY, false, emptyList(), strokes = listOf("M8 15.6 18.5 3M16 15.6 5.5 3"), rings = listOf(floatArrayOf(6f, 18f, 3f), floatArrayOf(18f, 18f, 3f)));
+    PELUQUERIA("peluqueria", BEAUTY, false, emptyList(), strokes = listOf("M8 15.6 18.5 3M16 15.6 5.5 3"), rings = listOf(floatArrayOf(6f, 18f, 3f), floatArrayOf(18f, 18f, 3f))),
+    // Transporte público: los mismos dibujos que iconos/poi (metro, tren, tranvia, ferry, teleferico). El relleno es
+    // por sentido de giro (no par-impar): los huecos van en sentido contrario al contorno.
+    METRO("metro", TRAVEL, false, listOf(
+        "M3 21V11A9 9 0 0 1 21 11V21H18.8V11A6.8 6.8 0 0 0 5.2 11V21Z",
+        "M10.3 8.2H13.7A2.6 2.6 0 0 1 16.3 10.8V17.5A1.5 1.5 0 0 1 14.8 19H9.2A1.5 1.5 0 0 1 7.7 17.5V10.8A2.6 2.6 0 0 1 10.3 8.2ZM9.5 10.8V14H14.5V10.8ZM9.5 15.6V17.2H11.1V15.6ZM12.9 15.6V17.2H14.5V15.6Z",
+    )),
+    TREN("tren", TRAVEL, false, listOf(
+        "M9 2.5H15A3.5 3.5 0 0 1 18.5 6V15A3 3 0 0 1 15.5 18H8.5A3 3 0 0 1 5.5 15V6A3.5 3.5 0 0 1 9 2.5ZM7.8 6V10.6H16.2V6ZM8.9 12.9A1.3 1.3 0 1 0 8.9 15.5 1.3 1.3 0 0 0 8.9 12.9ZM15.1 12.9A1.3 1.3 0 1 0 15.1 15.5 1.3 1.3 0 0 0 15.1 12.9Z",
+        "M8.2 19H10.7L8.5 22H6ZM15.8 19H13.3L15.5 22H18Z",
+    )),
+    TRANVIA("tranvia", TRAVEL, false, listOf(
+        "M7 2H17V3.6H7ZM8.6 3.6H10.5L11.9 7H10ZM15.4 3.6H13.5L12.1 7H14Z",
+        "M7 7H17A2.5 2.5 0 0 1 19.5 9.5V16.5A1.5 1.5 0 0 1 18 18H6A1.5 1.5 0 0 1 4.5 16.5V9.5A2.5 2.5 0 0 1 7 7ZM6.6 9.3V13H11V9.3ZM13 9.3V13H17.4V9.3ZM6.6 14.6V16.2H8.8V14.6ZM15.2 14.6V16.2H17.4V14.6Z",
+        "M7 18H9.2V20.2H7ZM14.8 18H17V20.2H14.8ZM3.5 20.2H20.5V21.8H3.5Z",
+    )),
+    FERRY("ferry", TRAVEL, false, listOf(
+        "M10.5 3.5H14V7.5H17V13H21.5L18.7 18H5.3L2.5 13H7V7.5H10.5ZM8.8 9.3V11.5H11.2V9.3ZM12.8 9.3V11.5H15.2V9.3Z",
+        // La ola, rellena (el trazo del pack es de 2,4 y se comería el casco).
+        "M2.6 20.3C4.3 19 6 19 7.7 20.3S10.3 21.6 12 20.3 15.3 19 17 20.3 19.7 21.6 21.4 20.3V22.2C19.7 23.5 18.7 23.5 17 22.2S13.7 20.9 12 22.2 9.4 23.5 7.7 22.2 4.3 20.9 2.6 22.2Z",
+    )),
+    TELEFERICO("teleferico", TRAVEL, false, listOf(
+        "M2.6 5.3 21 1.9 21.4 3.7 13 5.3V9H16.5A2.5 2.5 0 0 1 19 11.5V17.5A2.5 2.5 0 0 1 16.5 20H7.5A2.5 2.5 0 0 1 5 17.5V11.5A2.5 2.5 0 0 1 7.5 9H11V5.6L3 7.1ZM7.2 11.4V15.4H11V11.4ZM13 11.4V15.4H16.8V11.4Z",
+    ));
 
     /** Dibuja el glifo en un lienzo de 24 × 24 (ya escalado por quien llama). */
     internal fun drawGlyph(canvas: Canvas, paint: Paint) {
@@ -84,6 +108,12 @@ enum class PoiIcon(
             "marina" -> PUERTO
             "aerodrome" -> AEROPUERTO
             "hairdresser" -> PELUQUERIA
+            // Transporte público (lo que ya traen las teselas). El metro llega como railway/subway; `station` es de
+            // dos clases. Las paradas de autobús y los accesos siguen como punto: hay demasiados para un minimapa.
+            "subway" -> METRO
+            "station", "halt" -> when (cls) { "railway" -> TREN; "aerialway" -> TELEFERICO; else -> null }
+            "tram_stop" -> TRANVIA
+            "ferry_terminal" -> FERRY
             else -> if (cls == "airport") AEROPUERTO else null
         }
     }
@@ -105,13 +135,13 @@ internal object IconAtlas {
     /** Lado de la celda en píxeles lógicos del prototipo: el icono de 32 más borde, anillo y sombra. */
     const val CELL = 48f
     const val COLUMNS = 6
-    const val ROWS = 3
+    const val ROWS = 4
 
     /** Tamaño lógico del icono que sale al parar. */
     const val LOGO_W = 44f
     const val LOGO_H = 44f
 
-    /** Atlas con los 18 iconos, a [pxPerUnit] píxeles por píxel lógico. */
+    /** Atlas con todos los iconos de [PoiIcon], a [pxPerUnit] píxeles por píxel lógico. */
     fun icons(pxPerUnit: Float): Bitmap {
         val cell = (CELL * pxPerUnit).toInt()
         val bmp = Bitmap.createBitmap(cell * COLUMNS, cell * ROWS, Bitmap.Config.ARGB_8888)

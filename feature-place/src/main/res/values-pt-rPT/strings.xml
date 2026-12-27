@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- European Portuguese: only the strings that differ from Brazilian Portuguese (values-pt). -->
+<resources>
+    <string name="place_save">Guardar</string>
+    <string name="place_saved">Guardado</string>
+    <string name="place_share">Partilhar</string>
+    <!-- Ficha da paragem: só o que muda em relação ao Brasil -->
+    <string name="place_transit_offline">Sem ligação</string>
+    <string name="place_transit_no_departures">Sem partidas próximas</string>
+    <string name="place_transit_exhausted">Estas partidas já passaram. Atualize para ver as seguintes.</string>
+</resources>

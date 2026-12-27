@@ -1,0 +1,84 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Bottom bar -->
+    <string name="tab_explorar">Explorar</string>
+    <string name="tab_rutas">Rotas</string>
+    <string name="tab_guardados">Salvos</string>
+    <string name="tab_tu">Você</string>
+
+    <!-- Modes -->
+    <string name="mode_coche">Carro</string>
+    <string name="mode_pie">A pé</string>
+    <string name="mode_bici">Bike</string>
+
+    <!-- Maneuvers (accessibility) -->
+    <string name="man_recto">Siga em frente</string>
+    <string name="man_derecha">Vire à direita</string>
+    <string name="man_izquierda">Vire à esquerda</string>
+    <string name="man_leve_derecha">Mantenha-se à direita</string>
+    <string name="man_leve_izquierda">Mantenha-se à esquerda</string>
+    <string name="man_cambio_sentido">Faça o retorno</string>
+    <string name="man_rotonda">Rotatória</string>
+    <string name="man_llegada">Você chegou</string>
+
+    <!-- Components -->
+    <string name="search_placeholder">Pesquisar aqui</string>
+    <string name="min_short">min</string>
+    <string name="your_location">Sua localização</string>
+    <string name="cd_swap">Inverter origem e destino</string>
+    <string name="cd_more">Mais opções</string>
+    <string name="cd_search">Buscar</string>
+    <string name="cd_voice">Pesquisa por voz</string>
+    <string name="voice_listening_field">Ouvindo…</string>
+    <string name="cd_account">Sua conta</string>
+    <string name="cd_route_sample_coche">Rota de carro: linha vermelha contínua</string>
+    <string name="cd_route_sample_pie">Rota a pé: pontos vermelhos</string>
+    <string name="cd_route_sample_bici">Rota de bike: traços amarelos</string>
+    <string name="cd_route_sample_alt">Rota alternativa</string>
+    <string name="cd_altimetry">Perfil de elevação</string>
+    <string name="cd_sheet_handle">Arraste para ver mais</string>
+    <string name="cd_back">Voltar</string>
+    <string name="cd_close">Fechar</string>
+
+    <!-- Planner (T1.4b) -->
+    <string name="section_primeros_pasos">Primeiros passos</string>
+    <string name="section_altimetria">Elevação</string>
+    <string name="altimetry_range">%1$s – %2$s M</string>
+    <string name="action_elegir">Escolher</string>
+    <string name="alternative_label">Alternativa</string>
+    <string name="stat_subida">Subida</string>
+    <string name="stat_bajada">Descida</string>
+    <string name="stat_pendiente">Incl. máx.</string>
+    <string name="stat_carril_bici">Ciclovia</string>
+
+    <!-- Guided navigation (T1.4c, brief §9.5/§9.6) -->
+    <string name="section_luego">Depois</string>
+    <string name="section_llegada">Chegada</string>
+    <string name="nav_recalculando">Recalculando…</string>
+    <string name="unit_kmh">km/h</string>
+    <string name="nav_eta_summary">%1$s · %2$s</string>
+    <string name="cd_speedometer">Velocidade</string>
+    <string name="cd_mini_speedometer">Velocidade: %1$d km/h</string>
+    <string name="cd_warning">Aviso</string>
+    <string name="cd_glyph_toggle">Navegação com Glyph</string>
+    <string name="cd_voice_toggle">Silenciar voz</string>
+
+    <!-- User fonts -->
+    <string name="fonts_section">Tipografia</string>
+    <string name="fonts_role_datos">Dados (matriz de pontos)</string>
+    <string name="fonts_role_datos_hint">Minutos, distância até a manobra e horário de chegada</string>
+    <string name="fonts_role_interfaz">Interface</string>
+    <string name="fonts_role_interfaz_hint">Títulos, nomes, botões e listas</string>
+    <string name="fonts_role_mono">Monoespaçada</string>
+    <string name="fonts_role_mono_hint">Chips, distâncias e cabeçalhos de seção</string>
+    <string name="fonts_bundled">%1$s · incluída</string>
+    <string name="fonts_change">Alterar</string>
+    <string name="fonts_add">Adicionar</string>
+    <string name="fonts_bold">Negrito (opcional)</string>
+    <string name="fonts_bold_hint">Sem arquivo, é gerada a partir da regular</string>
+    <string name="fonts_reset">Restaurar a fonte incluída</string>
+    <string name="fonts_pick_hint">Escolha um arquivo .ttf ou .otf com o seletor do celular</string>
+    <string name="fonts_error_invalid">O arquivo não é uma fonte válida (.ttf/.otf)</string>
+    <string name="fonts_error_read">Não foi possível ler o arquivo</string>
+    <string name="fonts_variable">variável</string>
+</resources>

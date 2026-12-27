@@ -12,28 +12,7 @@ import java.text.Normalizer
  */
 data class CarVoiceQuery(val text: String, val category: SearchCategory?) {
     companion object {
-        private val NAV_PREFIXES = listOf(
-            "llevame a", "llevame al", "llevame hasta", "lleveme a", "ir a", "ir al", "vamos a", "vamos al",
-            "navega a", "navega al", "navegar a", "navegar al", "como llego a", "como llegar a", "como llegar al",
-            "ruta a", "ruta al", "quiero ir a", "quiero ir al",
-        )
-        private val TRAILING = listOf(
-            "mas cercana", "mas cercano", "mas cerca", "cerca de mi", "cerca de aqui", "por aqui", "cerca",
-            "abierta", "abierto", "abiertas", "abiertos", "ahora",
-        )
-        private val ARTICLES = listOf("la ", "el ", "los ", "las ", "una ", "un ", "mi ")
-
-        /** Palabras de categoría (en minúsculas y sin tildes) → categoría de búsqueda por cercanía. */
-        private val CATEGORY_WORDS: Map<String, SearchCategory> = buildMap {
-            listOf("gasolinera", "gasolineras", "gasolina", "estacion de servicio").forEach { put(it, SearchCategory.GASOLINA) }
-            listOf("farmacia", "farmacias", "farmacia de guardia").forEach { put(it, SearchCategory.FARMACIAS) }
-            listOf("supermercado", "supermercados", "super", "supers").forEach { put(it, SearchCategory.SUPER) }
-            listOf("parking", "aparcamiento", "aparcar", "donde aparcar").forEach { put(it, SearchCategory.APARCAR) }
-            listOf("cafe", "cafes", "cafeteria", "cafeterias", "bar", "bares").forEach { put(it, SearchCategory.CAFES) }
-            listOf("restaurante", "restaurantes", "comer", "donde comer").forEach { put(it, SearchCategory.COMER) }
-            listOf("hospital", "hospitales", "urgencias", "centro de salud", "medico").forEach { put(it, SearchCategory.SALUD) }
-            listOf("playa", "playas").forEach { put(it, SearchCategory.PLAYAS) }
-        }
+        // Las palabras (español siempre; inglés o portugués según la interfaz) están en [CarVoiceVocabulary].
 
         fun parse(spoken: String): CarVoiceQuery {
             val original = spoken.trim().trimEnd('.', '?', '!').trim()
@@ -41,19 +20,28 @@ data class CarVoiceQuery(val text: String, val category: SearchCategory?) {
             val plain = fold(original)
             var start = 0
             var end = original.length
-            NAV_PREFIXES.sortedByDescending { it.length }.firstOrNull { plain.startsWith("$it ") || plain == it }?.let {
+            CarVoiceVocabulary.navPrefixes().sortedByDescending { it.length }.firstOrNull { plain.startsWith("$it ") || plain == it }?.let {
                 start = minOf(it.length + 1, original.length)
             }
+            // Delante de lo buscado («the nearest gas station»): solo hay en inglés y portugués.
+            val leading = CarVoiceVocabulary.leading().sortedByDescending { it.length }
+            var advanced = true
+            while (advanced) {
+                advanced = false
+                val head = fold(original.substring(start))
+                leading.firstOrNull { head.startsWith("$it ") }?.let { start += it.length + 1; advanced = true }
+            }
+            val trailing = CarVoiceVocabulary.trailing()
             var changed = true
             while (changed) {
                 changed = false
                 val tail = fold(original.substring(start, end))
-                TRAILING.firstOrNull { tail.endsWith(" $it") }?.let { end -= it.length + 1; changed = true }
+                trailing.firstOrNull { tail.endsWith(" $it") }?.let { end -= it.length + 1; changed = true }
             }
             var query = original.substring(start, end).trim()
-            ARTICLES.firstOrNull { fold(query).startsWith(it) && query.length > it.length }?.let { query = query.substring(it.length) }
+            CarVoiceVocabulary.articles().firstOrNull { fold(query).startsWith(it) && query.length > it.length }?.let { query = query.substring(it.length) }
             val clean = query.trim()
-            return CarVoiceQuery(clean, CATEGORY_WORDS[fold(clean)])
+            return CarVoiceQuery(clean, CarVoiceVocabulary.categories()[fold(clean)])
         }
 
         /** Minúsculas y sin tildes, con el mismo número de caracteres que el original (las posiciones se reutilizan). */

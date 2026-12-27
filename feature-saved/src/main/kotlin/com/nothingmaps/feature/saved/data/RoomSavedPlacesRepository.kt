@@ -1,5 +1,6 @@
 package com.nothingmaps.feature.saved.data
 
+import com.nothingmaps.core.i18n.tr
 import androidx.room.withTransaction
 import com.nothingmaps.core.domain.saved.TextMatch
 import com.nothingmaps.core.model.LatLng
@@ -49,7 +50,7 @@ class RoomSavedPlacesRepository @Inject constructor(
         combine(listsDao.observeLists(), listsDao.observeCounts()) { lists, counts ->
             val countByList = counts.associate { it.listId to it.count }
             lists.sortedBy { it.position }.map { l ->
-                SavedList(l.id, l.name, SavedListKind.valueOf(l.kind), countByList[l.id] ?: 0, l.position)
+                SavedList(l.id, displayListName(l.name, l.kind), SavedListKind.valueOf(l.kind), countByList[l.id] ?: 0, l.position)
             }
         }
 
@@ -61,13 +62,13 @@ class RoomSavedPlacesRepository @Inject constructor(
 
     override fun savedIds(): Flow<Set<String>> = observeSaved().map { all -> all.map { it.place.id }.toSet() }
 
-    override fun home(): Flow<QuickAccessPlace?> = special().map { it[SpecialPlace.CASA]?.toQuickAccess("Casa", isHome = true) }
+    override fun home(): Flow<QuickAccessPlace?> = special().map { it[SpecialPlace.CASA]?.toQuickAccess(homeLabel(), isHome = true) }
 
     override fun quickAccess(): Flow<List<QuickAccessPlace>> =
         combine(special(), places(SavedListIds.FAVORITOS)) { specials, favorites ->
             val result = mutableListOf<QuickAccessPlace>()
-            specials[SpecialPlace.CASA]?.let { result += it.toQuickAccess("Casa", isHome = true) }
-            specials[SpecialPlace.TRABAJO]?.let { result += it.toQuickAccess("Trabajo", isHome = false) }
+            specials[SpecialPlace.CASA]?.let { result += it.toQuickAccess(homeLabel(), isHome = true) }
+            specials[SpecialPlace.TRABAJO]?.let { result += it.toQuickAccess(workLabel(), isHome = false) }
             val already = result.map { it.place.id }.toSet()
             favorites.filterNot { it.place.id in already }
                 .sortedByDescending { it.savedAtMs }
@@ -175,6 +176,19 @@ class RoomSavedPlacesRepository @Inject constructor(
         place = place, label = label, isHome = isHome,
         isFavorite = SavedListIds.FAVORITOS in listIds, preferredMode = preferredMode,
     )
+}
+
+private fun homeLabel() = tr("Casa", "Home", "Casa")
+private fun workLabel() = tr("Trabajo", "Work", "Trabalho")
+
+/**
+ * Las dos listas sembradas se guardan con su nombre en español («Favoritos», «Quiero ir», ver `SeedListsCallback`):
+ * mientras el usuario no les cambie el nombre, se muestran en el idioma de la interfaz. Lo guardado no se toca.
+ */
+internal fun displayListName(storedName: String, kind: String): String = when {
+    kind == SavedListKind.FAVORITOS.name && storedName == "Favoritos" -> tr("Favoritos", "Favorites", "Favoritos")
+    kind == SavedListKind.QUIERO_IR.name && storedName == "Quiero ir" -> tr("Quiero ir", "Want to go", "Quero ir")
+    else -> storedName
 }
 
 internal fun PlaceWithEntries.toDomain(): SavedPlace = SavedPlace(

@@ -1,5 +1,6 @@
 package com.nothingmaps.feature.saved.ui
 
+import com.nothingmaps.core.i18n.tr
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.nothingmaps.core.domain.FormatUseCase
@@ -381,12 +382,13 @@ class SavedViewModel @Inject constructor(
     }
 
     private companion object {
-        const val ROUTES_LABEL = "Rutas"
-        const val MARKERS_LABEL = "Marcadores"
-        const val MARKER_FALLBACK_NAME = "Marcador"
+        // Propiedades `get()` (no `const`): el texto sigue al idioma de la interfaz en cada uso.
+        val ROUTES_LABEL: String get() = tr("Rutas", "Routes", "Rotas")
+        val MARKERS_LABEL: String get() = tr("Marcadores", "Markers", "Marcadores")
+        val MARKER_FALLBACK_NAME: String get() = tr("Marcador", "Marker", "Marcador")
         const val UNDO_TIMEOUT_MS = 5_000L
         const val MAX_ROUTE_NAME_LENGTH = 40   // = MAX_TRIP_NAME_LENGTH de la pestaña Rutas
-        const val ROUTE_DELETED_MESSAGE = "Ruta borrada"
-        const val UNDO_ACTION_LABEL = "DESHACER"
+        val ROUTE_DELETED_MESSAGE: String get() = tr("Ruta borrada", "Route deleted", "Rota excluída", ptPt = "Rota eliminada")
+        val UNDO_ACTION_LABEL: String get() = tr("DESHACER", "UNDO", "DESFAZER", ptPt = "ANULAR")
     }
 }

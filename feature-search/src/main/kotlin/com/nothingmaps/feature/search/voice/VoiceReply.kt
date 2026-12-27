@@ -5,6 +5,8 @@ import android.media.AudioAttributes
 import android.speech.tts.TextToSpeech
 import android.speech.tts.Voice
 import android.util.Log
+import com.nothingmaps.core.i18n.Lang
+import com.nothingmaps.core.i18n.tr
 import com.nothingmaps.core.ui.audio.HeraClips
 import dagger.hilt.android.qualifiers.ApplicationContext
 import java.util.Locale
@@ -13,8 +15,9 @@ import javax.inject.Singleton
 
 /**
  * La voz que contesta (petición del cliente, 7-oct): la de Hera, cercana y calmada («Vamos para allá»). Las frases
- * fijas son grabaciones de Hera ([HeraClips], `res/raw/hera_*`); solo si falta alguna habla `TextToSpeech` es-ES con
- * la voz femenina de Google (es-es-x-eea / eec), a tono y ritmo tranquilos. Vive lo que la app (singleton): sigue
+ * fijas son grabaciones de Hera ([HeraClips], `res/raw/hera_*`); solo si falta alguna habla `TextToSpeech` en el idioma
+ * de la interfaz: en español con la voz femenina de Google (es-es-x-eea / eec); en otro idioma, la que elija el motor
+ * para ese idioma. A tono y ritmo tranquilos. Vive lo que la app (singleton): sigue
  * hablando aunque Buscar se cierre al saltar al planificador.
  */
 @Singleton
@@ -25,6 +28,8 @@ class VoiceReply @Inject constructor(
 
     private var tts: TextToSpeech? = null
     private var ready = false
+    /** Idioma con el que se preparó el motor: si la interfaz cambia de idioma, se vuelve a preparar. */
+    private var ttsLang: Lang? = null
     private var pending: String? = null
 
     /** Contesta a una orden de voz: grabación de Hera si la hay; si no, el TTS con el texto equivalente. */
@@ -39,7 +44,7 @@ class VoiceReply @Inject constructor(
     }
 
     fun notHeard() {
-        if (!clips.play("hera_no_oigo")) say(NOT_HEARD)
+        if (!clips.play("hera_no_oigo")) say(notHeardText())
     }
 
     fun say(text: String) {
@@ -53,6 +58,7 @@ class VoiceReply @Inject constructor(
             pending = text
             return
         }
+        if (ttsLang != Lang.current) applyLanguage(engine)
         engine.speak(text, TextToSpeech.QUEUE_FLUSH, null, "voice-reply")
     }
 
@@ -62,8 +68,7 @@ class VoiceReply @Inject constructor(
             Log.i(TAG, "TTS no disponible ($status)")
             return
         }
-        engine.language = SPANISH
-        pickVoice(engine)?.let { engine.voice = it }
+        applyLanguage(engine)
         engine.setPitch(PITCH)
         engine.setSpeechRate(RATE)
         engine.setAudioAttributes(
@@ -75,6 +80,18 @@ class VoiceReply @Inject constructor(
         ready = true
         pending?.let { engine.speak(it, TextToSpeech.QUEUE_FLUSH, null, "voice-reply") }
         pending = null
+    }
+
+    /** Español: es-ES con la voz femenina de siempre. Otro idioma: solo el idioma; la voz la elige el motor. */
+    private fun applyLanguage(engine: TextToSpeech) {
+        val lang = Lang.current
+        ttsLang = lang
+        if (lang == Lang.ES) {
+            engine.language = SPANISH
+            pickVoice(engine)?.let { engine.voice = it }
+        } else {
+            engine.language = lang.locale
+        }
     }
 
     /** Voz femenina es-ES: primero las de Google conocidas, sin red; si no, cualquiera es-ES local que no sea masculina. */
@@ -95,16 +112,48 @@ class VoiceReply @Inject constructor(
         private const val PITCH = 1.0f
         private const val RATE = 0.95f
 
-        private val HOME = listOf("¡Venga, vamos para casa!", "¡Te llevo a casa en un momentito!", "¡A casa! Vamos para allá.")
-        private val WORK = listOf("¡Vamos al trabajo, mucho ánimo!", "¡Venga, que te llevo al curro!", "¡Al trabajo! Vamos para allá.")
-        private val SEARCH = listOf("¡Marchando! Te busco %s.", "¡Vale! Mira lo que he encontrado de %s.", "¡Hecho! Aquí tienes %s.")
-        private val NOT_SAVED = "Uy, todavía no me has dicho dónde está. Guárdalo y te llevo cuando quieras."
-        const val NOT_HEARD = "Perdona, no te he oído bien. ¿Me lo repites?"
+        // Solo para el TTS de reserva (cuando falta la grabación de Hera); en cada idioma, al usarse.
+        private val HOME: List<String>
+            get() = when (Lang.current) {
+                Lang.ES -> listOf("¡Venga, vamos para casa!", "¡Te llevo a casa en un momentito!", "¡A casa! Vamos para allá.")
+                Lang.EN -> listOf("Okay, let's head home!", "I'll get you home in no time!", "Home it is! Let's go.")
+                Lang.PT -> listOf("Bora, vamos para casa!", "Levo você para casa rapidinho!", "Para casa! Vamos lá.")
+                Lang.PT_PT -> listOf("Vamos lá para casa!", "Levo-te a casa num instante!", "Para casa! Vamos lá.")
+            }
+        private val WORK: List<String>
+            get() = when (Lang.current) {
+                Lang.ES -> listOf("¡Vamos al trabajo, mucho ánimo!", "¡Venga, que te llevo al curro!", "¡Al trabajo! Vamos para allá.")
+                Lang.EN -> listOf("Off to work, you've got this!", "Okay, I'll get you to work!", "Work it is! Let's go.")
+                Lang.PT -> listOf("Vamos para o trabalho, força!", "Bora, levo você para o trabalho!", "Para o trabalho! Vamos lá.")
+                Lang.PT_PT -> listOf("Vamos para o trabalho, força!", "Vamos lá, levo-te ao trabalho!", "Para o trabalho! Vamos lá.")
+            }
+        private val SEARCH: List<String>
+            get() = when (Lang.current) {
+                Lang.ES -> listOf("¡Marchando! Te busco %s.", "¡Vale! Mira lo que he encontrado de %s.", "¡Hecho! Aquí tienes %s.")
+                Lang.EN -> listOf("Coming right up! Looking for %s.", "Okay! Here's what I found for %s.", "Done! Here's %s.")
+                Lang.PT -> listOf("É pra já! Vou buscar %s.", "Certo! Veja o que encontrei de %s.", "Pronto! Aqui está %s.")
+                Lang.PT_PT -> listOf("É para já! Vou procurar %s.", "Certo! Vê o que encontrei de %s.", "Pronto! Aqui tens %s.")
+            }
+        private val NOT_SAVED: String
+            get() = tr(
+                es = "Uy, todavía no me has dicho dónde está. Guárdalo y te llevo cuando quieras.",
+                en = "Oops, you haven't told me where that is yet. Save it and I'll take you whenever you like.",
+                pt = "Ops, você ainda não me disse onde fica. Salve e eu levo você quando quiser.",
+                ptPt = "Ups, ainda não me disseste onde fica. Guarda-o e levo-te quando quiseres.",
+            )
+
+        /** «No te he oído» del TTS de reserva, en el idioma de la interfaz. */
+        fun notHeardText(): String = tr(
+            es = "Perdona, no te he oído bien. ¿Me lo repites?",
+            en = "Sorry, I didn't catch that. Could you say it again?",
+            pt = "Desculpe, não ouvi direito. Pode repetir?",
+            ptPt = "Desculpa, não te ouvi bem. Podes repetir?",
+        )
 
         fun replyFor(command: VoiceCommand, saved: Boolean = true): String = when (command) {
             VoiceCommand.Home -> if (saved) HOME.random() else NOT_SAVED
             VoiceCommand.Work -> if (saved) WORK.random() else NOT_SAVED
-            is VoiceCommand.Search -> SEARCH.random().format(command.query.ifBlank { "eso" })
+            is VoiceCommand.Search -> SEARCH.random().format(command.query.ifBlank { tr(es = "eso", en = "that", pt = "isso") })
         }
     }
 }

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- European Portuguese: only the strings that differ from Brazilian Portuguese (values-pt). -->
+<resources>
+    <string name="crash_title">A app fechou-se</string>
+    <string name="crash_share">Partilhar</string>
+    <string name="crash_share_chooser">Partilhar erro</string>
+</resources>

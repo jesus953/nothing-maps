@@ -6,7 +6,7 @@ Genera, de forma reproducible, lo que `core-map/src/main/assets/style/nothing-da
 | Salida | Contenido |
 |---|---|
 | `core-map/src/main/assets/glyphs/<fontstack>/<inicio>-<fin>.pbf` | 5 fontstacks × 256 rangos (0-255 … 65280-65535) |
-| `core-map/src/main/assets/sprites/nothing{,@2x,@3x}.{json,png}` | 87 imágenes a 1x, 2x y 3x |
+| `core-map/src/main/assets/sprites/nothing{,@2x,@3x}.{json,png}` | 97 imágenes a 1x, 2x y 3x |
 | `docs/capturas/mapa/sprite.png` | hoja de comprobación: el sprite a 2x sobre `g14` |
 
 ## Regenerar
@@ -51,14 +51,14 @@ Node con `font_maker.cjs`, el mismo bucle que la web.
 ## Sprite
 
 `build_sprites.py` escribe un SVG por imagen en `.cache/sprite_src/` con su tamaño en dp como
-`width`/`height`, ejecuta `spreet --ratio 1|2|3 --spacing 2` y comprueba: los 87 nombres del contrato en los
+`width`/`height`, ejecuta `spreet --ratio 1|2|3 --spacing 2` y comprueba: los 97 nombres del contrato en los
 tres JSON, `width`/`height` = dp × ratio, `pixelRatio` = ratio, y que cada píxel es un color de la paleta
 §3 (o el antialias entre dos de los que usa esa imagen). Nada fuera de §3.
 
 | Nombre | dp | Origen y uso previsto en el estilo |
 |---|---|---|
-| `poi-<n>` (17) | 14×14 | `iconos/poi/<n>.svg` en `g57`. Capa 22 de §6. |
-| `poi-<n>-on` (17) | 14×14 | Igual en `g95`: pines de resultados (D-21). |
+| `poi-<n>` (22) | 14×14 | `iconos/poi/<n>.svg` en `g57`. Capa 22 de §6. Incluye los 5 de transporte público (metro, tren, tranvia, ferry, teleferico). |
+| `poi-<n>-on` (22) | 14×14 | Igual en `g95`: pines de resultados (D-21). |
 | `saved-star` | 14×14 | Estrella `amarillo` (`estrella_llena`, solo relleno) del POI guardado (§6 capa 22). El disco negro con borde `g25` es una capa `circle`; como MapLibre pinta `circle-stroke` por fuera del radio y el SVG lo centra, `circle-radius: 10` + `circle-stroke-width: 1` da el mismo disco que la maqueta (borde exterior a 11 dp). |
 | `saved-casa`, `saved-trabajo` | 14×14 | Iconos `casa` y `marcador` de `iconos/ui/` (trazo 1,75, §8) en `amarillo`: Casa y Trabajo guardados, sobre el mismo disco que la estrella (`kind` de la fuente `saved`, plan-guardados §2.6). |
 | `mk-<key>` (20) | 16×16 | `iconos/marcadores/<key>.svg` (D-45, `MarkerIcon.key`) en `g95`, sobre el disco `negro` r 13 con aro `g95` 1,5 de la capa `circle` `user-markers-disc`. Los atributos de trazo de la raíz del SVG pasan a un `<g>`. |

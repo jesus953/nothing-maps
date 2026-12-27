@@ -109,6 +109,7 @@ class MapEngine(
     private var lastLogMs = 0L
     private var workMs = 0f
     private var nextFrameNs = 0L
+    private var frameErrors = 0
 
     private var program = 0
     private var uMvp = 0
@@ -351,7 +352,21 @@ class MapEngine(
                 for (e in batch) e.run()
                 batch.clear()
                 if (!egl.hasSurface) continue
-                frame()
+                // Un fotograma que falla se salta (y se reintenta); solo si fallan varios seguidos se da el motor por
+                // muerto, y entonces quien lo usa vuelve al mapa normal ([onFatal]). Nunca se cierra la app por esto.
+                try {
+                    frame()
+                    frameErrors = 0
+                } catch (e: InterruptedException) {
+                    throw e
+                } catch (e: Throwable) {
+                    frameErrors++
+                    Log.w(TAG, "fotograma fallido ($frameErrors seguidos): ${e.javaClass.simpleName}: ${e.message}")
+                    // Sin memoria: se suelta toda la geometría (se volverá a pedir la que se vea) para tener margen.
+                    if (e is OutOfMemoryError) runCatching { tiles.dropGpu(contextAlive = true) }
+                    if (frameErrors >= MAX_FRAME_ERRORS) throw e
+                    synchronized(lock) { dirty = true }
+                }
             }
         } catch (e: InterruptedException) {
             // cierre
@@ -765,11 +780,13 @@ class MapEngine(
         var dots = 0
         var edges = 0
         var parkings = 0
+        var trams = 0
         for (i in 0 until picks.size) {
             val c = picks[i]
             val icon = c.icon
             if (icon == null && dots >= MAX_DOTS) continue
             if (icon == PoiIcon.APARCAMIENTO && parkings >= 2) continue // hay muchísimos: como mucho dos
+            if (icon == PoiIcon.TRANVIA && trams >= 2) continue // una parada cada pocos metros (Lisboa): igual
             val front = camera.project(camera.eastOf(c.mx), camera.northOf(c.my), 0.3f, px)
             val inside = front && px[0] > panel[0] + m && px[0] < panel[2] - m && px[1] > panel[1] + m && px[1] < panel[3] - m
             var x = px[0]
@@ -795,6 +812,7 @@ class MapEngine(
             count++
             if (icon == null) dots++ else if (inside) icons++ else edges++
             if (icon == PoiIcon.APARCAMIENTO) parkings++
+            if (icon == PoiIcon.TRANVIA) trams++
             if (count == shownX.size) break
         }
         for (j in 0 until count) if (shownIcon[j] == null) hud.dot(shownX[j], shownY[j])
@@ -840,6 +858,8 @@ class MapEngine(
         const val TAG = "MapEngine"
         /** OpenFreeMap sirve teselas hasta z14; por encima se amplía la de z14. */
         const val MAX_DATA_ZOOM = 14
+        /** Fotogramas fallidos seguidos tras los que el motor se da por muerto. */
+        const val MAX_FRAME_ERRORS = 3
         const val MAX_VISIBLE_TILES = 24
         const val UPLOAD_BYTES_PER_FRAME = 3 * 1024 * 1024
 

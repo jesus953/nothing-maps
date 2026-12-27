@@ -73,7 +73,7 @@ class MinimapSkin : MapSkin {
         p[mat * 4 + 3] = alpha
     }
 
-    private class Builder : TileMeshBuilder {
+    internal class Builder : TileMeshBuilder {
         override val layers = setOf("landcover", "landuse", "park", "water", "waterway", "transportation", "building", "poi")
         override val passes = listOf(
             PassSpec(), // P_GROUND
@@ -89,8 +89,11 @@ class MinimapSkin : MapSkin {
             PassSpec(depth = true), // P_BLDG
         )
 
-        override fun build(id: TileId, tile: VectorTile?): TileMesh {
-            val w = MeshWriter(passes.size)
+        override fun build(id: TileId, tile: VectorTile?): TileMesh = build(id, tile, null)
+
+        /** [forceDetail] = nivel de detalle fijo (pruebas); null = el que quepa en el presupuesto de la tesela. */
+        fun build(id: TileId, tile: VectorTile?, forceDetail: Int?): TileMesh {
+            val w = MeshWriter(passes.size, MAX_TILE_VERTICES)
             val e = TileMesh.EXTENT
             w.quad(P_GROUND, 0f, 0f, e, e, 0f, M_BASE)
             if (tile == null) return w.build()
@@ -170,7 +173,15 @@ class MinimapSkin : MapSkin {
                 }
             }
 
+            // Edificios. Primero se preparan (simplificados) para saber cuántos vértices saldrían: una tesela del centro
+            // de una ciudad tiene miles (8.000 en Sol) y con todo el detalle pasaba de 4 millones de vértices (70 MB),
+            // lo que agotaba la memoria y cerraba la app en Android Auto. Si no cabe, se baja el detalle SOLO de esa
+            // tesela (menos tramos en las esquinas redondeadas, luego esquinas en pico); en un pueblo no cambia nada.
+            class Bldg(val h: Float, val simple: List<FloatArray>, val serial: Int)
+            val bldgs = ArrayList<Bldg>()
             var serial = 0
+            var ringVerts = 0L
+            var outerVerts = 0L
             tile.layer("building")?.features?.forEach { f ->
                 // Altura al 35 % de la real, entre 1,5 y 18 m. El brief pedía edificios casi planos (12 %, tope 6 m), pero
                 // con la cámara de persecución quedaban como losas y se pidieron con más volumen (24-nov).
@@ -179,20 +190,30 @@ class MinimapSkin : MapSkin {
                     serial++
                     val outer = poly[0]
                     if (Geom.ringArea(outer) < 6f * upm * upm) continue // menos de 6 m²: ruido
-                    // Radio de 1,2 a 3,4 m, fijo para cada edificio (sale igual en cada carga).
-                    val radius = (1.2f + 2.2f * hash01(id.x * 73856093 xor id.y * 19349663 xor serial * 83492791)) * upm
                     val simple = poly.map { Geom.simplifyRing(it, SIMPLIFY_M * upm) }
-                    val rings = simple.map { Geom.roundCorners(it, radius, 4, cut, minCut = 0.5f * upm) }
-                    // Placa urbana de la manzana (brief §4.1 «manzanas con edificios»): OpenMapTiles no trae el
-                    // uso de suelo residencial a z14, así que la placa sale de engordar la huella de cada edificio.
-                    w.polygon(P_LAND, listOf(simple[0]), 0f, M_GROUND)
-                    w.ribbon(P_LAND, simple[0], BLOCK_PLATE_M * upm, 0f, M_GROUND, closed = true)
-                    w.polygon(P_BLDG, rings, h, M_BLDG)
-                    for (ring in rings) w.walls(P_BLDG, ring, 0f, h, M_BLDG)
-                    // Sombra suave: la misma huella, plana, desplazada y un poco más grande.
-                    val off = (BLDG_SHADOW_OFFSET_M + h * 0.25f) * upm // la sombra se alarga con la altura
-                    w.polygon(P_BLDG_SHADOW, listOf(Geom.scaleAboutCenter(rings[0], 0.5f * upm)), 0.05f, M_SHADOW_BLDG, off, off)
+                    bldgs.add(Bldg(h, simple, serial))
+                    for (r in simple) ringVerts += r.size / 2
+                    outerVerts += simple[0].size / 2
                 }
+            }
+            val detail = forceDetail ?: detailFor(w.total, ringVerts, outerVerts)
+            val segments = CORNER_SEGMENTS[detail]
+            val plateRibbon = detail < DETAIL_NO_PLATE_RIBBON
+            for (b in bldgs) {
+                val simple = b.simple
+                val h = b.h
+                // Radio de 1,2 a 3,4 m, fijo para cada edificio (sale igual en cada carga).
+                val radius = (1.2f + 2.2f * hash01(id.x * 73856093 xor id.y * 19349663 xor b.serial * 83492791)) * upm
+                val rings = if (segments == 0) simple else simple.map { Geom.roundCorners(it, radius, segments, cut, minCut = 0.5f * upm) }
+                // Placa urbana de la manzana (brief §4.1 «manzanas con edificios»): OpenMapTiles no trae el
+                // uso de suelo residencial a z14, así que la placa sale de engordar la huella de cada edificio.
+                w.polygon(P_LAND, listOf(simple[0]), 0f, M_GROUND)
+                if (plateRibbon) w.ribbon(P_LAND, simple[0], BLOCK_PLATE_M * upm, 0f, M_GROUND, closed = true)
+                w.polygon(P_BLDG, rings, h, M_BLDG)
+                for (ring in rings) w.walls(P_BLDG, ring, 0f, h, M_BLDG)
+                // Sombra suave: la misma huella, plana, desplazada y un poco más grande.
+                val off = (BLDG_SHADOW_OFFSET_M + h * 0.25f) * upm // la sombra se alarga con la altura
+                w.polygon(P_BLDG_SHADOW, listOf(Geom.scaleAboutCenter(rings[0], 0.5f * upm)), 0.05f, M_SHADOW_BLDG, off, off)
             }
             // Sitios: los de la tabla del brief §6.1 llevan icono; el resto de sitios con nombre, un punto blanco.
             tile.layer("poi")?.features?.forEach { f ->
@@ -203,7 +224,7 @@ class MinimapSkin : MapSkin {
                 if (icon == null && f.str("name").isNullOrBlank()) return@forEach
                 w.pois.add(com.nothingmaps.map.engine.TilePoi(p[0], p[1], icon, (f.num("rank") ?: 99.0).toInt()))
             }
-            return w.build()
+            return w.build(detail)
         }
 
         /** Borde difuminado del agua: una cinta sobre la orilla, saltándose los tramos que son el corte de la tesela. */
@@ -258,6 +279,38 @@ class MinimapSkin : MapSkin {
         /** Posición de las rayas de carril, en fracciones del semiancho de la calzada. */
         val LANES_NARROW = floatArrayOf(-0.36f, 0.36f)
         val LANES_WIDE = floatArrayOf(-0.62f, -0.21f, 0.21f, 0.62f)
+
+        /**
+         * Presupuesto de vértices de una tesela (16 bytes cada uno): con todo el detalle se busca no pasar de
+         * [TARGET_TILE_VERTICES] (≈ 32 MB); [MAX_TILE_VERTICES] es el tope duro, lo que pase de ahí se descarta.
+         */
+        const val TARGET_TILE_VERTICES = 2_000_000
+        const val MAX_TILE_VERTICES = 3_000_000
+
+        /** Tramos de cada esquina redondeada de los edificios por nivel de detalle (0 = esquinas en pico). */
+        internal val CORNER_SEGMENTS = intArrayOf(4, 2, 1, 0, 0)
+
+        /** Desde este nivel, la placa de manzana es solo la huella del edificio, sin engordar. */
+        internal const val DETAIL_NO_PLATE_RIBBON = 4
+
+        /**
+         * Vértices que saldrían de los edificios con el nivel [detail] (cota por arriba): [ringVerts] = vértices de
+         * todos los anillos ya simplificados y [outerVerts] los de los exteriores. Cada esquina redondeada da
+         * `tramos + 1` vértices; paredes 6 por vértice, tejado ≈ 3, sombra ≈ 3, placa ≈ 3 más 12 de su cinta.
+         */
+        internal fun buildingEstimate(detail: Int, ringVerts: Long, outerVerts: Long): Long {
+            val k = CORNER_SEGMENTS[detail] + 1L
+            val ribbon = if (detail < DETAIL_NO_PLATE_RIBBON) 12L else 0L
+            return 9L * k * ringVerts + 3L * k * outerVerts + (3L + ribbon) * outerVerts
+        }
+
+        /** El nivel de más detalle con el que la tesela cabe en [TARGET_TILE_VERTICES] ([base] = lo ya escrito). */
+        internal fun detailFor(base: Int, ringVerts: Long, outerVerts: Long): Int {
+            for (d in CORNER_SEGMENTS.indices) {
+                if (base + buildingEstimate(d, ringVerts, outerVerts) <= TARGET_TILE_VERTICES) return d
+            }
+            return CORNER_SEGMENTS.size - 1
+        }
 
         // Pasadas, en orden de pintado.
         const val P_GROUND = 0

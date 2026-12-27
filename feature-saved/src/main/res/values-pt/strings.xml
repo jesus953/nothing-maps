@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- G.10 — tela Salvos (brief §9.8, maquete 10, docs/plan-guardados.md §2.7/§6). As strings compartilhadas
+         com os componentes vivem em core-ui (G.5); aqui só as desta tela. -->
+    <string name="saved_title">Salvos</string>
+    <string name="cd_saved_menu">Mais opções</string>
+    <string name="saved_empty_routes">Termine um percurso ou salve uma rota para vê-la aqui</string>
+
+    <!-- Menu «mais» / nova lista própria -->
+    <string name="saved_list_name_hint">Nome da lista</string>
+
+    <!-- Renomear / excluir uma lista própria -->
+    <string name="saved_rename_list">Renomear</string>
+    <string name="saved_delete_list_title">Excluir lista</string>
+    <string name="saved_delete_list_message">A lista será excluída, mas não os lugares salvos nela.</string>
+
+    <!-- Toque longo numa rota salva / do histórico -->
+    <string name="cd_route_row_options">Opções da rota</string>
+    <string name="saved_rename_route">Renomear</string>
+    <string name="saved_route_name_hint">Nome da rota</string>
+
+    <!-- Toque longo no cartão de um lugar salvo -->
+    <string name="saved_show_on_map">Ver no mapa</string>
+    <string name="saved_remove_from_list">Remover desta lista</string>
+    <string name="saved_rename_place">Renomear</string>
+    <string name="saved_place_name_hint">Nome do lugar</string>
+
+    <!-- Toque longo num marcador -->
+    <string name="saved_marker_name_hint">Nome do marcador</string>
+</resources>

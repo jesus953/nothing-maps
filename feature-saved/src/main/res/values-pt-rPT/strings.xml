@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- European Portuguese: only the strings that differ from Brazilian Portuguese (values-pt). -->
+<resources>
+    <string name="saved_title">Guardados</string>
+    <string name="saved_empty_routes">Termina um percurso ou guarda uma rota para a veres aqui</string>
+    <string name="saved_delete_list_title">Eliminar lista</string>
+    <string name="saved_delete_list_message">A lista será eliminada, mas não os locais guardados nela.</string>
+    <string name="saved_place_name_hint">Nome do local</string>
+</resources>

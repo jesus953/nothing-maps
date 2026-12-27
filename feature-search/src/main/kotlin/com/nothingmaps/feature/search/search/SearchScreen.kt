@@ -95,7 +95,7 @@ private fun SearchRoute(
     }
     val openSystemDialog = {
         try {
-            systemDialog.launch(VoiceRecognizer.systemDialogIntent())
+            systemDialog.launch(VoiceRecognizer.systemDialogIntent(context.getString(R.string.voice_system_prompt)))
         } catch (_: ActivityNotFoundException) {
             // Sin app de voz en el sistema: se queda el teclado.
         }

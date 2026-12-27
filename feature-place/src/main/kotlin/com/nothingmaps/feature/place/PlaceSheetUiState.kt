@@ -34,6 +34,8 @@ data class PlaceSheetUiState(
     /** Filas de información de la ficha (brief §9.3, tarjeta de información): dirección ya desde el [Place]; el resto
      *  llega de las etiquetas OSM del elemento (`PlaceDetailsRepository`) y aparece solo si existe. */
     val info: PlaceInfoUi = PlaceInfoUi(),
+    /** Líneas y próximas salidas, solo si el lugar es una parada o estación de transporte con datos ([StopTransitUi]). */
+    val transit: StopTransitUi? = null,
 )
 
 /**
@@ -104,6 +106,16 @@ sealed interface PlaceSheetEvent {
     data class SpecialToggled(val kind: SpecialPlace) : PlaceSheetEvent
     data class NewList(val name: String) : PlaceSheetEvent
     data object ListsConfirmed : PlaceSheetEvent
+    /** «Actualizar» / «Reintentar» de la sección de transporte: vuelve a pedir las salidas (y las líneas si fallaron). */
+    data object TransitRefresh : PlaceSheetEvent
+    /** Recalcula la cuenta atrás («en 3 min») con la hora actual, SIN red. Lo manda la ficha cada 30 s mientras se ve. */
+    data object TransitTick : PlaceSheetEvent
+    /** Chapa «+N»: enseña todas las líneas. */
+    data object TransitShowAllLines : PlaceSheetEvent
+    /** «Ver más» / «Ver menos» de las salidas. */
+    data object TransitToggleDepartures : PlaceSheetEvent
+    /** «Datos de transporte: Transitous»: abre la página de fuentes. */
+    data object TransitSourceClicked : PlaceSheetEvent
     /** Cierra la hoja «Guardar en» si está abierta; si no, cierra toda la ficha (equivale a `onDismiss`). */
     data object Dismiss : PlaceSheetEvent
 }

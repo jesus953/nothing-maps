@@ -53,6 +53,7 @@ import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.nothingmaps.core.i18n.tr
 import com.nothingmaps.core.ui.components.basic.nDropShadow
 import com.nothingmaps.core.ui.icons.NIcons
 import com.nothingmaps.core.ui.theme.NColors
@@ -160,7 +161,7 @@ fun VoiceSheet(
                             .padding(horizontal = 14.dp),
                         contentAlignment = Alignment.Center,
                     ) {
-                        Text(text = "«$text»", style = NTheme.typography.body.copy(fontSize = 13.5.sp), color = NColors.g79)
+                        Text(text = tr(es = "«$text»", en = "“$text”", pt = "“$text”", ptPt = "«$text»"), style = NTheme.typography.body.copy(fontSize = 13.5.sp), color = NColors.g79)
                     }
                 }
             }

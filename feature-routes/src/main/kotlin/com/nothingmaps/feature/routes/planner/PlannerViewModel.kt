@@ -37,6 +37,9 @@ import com.nothingmaps.core.model.NavigationSessionController
 import com.nothingmaps.core.model.Route
 import com.nothingmaps.core.model.RouteSelection
 import com.nothingmaps.core.model.RoutingError
+import com.nothingmaps.core.model.TransitItinerary
+import com.nothingmaps.core.model.TransitPlanRequest
+import com.nothingmaps.core.model.TransitRepository
 import com.nothingmaps.core.model.TravelMode
 import com.nothingmaps.core.model.Waypoint
 import com.nothingmaps.core.nav.PlannerDest
@@ -47,7 +50,10 @@ import com.nothingmaps.core.ui.model.ModeTabUi
 import com.nothingmaps.core.ui.model.PlannerHeaderUi
 import com.nothingmaps.core.ui.model.RouteTagUi
 import com.nothingmaps.core.ui.model.StepUi
+import com.nothingmaps.core.ui.model.TransitSheetUi
+import com.nothingmaps.core.ui.model.TransitStatus
 import com.nothingmaps.feature.routes.R
+import com.nothingmaps.feature.routes.planner.transit.TransitUiMapper
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
 import java.time.ZoneId
@@ -79,6 +85,7 @@ class PlannerViewModel @Inject constructor(
     private val savedPlaces: SavedPlacesRepository,
     private val userMarkers: UserMarkersRepository,
     private val resolvePlaceName: ResolvePlaceNameUseCase,
+    private val transitRepository: TransitRepository,
 ) : ViewModel() {
 
     private val format = FormatUseCase()
@@ -112,6 +119,20 @@ class PlannerViewModel @Inject constructor(
     private var savedJob: Job? = null
     private var toastJob: Job? = null
     private var nameJob: Job? = null
+
+    // ---- Transporte público: se pide SOLO al tocar la pestaña (y «Más tarde» / «Reintentar» / cambio de puntos con
+    // la pestaña abierta). Nada en segundo plano ni con las otras pestañas. ----
+    private val transitMapper = TransitUiMapper(format)
+    private var transitSelected = false
+    /** Origen y destino de los resultados que hay (o se están pidiendo); null = nada pedido. */
+    private var transitFor: Pair<LatLng, LatLng>? = null
+    private var transitStatus = TransitStatus.IDLE
+    private var transitOptions: List<TransitItinerary> = emptyList()
+    private var transitCursor: String? = null
+    private var transitLoadingLater = false
+    private var transitLaterFailed = false
+    private var transitDetailId: String? = null
+    private var transitJob: Job? = null
 
     init {
         // El destino inicial se enseña ya: antes solo llegaba al estado con `rebuild()` (tras calcular), así que sin
@@ -294,8 +315,123 @@ class PlannerViewModel @Inject constructor(
     private fun maybeCalculate() {
         val o = origin
         val d = destination
+        syncTransit()
         if (o != null && d != null) startCalculation(o, d)
     }
+
+    // ---- Transporte público ----
+
+    private fun transitKey(): Pair<LatLng, LatLng>? {
+        val o = origin ?: return null
+        val d = destination ?: return null
+        return o.position to d.position
+    }
+
+    /**
+     * Tras cambiar origen o destino: los resultados de transporte de otro trayecto ya no valen. Con la pestaña
+     * abierta se piden los nuevos; con otra pestaña solo se olvidan (se pedirán si se vuelve a tocar).
+     */
+    private fun syncTransit() {
+        val key = transitKey()
+        if (key == transitFor) return
+        resetTransit()
+        if (transitSelected && key != null) requestTransit() else rebuild()
+    }
+
+    private fun resetTransit() {
+        transitJob?.cancel()
+        transitJob = null
+        transitFor = null
+        transitStatus = TransitStatus.IDLE
+        transitOptions = emptyList()
+        transitCursor = null
+        transitLoadingLater = false
+        transitLaterFailed = false
+        transitDetailId = null
+    }
+
+    private fun requestTransit() {
+        val key = transitKey() ?: return
+        resetTransit()
+        transitFor = key
+        transitStatus = TransitStatus.LOADING
+        rebuild()
+        transitJob = viewModelScope.launch {
+            val result = planSafely(TransitPlanRequest(from = key.first, to = key.second))
+            if (transitFor != key) return@launch
+            result.fold(
+                onSuccess = { plan ->
+                    transitOptions = distinctOptions(emptyList(), plan.itineraries)
+                    transitCursor = plan.laterCursor
+                    transitStatus = if (transitOptions.isEmpty()) TransitStatus.EMPTY else TransitStatus.READY
+                },
+                onFailure = { transitStatus = TransitStatus.ERROR },
+            )
+            rebuild()
+        }
+    }
+
+    private fun requestTransitLater() {
+        val key = transitFor ?: return
+        val cursor = transitCursor ?: return
+        if (transitStatus != TransitStatus.READY || transitLoadingLater) return
+        transitLoadingLater = true
+        transitLaterFailed = false
+        rebuild()
+        transitJob = viewModelScope.launch {
+            val result = planSafely(TransitPlanRequest(from = key.first, to = key.second, cursor = cursor))
+            if (transitFor != key) return@launch
+            transitLoadingLater = false
+            result.fold(
+                onSuccess = { plan ->
+                    val before = transitOptions.size
+                    transitOptions = distinctOptions(transitOptions, plan.itineraries)
+                    // Una página vacía con el mismo cursor no avanza: se quita el botón en vez de repetir lo mismo.
+                    transitCursor = plan.laterCursor?.takeIf { transitOptions.size > before || it != cursor }
+                },
+                onFailure = { transitLaterFailed = true },
+            )
+            rebuild()
+        }
+    }
+
+    /** Las que ya había y, detrás, las nuevas que no estaban (una página «más tarde» puede repetir la última). */
+    private fun distinctOptions(old: List<TransitItinerary>, new: List<TransitItinerary>): List<TransitItinerary> {
+        val seen = old.mapTo(HashSet()) { transitMapper.id(it) }
+        return old + new.filter { it.legs.isNotEmpty() && seen.add(transitMapper.id(it)) }
+    }
+
+    private suspend fun planSafely(request: TransitPlanRequest) = try {
+        transitRepository.plan(request)
+    } catch (e: CancellationException) {
+        throw e
+    } catch (e: Exception) {
+        Result.failure(e)
+    }
+
+    private fun transitSheet(): TransitSheetUi {
+        val best = transitMapper.best(transitOptions)
+        val detail = transitDetailId?.let { id -> transitOptions.firstOrNull { transitMapper.id(it) == id } }
+        return TransitSheetUi(
+            status = transitStatus,
+            options = transitOptions.map { transitMapper.option(it) },
+            highlightedId = best?.let { transitMapper.id(it) },
+            canLoadLater = transitStatus == TransitStatus.READY && transitCursor != null,
+            loadingLater = transitLoadingLater,
+            laterFailed = transitLaterFailed,
+            detail = detail?.let {
+                transitMapper.detail(
+                    itinerary = it,
+                    originName = origin?.name ?: context.getString(com.nothingmaps.core.ui.R.string.your_location),
+                    destinationName = destination?.name.orEmpty(),
+                )
+            },
+        )
+    }
+
+    /** La opción que se ve en el mapa: la abierta o, con la lista, la más rápida. */
+    private fun transitOnMap(): TransitItinerary? =
+        transitDetailId?.let { id -> transitOptions.firstOrNull { transitMapper.id(it) == id } } ?: transitMapper.best(transitOptions)
 
     private fun startCalculation(o: Waypoint, d: Waypoint) {
         calcJob?.cancel()
@@ -365,7 +501,10 @@ class PlannerViewModel @Inject constructor(
         val routes = active?.routes.orEmpty()
         val principal = routes.firstOrNull()
 
-        val routesOnMap = routes.mapIndexed { i, r ->
+        val transitShown = if (transitSelected) transitOnMap() else null
+        val routesOnMap = if (transitSelected) {
+            transitShown?.let { transitMapper.mapRoutes(it) }.orEmpty()
+        } else routes.mapIndexed { i, r ->
             RouteDisplay(
                 id = "$mode-$i",
                 mode = r.mode,
@@ -423,9 +562,15 @@ class PlannerViewModel @Inject constructor(
                         ?.sumOf { it.endM - it.startM } ?: 0.0),
                 )
             } else null,
-            offline = offline,
-            error = if (otherError) context.getString(R.string.planner_no_route) else null,
-            canStart = active?.status == ModeStatus.Lista,
+            offline = offline && !transitSelected,
+            error = if (otherError && !transitSelected) context.getString(R.string.planner_no_route) else null,
+            canStart = active?.status == ModeStatus.Lista && !transitSelected,
+            transitSelected = transitSelected,
+            transitTab = com.nothingmaps.core.ui.model.ModeTabUi(
+                timeLabel = transitMapper.best(transitOptions)?.takeIf { transitStatus == TransitStatus.READY }?.let { transitMapper.tabLabel(it) },
+            ),
+            transit = transitSheet(),
+            mapFitKey = if (transitSelected) transitShown?.let { "transit:" + transitMapper.id(it) } else null,
         )
     }
 
@@ -450,11 +595,35 @@ class PlannerViewModel @Inject constructor(
     fun onEvent(event: PlannerEvent) {
         when (event) {
             is PlannerEvent.ModeSelected -> {
+                transitSelected = false
                 _state.value = _state.value.copy(mode = event.m)
                 rebuild()
                 enrichActiveIfNeeded()
             }
+            PlannerEvent.TransitSelected -> {
+                transitSelected = true
+                // Primera vez (o tras un fallo, o con otro trayecto): se pide. Si ya hay resultado de este trayecto, no.
+                val key = transitKey()
+                if (key != null && (key != transitFor || transitStatus == TransitStatus.ERROR || transitStatus == TransitStatus.IDLE)) {
+                    requestTransit()
+                } else {
+                    rebuild()
+                }
+            }
+            is PlannerEvent.TransitOptionClicked -> {
+                if (transitOptions.any { transitMapper.id(it) == event.id }) {
+                    transitDetailId = event.id
+                    rebuild()
+                }
+            }
+            PlannerEvent.TransitDetailClosed -> {
+                transitDetailId = null
+                rebuild()
+            }
+            PlannerEvent.TransitLater -> requestTransitLater()
+            PlannerEvent.TransitRetry -> if (transitSelected) requestTransit()
             PlannerEvent.AlternativeChosen -> {
+                if (transitSelected) return
                 val routes = cached[TravelMode.COCHE]?.routes ?: return
                 if (routes.size > 1) {
                     val swapped = listOf(routes[1], routes[0]) + routes.drop(2)
@@ -552,12 +721,14 @@ class PlannerViewModel @Inject constructor(
             PlannerEvent.ListsConfirmed -> saveController.confirm()
             PlannerEvent.SaveSheetDismissed -> saveController.dismiss()
             PlannerEvent.StartClicked -> {
+                if (transitSelected) return
                 val route = activeRoute() ?: return
                 routeSelectionStore.set(RouteSelection(route, cached[_state.value.mode]?.routes.orEmpty().drop(1), destination?.name.orEmpty()))
                 navigationSessionController.start(route)
                 emit(PlannerEffect.OpenNavigation)
             }
             PlannerEvent.StepsClicked -> {
+                if (transitSelected) return
                 val route = activeRoute() ?: return
                 routeSelectionStore.set(RouteSelection(route, cached[_state.value.mode]?.routes.orEmpty().drop(1), destination?.name.orEmpty()))
                 emit(PlannerEffect.OpenSteps)

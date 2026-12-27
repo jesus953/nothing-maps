@@ -6,6 +6,7 @@ import com.nothingmaps.core.model.OsmRef
 import com.nothingmaps.core.model.OsmType
 import com.nothingmaps.core.model.Place
 import com.nothingmaps.core.model.PlaceKind
+import com.nothingmaps.core.model.PoiCategory
 import com.nothingmaps.core.model.WheelchairAccess
 import java.time.LocalDateTime
 import kotlin.test.Test
@@ -117,6 +118,15 @@ class OsmPlaceDetailsTest {
         assertEquals("Lugar de culto", label("religion" to "shinto"))
     }
 
+    @Test
+    fun una_estacion_de_metro_no_dice_estacion_de_tren_y_las_paradas_tienen_etiqueta() {
+        assertEquals("Estación de metro", OsmTagsMapper.categoryLabel(mapOf("railway" to "station", "station" to "subway")))
+        assertEquals("Estación de tren", OsmTagsMapper.categoryLabel(mapOf("railway" to "station", "train" to "yes")))
+        assertEquals("Parada de tranvía", OsmTagsMapper.categoryLabel(mapOf("railway" to "tram_stop")))
+        assertEquals("Parada de autobús", OsmTagsMapper.categoryLabel(mapOf("highway" to "bus_stop", "bench" to "yes")))
+        assertEquals("Terminal de ferri", OsmTagsMapper.categoryLabel(mapOf("amenity" to "ferry_terminal")))
+    }
+
     // ---- Repositorio ----------------------------------------------------------------------------------------
 
     private fun repository(server: MockWebServer): OsmPlaceDetailsRepository {
@@ -203,6 +213,49 @@ class OsmPlaceDetailsTest {
         server.start()
 
         assertTrue(repository(server).details(tapped).isFailure)
+        server.close()
+    }
+
+    @Test
+    fun una_parada_tocada_en_el_mapa_se_casa_con_la_parada_y_no_con_la_plaza_del_mismo_nombre() = runTest {
+        // Caso real de Lisboa: el primer «Largo Trindade Coelho» de Photon es la plaza; la parada de tranvía va después.
+        fun feature(id: Long, key: String, value: String) =
+            """{"type":"Feature","geometry":{"type":"Point","coordinates":[-9.1436,38.7128]},"properties":{"osm_id":$id,""" +
+                """"osm_type":"N","osm_key":"$key","osm_value":"$value","name":"Largo Trindade Coelho"}}"""
+        val photonBody = """{"type":"FeatureCollection","features":[${feature(111, "place", "square")},${feature(222, "railway", "tram_stop")}]}"""
+        fun element(id: Long, tags: String) = """{"elements":[{"type":"node","id":$id,"tags":{$tags}}]}"""
+        val requested = mutableListOf<String>()
+        val server = MockWebServer()
+        server.dispatcher = object : Dispatcher() {
+            override fun dispatch(request: RecordedRequest): MockResponse {
+                val path = request.url.encodedPath
+                requested += path
+                return when (path) {
+                    "/api/" -> MockResponse(code = 200, body = photonBody)
+                    "/api/0.6/node/111.json" -> MockResponse(code = 200, body = element(111, """"place":"square""""))
+                    "/api/0.6/node/222.json" ->
+                        MockResponse(code = 200, body = element(222, """"railway":"tram_stop","wheelchair":"yes""""))
+                    else -> MockResponse(code = 404, body = "")
+                }
+            }
+        }
+        server.start()
+        val position = LatLng(38.7128, -9.1436)
+        val stop = Place(
+            id = "geo:38.71280,-9.14360", name = "Largo Trindade Coelho", position = position, kind = PlaceKind.POI,
+            category = PoiCategory.TRANVIA,
+        )
+
+        val details = repository(server).details(stop).getOrThrow()
+
+        assertEquals("Parada de tranvía", details.categoryLabel)
+        assertTrue("/api/0.6/node/222.json" in requested && "/api/0.6/node/111.json" !in requested, "pedido: $requested")
+
+        // Un lugar que no es de transporte sigue cogiendo el primero, como siempre.
+        requested.clear()
+        val square = stop.copy(id = "geo:38.71281,-9.14360", category = PoiCategory.OTRO)
+        repository(server).details(square).getOrThrow()
+        assertTrue("/api/0.6/node/111.json" in requested, "pedido: $requested")
         server.close()
     }
 }

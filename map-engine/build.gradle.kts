@@ -15,6 +15,11 @@ android {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
     }
+    // Las pruebas de JVM tocan código que registra con android.util.Log y llama a GLES30: que los stubs devuelvan
+    // valores por defecto en vez de lanzar «Stub!».
+    testOptions {
+        unitTests.isReturnDefaultValues = true
+    }
 }
 
 dependencies {

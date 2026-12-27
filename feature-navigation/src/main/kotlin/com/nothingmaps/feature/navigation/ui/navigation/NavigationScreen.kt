@@ -1,5 +1,7 @@
 package com.nothingmaps.feature.navigation.ui.navigation
 
+import com.nothingmaps.feature.navigation.R
+import androidx.compose.ui.res.stringResource
 import com.nothingmaps.core.domain.RouteGeometry
 import com.nothingmaps.core.map.RadarPin
 import com.nothingmaps.core.ui.components.composite.nav.RadarPill
@@ -272,13 +274,13 @@ fun NavigationScreen(state: NavigationUiState, onEvent: (NavUiEvent) -> Unit, mo
         ) {
             if (trace != null) {
                 // Resumen con traza: la cámara es libre; `brujula` vuelve a encuadrar todo el recorrido.
-                NFab(icon = NIcons.brujula, contentDescription = "Ver todo el recorrido", onClick = { fitRequest++ })
-                NFab(icon = NIcons.masZoom, contentDescription = "Acercar", onClick = { zoomTraceBy(1.0) })
-                NFab(icon = NIcons.menosZoom, contentDescription = "Alejar", onClick = { zoomTraceBy(-1.0) })
+                NFab(icon = NIcons.brujula, contentDescription = stringResource(R.string.cd_fit_trace), onClick = { fitRequest++ })
+                NFab(icon = NIcons.masZoom, contentDescription = stringResource(R.string.cd_zoom_in), onClick = { zoomTraceBy(1.0) })
+                NFab(icon = NIcons.menosZoom, contentDescription = stringResource(R.string.cd_zoom_out), onClick = { zoomTraceBy(-1.0) })
             } else {
-                NFab(icon = NIcons.brujula, contentDescription = "Volver a rumbo arriba", onClick = { onEvent(NavUiEvent.Recenter) })
-                NFab(icon = NIcons.masZoom, contentDescription = "Acercar", onClick = { onEvent(NavUiEvent.ZoomIn) })
-                NFab(icon = NIcons.menosZoom, contentDescription = "Alejar", onClick = { onEvent(NavUiEvent.ZoomOut) })
+                NFab(icon = NIcons.brujula, contentDescription = stringResource(R.string.cd_heading_up), onClick = { onEvent(NavUiEvent.Recenter) })
+                NFab(icon = NIcons.masZoom, contentDescription = stringResource(R.string.cd_zoom_in), onClick = { onEvent(NavUiEvent.ZoomIn) })
+                NFab(icon = NIcons.menosZoom, contentDescription = stringResource(R.string.cd_zoom_out), onClick = { onEvent(NavUiEvent.ZoomOut) })
             }
         }
 

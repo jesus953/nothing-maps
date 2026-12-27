@@ -25,9 +25,11 @@ object PoiVisibility {
         "castle", "sally_port", "monument", "museum", "art_gallery", "attraction", "place_of_worship",
         "town_hall", "park", "beach", "zoo", "aquarium", "theme_park", "water_park", "theatre", "parking",
         "bicycle_parking", "motorcycle_parking", "bus", "school", "college", "university", "kindergarten", "hospital",
+        "railway", "ferry_terminal", "aerialway",
     )
     val ALWAYS_SUBCLASSES: List<String> = listOf(
         "viewpoint", "ruins", "castle", "fort", "beach_resort", "bus_stop", "bus_station", "post_office",
+        "subway_entrance", "train_station_entrance",
     )
 
     /** Texto JSON de la expresión de filtro «no es un negocio» (`match` por `class`, y si no, por `subclass`). */

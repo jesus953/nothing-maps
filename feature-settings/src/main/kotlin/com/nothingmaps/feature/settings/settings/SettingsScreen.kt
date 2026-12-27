@@ -1,5 +1,9 @@
 package com.nothingmaps.feature.settings.settings
 
+import android.content.Intent
+import android.net.Uri
+import android.os.Build
+import android.provider.Settings
 import androidx.compose.foundation.layout.Box
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -29,6 +33,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
@@ -40,6 +46,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavController
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.compose.composable
+import com.nothingmaps.core.i18n.Lang
 import com.nothingmaps.core.model.CarVoiceMode
 import com.nothingmaps.core.model.FontRole
 import com.nothingmaps.core.nav.SettingsDest
@@ -105,6 +112,15 @@ internal fun SettingsScreen(state: SettingsUiState, onEvent: (SettingsEvent) -> 
             modifier = Modifier.fillMaxSize().navigationBarsPadding(),
             contentPadding = androidx.compose.foundation.layout.PaddingValues(bottom = 24.dp),
         ) {
+            // Idioma (Android 13+): abre la pantalla de idioma por app del sistema. Antes de la 13 no existe y no se muestra.
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                item {
+                    NSectionHeader(title = stringResource(R.string.settings_section_general))
+                    NCard(modifier = Modifier.padding(horizontal = 16.dp)) {
+                        LanguageRow()
+                    }
+                }
+            }
             item {
                 NSectionHeader(title = stringResource(R.string.settings_section_map))
                 NCard(modifier = Modifier.padding(horizontal = 16.dp)) {
@@ -385,6 +401,34 @@ private fun MediaKeyToggle() {
                 }
             },
         )
+    }
+}
+
+/**
+ * «Idioma»: muestra el idioma en que está la interfaz (el de [Lang.current], que sigue la misma regla que los
+ * recursos) y al tocarla abre el idioma por app de Android 13+ (`locales_config.xml` del módulo :app).
+ */
+@Composable
+private fun LanguageRow() {
+    val context = LocalContext.current
+    // Se relee al cambiar la configuración (el sistema recrea la actividad con el idioma nuevo).
+    LocalConfiguration.current
+    val name = when (Lang.current) {
+        Lang.ES -> "Español"
+        Lang.EN -> "English"
+        Lang.PT -> "Português (Brasil)"
+        Lang.PT_PT -> "Português (Portugal)"
+    }
+    Box(
+        modifier = Modifier.clickable {
+            runCatching {
+                context.startActivity(
+                    Intent(Settings.ACTION_APP_LOCALE_SETTINGS, Uri.fromParts("package", context.packageName, null)),
+                )
+            }
+        },
+    ) {
+        SettingsRow(icon = NIcons.web, title = stringResource(R.string.settings_language), subtitle = name) {}
     }
 }
 

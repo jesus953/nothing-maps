@@ -1,5 +1,6 @@
 package com.nothingmaps.feature.search.data
 
+import com.nothingmaps.core.domain.place.OsmPoi
 import com.nothingmaps.core.model.LatLng
 import com.nothingmaps.core.model.OsmRef
 import com.nothingmaps.core.model.OsmType
@@ -60,21 +61,30 @@ class OsmPlaceDetailsRepository @Inject constructor(
         if (place.kind != PlaceKind.POI || place.name.isBlank()) return null
         synchronized(refCache) { if (refCache.containsKey(place.id)) return refCache[place.id] }
         val wanted = normalizeText(place.name)
-        val found = withRetry {
+        // Candidatos con el mismo nombre a menos de MATCH_RADIUS_M, en el orden de Photon; el segundo valor dice si
+        // es una parada o estación.
+        val candidates = withRetry {
             photon.search(
                 query = place.name, lat = place.position.lat, lon = place.position.lon, lang = null, limit = LOOKUP_LIMIT,
                 zoom = LOOKUP_ZOOM, locationBiasScale = LOOKUP_SCALE,
             )
-        }.features.firstNotNullOfOrNull { feature ->
+        }.features.mapNotNull { feature ->
             val props = feature.properties
-            val lon = feature.geometry.coordinates.getOrNull(0) ?: return@firstNotNullOfOrNull null
-            val lat = feature.geometry.coordinates.getOrNull(1) ?: return@firstNotNullOfOrNull null
+            val lon = feature.geometry.coordinates.getOrNull(0) ?: return@mapNotNull null
+            val lat = feature.geometry.coordinates.getOrNull(1) ?: return@mapNotNull null
             val type = when (props.osmType) { "N" -> OsmType.NODE; "W" -> OsmType.WAY; "R" -> OsmType.RELATION; else -> null }
             val id = props.osmId
-            if (type == null || id == null || props.name == null) return@firstNotNullOfOrNull null
-            if (normalizeText(props.name) != wanted) return@firstNotNullOfOrNull null
-            if (haversineM(place.position, LatLng(lat, lon)) > MATCH_RADIUS_M) return@firstNotNullOfOrNull null
-            OsmRef(type, id)
+            if (type == null || id == null || props.name == null) return@mapNotNull null
+            if (normalizeText(props.name) != wanted) return@mapNotNull null
+            if (haversineM(place.position, LatLng(lat, lon)) > MATCH_RADIUS_M) return@mapNotNull null
+            OsmRef(type, id) to OsmPoi.isTransitTag(props.osmKey, props.osmValue)
+        }
+        // Una parada tocada en el mapa se llama muchas veces igual que la plaza o la calle donde está (en Lisboa el
+        // primer «Largo Trindade Coelho» es la plaza): se prefiere el candidato que sea una parada.
+        val found = if (place.category in OsmPoi.TRANSIT_CATEGORIES) {
+            (candidates.firstOrNull { it.second } ?: candidates.firstOrNull())?.first
+        } else {
+            candidates.firstOrNull()?.first
         }
         synchronized(refCache) { refCache[place.id] = found }
         return found

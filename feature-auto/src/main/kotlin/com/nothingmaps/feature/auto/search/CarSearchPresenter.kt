@@ -1,6 +1,7 @@
 package com.nothingmaps.feature.auto.search
 
 import com.nothingmaps.core.domain.FormatUseCase
+import com.nothingmaps.core.i18n.tr
 import com.nothingmaps.core.model.GeocoderRepository
 import com.nothingmaps.core.model.LatLng
 import com.nothingmaps.core.model.LocationProvider
@@ -239,8 +240,8 @@ class CarSearchPresenter(
         const val MAX_SAVED_MATCHES = 3
         const val MAX_FAVORITES = 3
         const val MAX_RECENTS = 6
-        const val CASA = "Casa"
-        const val TRABAJO = "Trabajo"
+        val CASA: String get() = tr(es = "Casa", en = "Home", pt = "Casa")
+        val TRABAJO: String get() = tr(es = "Trabajo", en = "Work", pt = "Trabalho")
     }
 }
 

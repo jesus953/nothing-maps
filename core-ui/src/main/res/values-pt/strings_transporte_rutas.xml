@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Aba de transporte público do planejador (ModeTabs, TransitOption, TransitTimeline) -->
+    <string name="mode_transporte">Transporte</string>
+    <string name="cd_route_sample_transporte">Rota de transporte público: cada linha com a sua cor</string>
+    <string name="transit_walk_minutes_cd">%1$s min a pé</string>
+    <string name="transit_show_stops">Ver paradas</string>
+    <string name="transit_hide_stops">Ocultar</string>
+    <string name="transit_alerts_cd">Avisos da operadora</string>
+</resources>

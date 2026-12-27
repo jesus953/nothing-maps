@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Detalhes do lugar: cartão de informação com dados do OpenStreetMap (brief §9.3) -->
+    <string name="place_open">Aberto</string>
+    <string name="place_closed">Fechado</string>
+    <string name="place_open_24h">24 horas</string>
+    <string name="place_closes_at">Fecha às %1$s</string>
+    <string name="place_closes_tomorrow_at">Fecha amanhã às %1$s</string>
+    <string name="place_closes_day_at">Fecha %1$s às %2$s</string>
+    <string name="place_opens_at">Abre às %1$s</string>
+    <string name="place_opens_tomorrow_at">Abre amanhã às %1$s</string>
+    <string name="place_opens_day_at">Abre %1$s às %2$s</string>
+    <string name="place_cuisine">Cozinha</string>
+    <string name="place_wheelchair_yes">Acessível para cadeira de rodas</string>
+    <string name="place_wheelchair_limited">Acessibilidade parcial para cadeira de rodas</string>
+    <string name="place_wheelchair_no">Não acessível para cadeira de rodas</string>
+    <string name="place_elevation">Altitude %1$d m</string>
+    <string name="place_wikipedia">Wikipédia</string>
+    <!-- Detalhes do lugar: linhas de dados e botões (maquete 03_lugar) -->
+    <string name="place_elevation_short">%1$d m alt.</string>
+    <string name="place_accessible">Acessível</string>
+    <string name="place_save">Salvar</string>
+    <string name="place_saved">Salvo</string>
+    <string name="place_call">Ligar</string>
+    <string name="place_share">Compartilhar</string>
+    <!-- Ficha da parada: linhas e próximas partidas (transporte público) -->
+    <string name="place_transit_lines">Linhas</string>
+    <string name="place_transit_departures">Próximas partidas</string>
+    <string name="place_transit_refresh">Atualizar</string>
+    <string name="place_transit_offline">Sem conexão</string>
+    <string name="place_transit_retry">Tentar novamente</string>
+    <string name="place_transit_no_departures">Nenhuma partida próxima</string>
+    <string name="place_transit_exhausted">Essas partidas já passaram. Atualize para ver as próximas.</string>
+    <string name="place_transit_show_more">Ver mais %1$d</string>
+    <string name="place_transit_show_less">Ver menos</string>
+    <string name="place_transit_more_lines">Mostrar mais %1$d linhas</string>
+    <string name="place_transit_source_prefix">Dados de transporte:</string>
+</resources>

@@ -8,6 +8,7 @@ import androidx.car.app.navigation.model.Step
 import androidx.car.app.navigation.model.TravelEstimate
 import androidx.car.app.navigation.model.Trip
 import com.nothingmaps.core.domain.FormatUseCase
+import com.nothingmaps.core.i18n.tr
 import com.nothingmaps.core.model.ManeuverKind
 import com.nothingmaps.core.model.NavigationState
 import com.nothingmaps.feature.auto.icons.CarIcons
@@ -89,6 +90,7 @@ class CarTripMapper(
     private fun dateTime(epochMs: Long): DateTimeWithZone = DateTimeWithZone.create(epochMs, TimeZone.getTimeZone(zone))
 
     private companion object {
-        const val DEFAULT_DESTINATION = "Destino"
+        /** Nombre del destino en el clúster/HUD cuando la ruta no trae uno. */
+        val DEFAULT_DESTINATION: String get() = tr(es = "Destino", en = "Destination", pt = "Destino")
     }
 }

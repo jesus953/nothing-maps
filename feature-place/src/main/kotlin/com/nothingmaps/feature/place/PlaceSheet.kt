@@ -1,5 +1,6 @@
 package com.nothingmaps.feature.place
 
+import com.nothingmaps.core.i18n.Lang
 import android.content.ActivityNotFoundException
 import android.content.Intent
 import android.net.Uri
@@ -66,7 +67,10 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.repeatOnLifecycle
 import com.nothingmaps.core.domain.saved.SaveTargets
 import com.nothingmaps.core.model.OpenState
 import com.nothingmaps.core.model.PoiCategory
@@ -91,7 +95,7 @@ import com.nothingmaps.core.ui.theme.NothingTheme
 import java.time.DayOfWeek
 import java.time.format.DateTimeFormatter
 import java.time.format.TextStyle
-import java.util.Locale
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
 /**
@@ -110,6 +114,19 @@ fun PlaceSheetRoute(
     val context = LocalContext.current
 
     LaunchedEffect(placeId) { viewModel.load(placeId) }
+    // Cuenta atrás de las salidas («en 3 min»): se recalcula en pantalla cada 30 s mientras la ficha se ve, SIN red
+    // (TransitTick solo vuelve a formatear lo ya cargado). Al volver a la app se pone al día enseguida.
+    val lifecycleOwner = LocalLifecycleOwner.current
+    val hasTransit = state.transit != null
+    LaunchedEffect(hasTransit, lifecycleOwner) {
+        if (!hasTransit) return@LaunchedEffect
+        lifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
+            while (true) {
+                viewModel.onEvent(PlaceSheetEvent.TransitTick)
+                delay(TRANSIT_TICK_MS)
+            }
+        }
+    }
     LaunchedEffect(viewModel) {
         viewModel.effects.collect { effect ->
             when (effect) {
@@ -260,6 +277,8 @@ fun PlaceSheet(state: PlaceSheetUiState, onEvent: (PlaceSheetEvent) -> Unit, mod
                     PlaceDataRow(state)
                 }
                 PlaceActions(state = state, onEvent = onEvent, modifier = Modifier.onSizeChanged { actionsPx = it.height.toFloat() })
+                // Parada o estación: líneas y próximas salidas, antes de la información de OSM (es lo que se busca ahí).
+                state.transit?.let { StopTransitCard(transit = it, onEvent = onEvent, modifier = Modifier.padding(bottom = 12.dp)) }
                 PlaceInfoCard(info = state.info, onEvent = onEvent)
             }
         }
@@ -315,7 +334,7 @@ private fun PlaceHeader(state: PlaceSheetUiState) {
         )
         if (line != null) {
             Text(
-                text = line.uppercase(SPANISH),
+                text = line.uppercase(Lang.current.locale),
                 style = NTheme.typography.monoSmall.copy(letterSpacing = 0.06.em),
                 color = NColors.g79,
                 maxLines = 1,
@@ -332,7 +351,7 @@ private fun PlaceHeader(state: PlaceSheetUiState) {
                     if (secondary != null) {
                         withStyle(SpanStyle(color = NColors.g57)) {
                             append(" · ")
-                            append(secondary.replaceFirstChar { it.lowercase(SPANISH) })
+                            append(secondary.replaceFirstChar { it.lowercase(Lang.current.locale) })
                         }
                     }
                 },
@@ -372,7 +391,7 @@ private fun PlaceDataRow(state: PlaceSheetUiState) {
         category?.let { add(it) }
         info.cuisine?.let { add(it.substringBefore(';').substringBefore(',').trim()) }
         if (info.wheelchair == WheelchairAccess.SI) add(stringResource(R.string.place_accessible))
-    }.distinctBy { it.lowercase(SPANISH) }
+    }.distinctBy { it.lowercase(Lang.current.locale) }
     if (left.isEmpty() && chips.isEmpty()) return
     NDivider(modifier = Modifier.padding(horizontal = 20.dp))
     Row(
@@ -380,7 +399,7 @@ private fun PlaceDataRow(state: PlaceSheetUiState) {
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Text(
-            text = left.uppercase(SPANISH),
+            text = left.uppercase(Lang.current.locale),
             style = NTheme.typography.mono.copy(fontSize = 15.sp),
             color = NColors.g95,
             maxLines = 1,
@@ -552,9 +571,9 @@ private fun nextChangeText(state: OpenState): String? {
     }
 }
 
-private fun dayName(day: DayOfWeek): String = day.getDisplayName(TextStyle.FULL, SPANISH)
+// En el idioma de la interfaz (Lang.current): «martes», «Tuesday», «terça-feira».
+private fun dayName(day: DayOfWeek): String = day.getDisplayName(TextStyle.FULL, Lang.current.locale)
 
-private val SPANISH = Locale("es", "ES")
 private val HOUR_FORMAT = DateTimeFormatter.ofPattern("HH:mm")
 private val INFO_ROW_HEIGHT = 54.dp
 private val DATA_ROW_HEIGHT = 58.dp
@@ -565,6 +584,7 @@ private const val EXPANDED_FRACTION = 0.88f
 private val SHEET_SPRING = spring<Float>(dampingRatio = 0.9f, stiffness = 500f)
 private val MAX_SHEET_HEIGHT = 600.dp
 private const val INFO_MAX_LINES = 4
+private const val TRANSIT_TICK_MS = 30_000L
 
 private fun SaveTargets.toUi() = SaveTargetsUi(
     lists = lists.map { SaveListRowUi(it.id, it.name, it.id in checked) },

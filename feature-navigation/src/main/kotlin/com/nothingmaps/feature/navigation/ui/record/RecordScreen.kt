@@ -1,5 +1,6 @@
 package com.nothingmaps.feature.navigation.ui.record
 
+import com.nothingmaps.feature.navigation.R
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.unit.sp
 import androidx.compose.material3.SwipeToDismissBox
@@ -153,7 +154,7 @@ fun RecordScreen(
             askNotificationsThenRun(event)
         } else {
             pendingEvent = null
-            Toast.makeText(context, "Sin permiso de ubicación no se puede grabar", Toast.LENGTH_SHORT).show()
+            Toast.makeText(context, context.getString(R.string.rec_no_location_permission), Toast.LENGTH_SHORT).show()
         }
     }
     val withPermissions: (RecordEvent) -> Unit = { event ->
@@ -174,9 +175,9 @@ fun RecordScreen(
             contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 120.dp),
         ) {
             item {
-                Text(text = "Rutas", style = NTheme.typography.title, color = NColors.g95)
+                Text(text = stringResource(com.nothingmaps.core.ui.R.string.tab_rutas), style = NTheme.typography.title, color = NColors.g95)
                 Text(
-                    text = "Graba un recorrido libre",
+                    text = stringResource(R.string.rec_subtitle),
                     style = NTheme.typography.body2,
                     modifier = Modifier.padding(top = 4.dp),
                 )
@@ -212,7 +213,7 @@ fun RecordScreen(
                     ) {
                         RecordModeButton(
                             mode = TravelMode.BICI,
-                            label = "En bici",
+                            label = stringResource(R.string.rec_mode_bike),
                             icon = NIcons.bici,
                             enabled = !state.navigationActive,
                             onClick = { start(TravelMode.BICI) },
@@ -220,7 +221,7 @@ fun RecordScreen(
                         )
                         RecordModeButton(
                             mode = TravelMode.PIE,
-                            label = "Caminando",
+                            label = stringResource(R.string.rec_mode_walk),
                             icon = NIcons.pie,
                             enabled = !state.navigationActive,
                             onClick = { start(TravelMode.PIE) },
@@ -231,7 +232,7 @@ fun RecordScreen(
                 if (state.navigationActive) {
                     item {
                         Text(
-                            text = "Termina la navegación en curso para grabar un recorrido",
+                            text = stringResource(R.string.rec_blocked_by_navigation),
                             style = NTheme.typography.body2,
                             modifier = Modifier.padding(top = 10.dp),
                         )
@@ -239,12 +240,12 @@ fun RecordScreen(
                 }
             }
             item {
-                NSectionHeader(title = "Recorridos".uppercase(), modifier = Modifier.padding(top = 28.dp, bottom = 4.dp))
+                NSectionHeader(title = stringResource(R.string.trips_header).uppercase(), modifier = Modifier.padding(top = 28.dp, bottom = 4.dp))
             }
             if (state.tripsLoaded && state.trips.isEmpty()) {
                 item {
                     Text(
-                        text = "Aún no hay recorridos. Los que grabes o termines navegando aparecerán aquí.",
+                        text = stringResource(R.string.trips_empty),
                         style = NTheme.typography.body2,
                         modifier = Modifier.padding(top = 8.dp),
                     )
@@ -358,16 +359,16 @@ private fun TripMenuContent(row: TripRowUi, onName: () -> Unit, onUnsave: () -> 
         }
         Row(modifier = Modifier.fillMaxWidth().padding(top = 18.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             NButton(
-                text = if (row.saved) "Cambiar nombre" else "Ponerle nombre",
+                text = if (row.saved) stringResource(R.string.trip_rename) else stringResource(R.string.trip_give_name),
                 onClick = onName,
                 icon = NIcons.estrella,
                 modifier = Modifier.weight(1.4f),
             )
-            NButton(text = "Borrar", onClick = onDelete, variant = NButtonVariant.SECONDARY, modifier = Modifier.weight(1f))
+            NButton(text = stringResource(R.string.trip_delete), onClick = onDelete, variant = NButtonVariant.SECONDARY, modifier = Modifier.weight(1f))
         }
         if (row.saved) {
             NButton(
-                text = "Quitar de guardadas",
+                text = stringResource(R.string.trip_unsave),
                 onClick = onUnsave,
                 variant = NButtonVariant.SECONDARY,
                 modifier = Modifier.fillMaxWidth().padding(top = 10.dp),
@@ -399,12 +400,12 @@ private fun TripNameDialog(dialog: TripNameDialogUi, onConfirm: (String) -> Unit
                 .padding(20.dp),
         ) {
             Text(
-                text = if (dialog.renaming) "Cambiar nombre" else "Guardar ruta",
+                text = if (dialog.renaming) stringResource(R.string.trip_rename) else stringResource(R.string.trip_save_title),
                 style = NTheme.typography.subtitle,
                 color = NColors.g95,
             )
             Text(
-                text = "Saldrá en Guardados, en Rutas guardadas",
+                text = stringResource(R.string.trip_save_hint),
                 style = NTheme.typography.body2,
                 modifier = Modifier.padding(top = 4.dp),
             )
@@ -420,7 +421,7 @@ private fun TripNameDialog(dialog: TripNameDialogUi, onConfirm: (String) -> Unit
                 contentAlignment = Alignment.CenterStart,
             ) {
                 if (value.text.isEmpty()) {
-                    Text(text = "Nombre de la ruta", style = NTheme.typography.body, color = NColors.g57)
+                    Text(text = stringResource(R.string.trip_name_hint), style = NTheme.typography.body, color = NColors.g57)
                 }
                 BasicTextField(
                     value = value,
@@ -438,8 +439,8 @@ private fun TripNameDialog(dialog: TripNameDialogUi, onConfirm: (String) -> Unit
                 LaunchedEffect(dialog.tripId) { runCatching { focusRequester.requestFocus() } }
             }
             Row(modifier = Modifier.fillMaxWidth().padding(top = 20.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                NButton(text = "Cancelar", onClick = onDismiss, variant = NButtonVariant.SECONDARY, modifier = Modifier.weight(1f))
-                NButton(text = "Guardar", onClick = { onConfirm(value.text) }, enabled = canSave, modifier = Modifier.weight(1f))
+                NButton(text = stringResource(R.string.trip_cancel), onClick = onDismiss, variant = NButtonVariant.SECONDARY, modifier = Modifier.weight(1f))
+                NButton(text = stringResource(R.string.trip_save), onClick = { onConfirm(value.text) }, enabled = canSave, modifier = Modifier.weight(1f))
             }
         }
     }
@@ -466,7 +467,7 @@ private fun RecoveryCard(
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Column(modifier = Modifier.weight(1f)) {
-                Text(text = "Grabación interrumpida", style = NTheme.typography.subtitle, color = NColors.g95)
+                Text(text = stringResource(R.string.rec_interrupted), style = NTheme.typography.subtitle, color = NColors.g95)
                 Text(
                     text = "${recovery.title} · ${recovery.detail}".uppercase(),
                     style = NTheme.typography.monoSmall,
@@ -477,11 +478,11 @@ private fun RecoveryCard(
             RouteLineSample(mode = recovery.mode)
         }
         Row(modifier = Modifier.fillMaxWidth().padding(top = 14.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            NButton(text = "Seguir", onClick = onContinue, variant = NButtonVariant.SECONDARY, modifier = Modifier.weight(1f))
-            NButton(text = "Terminar", onClick = onFinish, modifier = Modifier.weight(1f))
+            NButton(text = stringResource(R.string.rec_continue), onClick = onContinue, variant = NButtonVariant.SECONDARY, modifier = Modifier.weight(1f))
+            NButton(text = stringResource(R.string.rec_finish), onClick = onFinish, modifier = Modifier.weight(1f))
         }
         Text(
-            text = "Descartar",
+            text = stringResource(R.string.rec_discard),
             style = NTheme.typography.body2,
             modifier = Modifier
                 .align(Alignment.CenterHorizontally)
@@ -540,7 +541,7 @@ private fun RecordingInProgressRow(mode: TravelMode, time: String, paused: Boole
         Spacer(modifier = Modifier.width(12.dp))
         Column(modifier = Modifier.weight(1f)) {
             Text(
-                text = if (paused) "Grabación en pausa" else "Grabando",
+                text = if (paused) stringResource(R.string.rec_notification_paused) else stringResource(R.string.rec_status_recording),
                 style = NTheme.typography.subtitle,
                 color = NColors.g95,
             )
@@ -592,7 +593,7 @@ private fun SwipeToDeleteRow(onDelete: () -> Unit, content: @Composable () -> Un
                         modifier = Modifier.size(16.dp),
                     )
                     Text(
-                        text = "Borrar",
+                        text = stringResource(R.string.trip_delete),
                         style = NTheme.typography.body.copy(fontSize = 14.sp, fontWeight = FontWeight.Medium),
                         color = NColors.blanco,
                     )
@@ -617,7 +618,7 @@ private fun TripRow(row: TripRowUi, onClick: () -> Unit, onLongClick: () -> Unit
             .combinedClickable(
                 onClick = onClick,
                 onLongClick = onLongClick,   // con su vibración corta (la pone `combinedClickable`)
-                onLongClickLabel = "Opciones del recorrido",
+                onLongClickLabel = stringResource(R.string.trip_options_label),
             ),
         verticalAlignment = Alignment.CenterVertically,
     ) {

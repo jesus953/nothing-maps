@@ -5,7 +5,7 @@ Uso: python tools/icons_to_vd.py
 
 Entrada:
   iconos/ui/*.svg         (41) -> core-ui/src/main/res/drawable/ic_ui_<nombre>.xml
-  iconos/poi/*.svg        (17) -> core-ui/src/main/res/drawable/ic_poi_<nombre>.xml
+  iconos/poi/*.svg        (22) -> core-ui/src/main/res/drawable/ic_poi_<nombre>.xml
   iconos/marcadores/*.svg (20) -> core-ui/src/main/res/drawable/ic_mk_<key>.xml (D-45, G.2)
   iconos/pin.svg          (1)  -> core-ui/src/main/res/drawable/ic_pin.xml
 

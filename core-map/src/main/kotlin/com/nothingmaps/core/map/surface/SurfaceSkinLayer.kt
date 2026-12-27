@@ -49,6 +49,12 @@ interface SurfaceSkinLayer {
     /** Rutas y marcadores que hay que pintar. */
     fun onScene(routes: List<RouteDisplay>, markers: MapMarkers) = Unit
 
+    /**
+     * true si el motor de la skin ha muerto y su vista ya no tapa el mapa: el anfitrión deja de frenar el mapa de
+     * MapLibre (que vuelve a ser el que se ve).
+     */
+    val isDead: Boolean get() = false
+
     /** La capa ya no se usa: suelta el motor. */
     fun destroy()
 }

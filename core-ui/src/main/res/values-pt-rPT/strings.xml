@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- European Portuguese: only the strings that differ from Brazilian Portuguese (values-pt). -->
+<resources>
+    <!-- Bottom bar -->
+    <string name="tab_guardados">Guardados</string>
+    <string name="tab_tu">Tu</string>
+
+    <!-- Modes -->
+    <string name="mode_bici">Bicicleta</string>
+
+    <!-- Maneuvers (accessibility) -->
+    <string name="man_recto">Segue em frente</string>
+    <string name="man_derecha">Vira à direita</string>
+    <string name="man_izquierda">Vira à esquerda</string>
+    <string name="man_leve_derecha">Vira ligeiramente à direita</string>
+    <string name="man_leve_izquierda">Vira ligeiramente à esquerda</string>
+    <string name="man_cambio_sentido">Inverte a marcha</string>
+    <string name="man_rotonda">Rotunda</string>
+    <string name="man_llegada">Chegaste</string>
+
+    <!-- Components -->
+    <string name="your_location">A tua localização</string>
+    <string name="cd_search">Pesquisar</string>
+    <string name="voice_listening_field">A ouvir…</string>
+    <string name="cd_account">A tua conta</string>
+    <string name="cd_route_sample_bici">Rota de bicicleta: traços amarelos</string>
+    <string name="cd_altimetry">Perfil altimétrico</string>
+    <string name="cd_sheet_handle">Arrasta para ver mais</string>
+
+    <!-- Planner (T1.4b) -->
+    <string name="section_altimetria">Altimetria</string>
+
+    <!-- Guided navigation (T1.4c, brief §9.5/§9.6) -->
+    <string name="nav_recalculando">A recalcular…</string>
+
+    <!-- User fonts -->
+    <string name="fonts_role_datos_hint">Minutos, distância até à manobra e hora de chegada</string>
+    <string name="fonts_role_mono_hint">Chips, distâncias e cabeçalhos de secção</string>
+    <string name="fonts_bold_hint">Sem ficheiro, é gerada a partir da regular</string>
+    <string name="fonts_pick_hint">Escolhe um ficheiro .ttf ou .otf com o seletor do telemóvel</string>
+    <string name="fonts_error_invalid">O ficheiro não é uma fonte válida (.ttf/.otf)</string>
+    <string name="fonts_error_read">Não foi possível ler o ficheiro</string>
+</resources>

@@ -8,6 +8,7 @@ import com.nothingmaps.core.model.SpecialPlace
 import com.nothingmaps.feature.auto.voice.CarVoicePick
 import com.nothingmaps.feature.auto.voice.CarVoiceQuery
 import com.nothingmaps.feature.auto.voice.CarVoiceResultRow
+import com.nothingmaps.feature.auto.voice.CarVoiceVocabulary
 import kotlinx.coroutines.flow.first
 import java.text.Normalizer
 
@@ -59,9 +60,12 @@ class CarDestinationResolver(
          */
         suspend fun special(savedPlaces: SavedPlacesRepository?, text: String): Place? {
             val candidates = listOf(fold(text), fold(CarVoiceQuery.parse(text).text))
+            // En inglés o portugués valen también «take me home», «o meu trabalho»… (en español, solo las expresiones).
+            val homeExtra = CarVoiceVocabulary.homeExtra()
+            val workExtra = CarVoiceVocabulary.workExtra()
             val special = when {
-                candidates.any { it.matches(HOME) } -> SpecialPlace.CASA
-                candidates.any { it.matches(WORK) } -> SpecialPlace.TRABAJO
+                candidates.any { it.matches(HOME) || it in homeExtra } -> SpecialPlace.CASA
+                candidates.any { it.matches(WORK) || it in workExtra } -> SpecialPlace.TRABAJO
                 else -> return null
             }
             return runCatching { savedPlaces?.special()?.first()?.get(special)?.place }.getOrNull()

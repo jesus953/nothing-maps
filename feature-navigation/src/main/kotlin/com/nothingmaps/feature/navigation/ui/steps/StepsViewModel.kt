@@ -1,5 +1,6 @@
 package com.nothingmaps.feature.navigation.ui.steps
 
+import com.nothingmaps.core.i18n.tr
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -81,13 +82,14 @@ private fun Route.toUiState(format: FormatUseCase, zone: ZoneId, navigationActiv
     val arrival = format.clock(System.currentTimeMillis() + Math.round(durationS * 1000.0), zone)
     return StepsUiState(
         title = destination.name,
-        subtitle = "Desde tu ubicación · ${modeLabel(mode)}",
+        subtitle = tr(es = "Desde tu ubicación", en = "From your location", pt = "Da sua localização", ptPt = "Da tua localização") +
+            " · ${modeLabel(mode)}",
         mode = mode,
         summary = listOf(
             format.minutes(durationS).toString() to "MIN",
             distValue to distUnit.uppercase(),
             ascentLabel to "M",
-            arrival to "LLEGADA",
+            arrival to tr(es = "LLEGADA", en = "ARRIVAL", pt = "CHEGADA"),
         ),
         steps = maneuvers.map { m -> StepUi(kind = m.kind, text = m.instruction, distanceLabel = format.distance(m.distanceM)) },
         canStart = !navigationActive,
@@ -95,7 +97,7 @@ private fun Route.toUiState(format: FormatUseCase, zone: ZoneId, navigationActiv
 }
 
 private fun modeLabel(mode: com.nothingmaps.core.model.TravelMode): String = when (mode) {
-    com.nothingmaps.core.model.TravelMode.COCHE -> "coche"
-    com.nothingmaps.core.model.TravelMode.PIE -> "a pie"
-    com.nothingmaps.core.model.TravelMode.BICI -> "bici"
+    com.nothingmaps.core.model.TravelMode.COCHE -> tr(es = "coche", en = "car", pt = "carro")
+    com.nothingmaps.core.model.TravelMode.PIE -> tr(es = "a pie", en = "walking", pt = "a pé")
+    com.nothingmaps.core.model.TravelMode.BICI -> tr(es = "bici", en = "bike", pt = "bike", ptPt = "bicicleta")
 }

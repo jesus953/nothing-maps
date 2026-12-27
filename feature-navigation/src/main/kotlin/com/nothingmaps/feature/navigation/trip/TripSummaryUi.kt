@@ -2,6 +2,7 @@ package com.nothingmaps.feature.navigation.trip
 
 import com.nothingmaps.core.domain.FormatUseCase
 import com.nothingmaps.core.domain.navigation.TripSummary
+import com.nothingmaps.core.i18n.tr
 import com.nothingmaps.core.map.RouteDisplay
 import com.nothingmaps.core.map.RouteRole
 import com.nothingmaps.core.model.BoundingBox
@@ -107,8 +108,8 @@ fun TripSummary.toStats(format: FormatUseCase): List<Pair<String, String>> {
     return listOf(
         distanceValue to distanceUnit,
         time,
-        format.speed(avgSpeedKmh) to "km/h media",
-        format.speed(maxSpeedKmh) to "km/h máx.",
+        format.speed(avgSpeedKmh) to tr(es = "km/h media", en = "km/h avg", pt = "km/h média"),
+        format.speed(maxSpeedKmh) to tr(es = "km/h máx.", en = "km/h max", pt = "km/h máx."),
     )
 }
 

@@ -1,6 +1,8 @@
 package com.nothingmaps.feature.search.data
 
 import com.nothingmaps.core.domain.place.OsmPoi
+import com.nothingmaps.core.i18n.Lang
+import com.nothingmaps.core.i18n.tr
 import com.nothingmaps.core.model.GeocoderRepository
 import com.nothingmaps.core.model.LatLng
 import com.nothingmaps.core.model.OsmRef
@@ -127,15 +129,22 @@ class PhotonGeocoderRepository @Inject constructor(
     /** D-26: si el servidor rechaza `lang=es` (HTTP 400, p. ej. "Language is not supported"), reintenta sin `lang`. */
     // El Photon público no admite `es` (solo default/de/en/fr/it) y responde 400 en ~1,4 s: sin recordarlo,
     // cada búsqueda pagaba dos peticiones. Tras el primer rechazo ya no se envía `lang`.
+    // Idioma por interfaz (comprobado contra photon.komoot.io, dic-2026: «Supported are: default, de, en, fr»):
+    // español → `es` (con este mismo reintento), inglés → `en` (admitido), portugués → sin `lang` (con `pt` da 400).
     @Volatile private var langEsRejected = false
+    @Volatile private var langEnRejected = false
 
     private suspend fun callWithLangFallback(block: suspend (String?) -> PhotonFeatureCollection): PhotonFeatureCollection {
-        if (langEsRejected) return block(null)
+        val lang = when (Lang.current) {
+            Lang.ES -> LANG_ES.takeUnless { langEsRejected }
+            Lang.EN -> LANG_EN.takeUnless { langEnRejected }
+            Lang.PT, Lang.PT_PT -> null
+        } ?: return block(null)
         return try {
-            block(LANG_ES)
+            block(lang)
         } catch (e: HttpException) {
             if (e.code() != 400) throw e
-            langEsRejected = true
+            if (lang == LANG_ES) langEsRejected = true else langEnRejected = true
             block(null)
         }
     }
@@ -163,7 +172,7 @@ class PhotonGeocoderRepository @Inject constructor(
             if (category != null) {
                 score += when {
                     category.accepts(hit.props.osmKey, hit.props.osmValue) -> -6.0
-                    place.kind != PlaceKind.POI || place.category == PoiCategory.BUS -> 12.0
+                    place.kind != PlaceKind.POI || place.category in OsmPoi.TRANSIT_CATEGORIES -> 12.0
                     else -> 0.0
                 }
             } else if (!analysis.looksLikeStreet && place.kind == PlaceKind.CALLE) {
@@ -235,7 +244,9 @@ class PhotonGeocoderRepository @Inject constructor(
     /** Claves de POI de OSM, más edificios de culto/castillos y paradas, que Photon trae como `building`/`highway`. */
     private fun isPoiHit(props: PhotonProperties, category: PoiCategory): Boolean =
         OsmPoi.isPoi(props.osmKey, props.osmValue) ||
-            (props.osmKey == "building" || props.osmKey == "highway") && category != PoiCategory.OTRO
+            // Paradas y estaciones (`highway=bus_stop`, `railway=station`…): la clave entera trae vías y carreteras.
+            (props.osmKey == "building" || props.osmKey == "highway" || props.osmKey == "railway" ||
+                props.osmKey == "aerialway") && category != PoiCategory.OTRO
 
     private fun buildAddress(props: PhotonProperties): String? {
         val street = props.street ?: return null
@@ -243,7 +254,7 @@ class PhotonGeocoderRepository @Inject constructor(
     }
 
     private fun fallbackName(props: PhotonProperties): String =
-        props.street ?: props.city ?: props.county ?: props.country ?: "Sin nombre"
+        props.street ?: props.city ?: props.county ?: props.country ?: tr(es = "Sin nombre", en = "Unnamed", pt = "Sem nome")
 
     private fun osmRef(type: String?, id: Long?): OsmRef? {
         if (type == null || id == null) return null
@@ -292,6 +303,7 @@ class PhotonGeocoderRepository @Inject constructor(
 
     private companion object {
         const val LANG_ES = "es"
+        const val LANG_EN = "en"
         // 20 km de distancia "cuestan" tanto como bajar una posición en el orden de Photon.
         const val DISTANCE_PENALTY_SCALE_M = 20_000.0
         const val FETCH_LIMIT = 20

@@ -1,5 +1,6 @@
 package com.nothingmaps.core.domain.saved
 
+import com.nothingmaps.core.i18n.Lang
 import com.nothingmaps.core.model.GeocoderRepository
 import com.nothingmaps.core.model.LatLng
 import com.nothingmaps.core.model.Place
@@ -100,7 +101,9 @@ object CoordsFormat {
     fun format(p: LatLng): String = "${digits(p.lat)}, ${digits(p.lon)}"
 
     private fun digits(value: Double): String {
-        val magnitude = String.format(Locale.ROOT, "%.5f", abs(value)).replace('.', ',')
+        val raw = String.format(Locale.ROOT, "%.5f", abs(value))
+        // Coma decimal en español y portugués; punto en inglés.
+        val magnitude = if (Lang.current == Lang.EN) raw else raw.replace('.', ',')
         return if (value < 0) "−$magnitude" else magnitude
     }
 }

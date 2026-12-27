@@ -28,6 +28,12 @@ phone and for Android Auto. It uses open map data only (OpenStreetMap), has no a
 
 - **Phone app**: explore the map, search places and addresses, plan routes by car, on foot or by bike, and get
   turn-by-turn navigation with voice prompts, speed-camera alerts (Spain), saved places and lists, and trip recording.
+- **Public transport**: metro, train, tram, bus and ferry stops on the map. Tap a stop to see its lines and next
+  departures, or plan a door-to-door trip by public transport with line colours, stop names, platforms and transfers.
+  Timetables come from [Transitous](https://transitous.org) and are only requested when you ask for them (nothing
+  runs in the background). Coverage depends on the feeds Transitous has for each city.
+- **Languages**: English, Spanish and Portuguese (Brazil and Portugal). The app follows the phone's language, or the
+  per-app language setting on Android 13+.
 - **Android Auto**: a full navigation app in the car (Car App Library navigation templates) with search, voice
   search, route preview, turn-by-turn guidance and its own map drawn on the car screen.
 - **Custom OpenGL engine** (`:map-engine`): a small OpenGL ES 3 renderer that draws OpenStreetMap vector tiles
@@ -116,6 +122,7 @@ Kit AAR from Nothing (not included; see `glyph-code/README.md`).
 | `core-ui` | Nothing-style design system (Compose components, icons, palette, fonts) |
 | `core-map` | MapLibre map, style and overlays |
 | `map-data`, `map-engine` | Vector tile decoding and the custom OpenGL ES renderer with its skins |
+| `transit-data` | Public transport client (Transitous / MOTIS API): trips, lines and departures |
 | `feature-*` | Search, place sheet, routes, navigation, saved places, settings, Android Auto |
 | `glyph-code` | Glyph interface integration (work in progress, not used by the app yet) |
 | `tools/` | Asset generators (icons, map glyphs, style preview, speed cameras, DHU profiles) |
@@ -127,6 +134,8 @@ Kit AAR from Nothing (not included; see `glyph-code/README.md`).
 - Map rendering on the phone by [MapLibre Native](https://maplibre.org).
 - Routing by [Valhalla](https://github.com/valhalla/valhalla) (public FOSSGIS server), search by
   [Photon](https://photon.komoot.io) (komoot), weather by [Open-Meteo](https://open-meteo.com).
+- Public transport trips, lines and departures by [Transitous](https://transitous.org); timetable data © the
+  respective operators and agencies ([sources](https://transitous.org/sources/)).
 - Speed cameras: DGT (DATEX II), Servei Català de Trànsit and OpenStreetMap.
 
 The public servers above are run by volunteers and companies for free; please be gentle with them.
@@ -146,6 +155,10 @@ Auto, con datos abiertos de OpenStreetMap y sin cuentas, anuncios ni rastreo. Es
 fan, sin relación con Nothing Technology Limited**.
 
 - Buscar sitios, planificar rutas en coche, a pie o en bici y navegar con voz y avisos de radares.
+- Transporte público: paradas de metro, tren, tranvía, bus y ferri en el mapa, las líneas y próximas salidas de cada
+  parada, y rutas puerta a puerta con nombres de paradas, andenes y transbordos. Los horarios son de
+  [Transitous](https://transitous.org) y solo se piden cuando tú los pides.
+- Interfaz en español, inglés y portugués (Brasil y Portugal).
 - Android Auto completo: búsqueda, búsqueda por voz, vista previa y navegación con mapa propio en la pantalla del coche.
 - Motor OpenGL propio con dos skins: **Nothing** (oscura y monocroma) y **Neon Coast** (minimapa de neón de estilo
   retro costero), con hora del día y clima reales.

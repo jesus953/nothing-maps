@@ -59,5 +59,37 @@ for (const sub of ['parking_space', 'parking_entrance']) {
 }
 // Sin icono (p. ej. papeleras) no se ve nunca.
 if (evalFilter(pois.filter, { class: 'waste_basket', subclass: 'waste_basket' })) { console.log('FALLO: waste_basket visible'); bad++; }
+// Transporte público (27-dic): es infraestructura, nunca se oculta; cada tipo sale desde su zoom y en una sola capa.
+const at = (layerId, zoom, props, withHide = false) => {
+  const l = style.layers.find((x) => x.id === layerId);
+  if (zoom < (l.minzoom ?? 0) || zoom >= (l.maxzoom ?? 99)) return false;
+  const f = spec.featureFilter(withHide ? ['all', l.filter, hide] : l.filter, 'layers[0].filter');
+  return f.filter({ zoom }, { type: 'Point', properties: props, id: 1 });
+};
+const layersAt = (zoom, props, withHide) => ['pois-accesos', 'pois', 'pois-parking-sin-nombre', 'pois-destacados', 'pois-estaciones']
+  .filter((id) => at(id, zoom, props, withHide)).join('+');
+// [class, subclass, rank, zoom, capas esperadas]
+const transit = [
+  ['railway', 'subway', 2, 12, ''], ['railway', 'subway', 40, 13, 'pois-estaciones'], ['railway', 'subway', 2, 13, 'pois-estaciones'],
+  ['railway', 'subway', 2, 14, 'pois'], ['railway', 'subway', 40, 16, 'pois'],
+  ['railway', 'station', 2, 12, 'pois-estaciones'], ['railway', 'station', 9, 12, ''], ['railway', 'station', 9, 13, 'pois-estaciones'],
+  ['railway', 'halt', 30, 13, 'pois-estaciones'], ['railway', 'halt', 30, 15, 'pois'],
+  ['ferry_terminal', 'ferry_terminal', 1, 12, 'pois-estaciones'], ['ferry_terminal', 'ferry_terminal', 20, 14, 'pois'],
+  ['railway', 'tram_stop', 1, 13, ''], ['railway', 'tram_stop', 1, 14, ''], ['railway', 'tram_stop', 30, 15, 'pois'],
+  ['aerialway', 'station', 3, 13, 'pois-destacados'], ['aerialway', 'station', 30, 14, 'pois'],
+  ['entrance', 'subway_entrance', 50, 16, ''], ['entrance', 'subway_entrance', 50, 17, 'pois-accesos'],
+  ['entrance', 'train_station_entrance', 50, 18, 'pois-accesos'], ['entrance', 'main', 50, 18, ''],
+  ['bus', 'bus_stop', 3, 13, 'pois-destacados'], ['bus', 'bus_stop', 30, 14, 'pois'],
+];
+for (const [cls, sub, rank, zoom, expected] of transit) {
+  for (const withHide of [false, true]) {
+    const got = layersAt(zoom, { class: cls, subclass: sub, rank, name: 'Nombre' }, withHide);
+    if (got !== expected) {
+      console.log(`FALLO: ${cls}/${sub} rank ${rank} z${zoom}${withHide ? ' (negocios ocultos)' : ''}: capas «${got}», esperado «${expected}»`);
+      bad++;
+    }
+  }
+}
+console.log(`${transit.length} casos de transporte comprobados`);
 console.log(`${samples.length} POIs comprobados, ${bad} fallos; pois minzoom ${pois.minzoom}`);
 process.exit(bad ? 1 : 0);

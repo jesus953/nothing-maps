@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Botão Glyph da barra inferior de navegação (acessibilidade) -->
+    <string name="cd_glyph_on">Orientação por Glyph ativada</string>
+    <string name="cd_glyph_off">Orientação por Glyph desativada</string>
+</resources>

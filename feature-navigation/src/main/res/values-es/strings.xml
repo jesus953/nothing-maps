@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Servicio en primer plano (T6.2, brief §9.5/§10.5) -->
+    <string name="nav_channel_name">Navegación</string>
+    <string name="nav_channel_description">Notificación persistente mientras navegas</string>
+    <string name="nav_notification_default_title">Navegando</string>
+    <string name="nav_notification_arrived">Has llegado</string>
+    <string name="nav_action_exit">Salir</string>
+
+    <!-- Pantalla de pasos (T6.4, brief §9.7) -->
+    <string name="steps_subtitle">%1$s · %2$s</string>
+    <string name="steps_from_here">Desde tu ubicación</string>
+    <string name="action_iniciar">Iniciar</string>
+    <string name="summary_min">MIN</string>
+    <string name="summary_km">KM</string>
+    <string name="summary_ascent">M</string>
+    <string name="summary_arrival">LLEGADA</string>
+    <!-- Grabación libre (pestaña «Rutas») -->
+    <string name="rec_channel_name">Grabación de rutas</string>
+    <string name="rec_channel_description">Notificación persistente mientras grabas un recorrido</string>
+    <string name="rec_notification_bici">Grabando ruta en bici</string>
+    <string name="rec_notification_pie">Grabando paseo</string>
+    <string name="rec_notification_coche">Grabando ruta en coche</string>
+    <string name="rec_notification_paused">Grabación en pausa</string>
+    <string name="rec_action_finish">Terminar</string>
+    <!-- Pantallas de navegación, resumen y grabación (traducción) -->
+    <string name="cd_fit_trace">Ver todo el recorrido</string>
+    <string name="cd_zoom_in">Acercar</string>
+    <string name="cd_zoom_out">Alejar</string>
+    <string name="cd_heading_up">Volver a rumbo arriba</string>
+    <string name="cd_share">Compartir</string>
+    <string name="trip_arrived">Has llegado</string>
+    <string name="trip_finished">Ruta terminada</string>
+    <string name="trip_summary_title">Resumen del recorrido</string>
+    <string name="trip_close">Cerrar</string>
+    <string name="rec_follow_location_cd">Seguir mi ubicación</string>
+    <string name="rec_status_paused">En pausa</string>
+    <string name="rec_status_recording">Grabando</string>
+    <string name="rec_stat_avg_speed">km/h media</string>
+    <string name="rec_finish_title">¿Terminar la grabación?</string>
+    <string name="rec_finish_body">Se guardará en tus recorridos.</string>
+    <string name="rec_continue">Seguir</string>
+    <string name="rec_finish">Terminar</string>
+    <string name="rec_resume">Reanudar</string>
+    <string name="rec_pause">Pausar</string>
+    <string name="rec_no_location_permission">Sin permiso de ubicación no se puede grabar</string>
+    <string name="rec_subtitle">Graba un recorrido libre</string>
+    <string name="rec_mode_bike">En bici</string>
+    <string name="rec_mode_walk">Caminando</string>
+    <string name="rec_blocked_by_navigation">Termina la navegación en curso para grabar un recorrido</string>
+    <string name="trips_header">Recorridos</string>
+    <string name="trips_empty">Aún no hay recorridos. Los que grabes o termines navegando aparecerán aquí.</string>
+    <string name="trip_rename">Cambiar nombre</string>
+    <string name="trip_give_name">Ponerle nombre</string>
+    <string name="trip_delete">Borrar</string>
+    <string name="trip_unsave">Quitar de guardadas</string>
+    <string name="trip_save_title">Guardar ruta</string>
+    <string name="trip_save_hint">Saldrá en Guardados, en Rutas guardadas</string>
+    <string name="trip_name_hint">Nombre de la ruta</string>
+    <string name="trip_cancel">Cancelar</string>
+    <string name="trip_save">Guardar</string>
+    <string name="rec_interrupted">Grabación interrumpida</string>
+    <string name="rec_discard">Descartar</string>
+    <string name="trip_options_label">Opciones del recorrido</string>
+</resources>

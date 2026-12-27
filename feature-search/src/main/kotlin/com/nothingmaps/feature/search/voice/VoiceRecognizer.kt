@@ -12,6 +12,7 @@ import android.speech.RecognitionListener
 import android.speech.RecognizerIntent
 import android.speech.SpeechRecognizer
 import android.util.Log
+import com.nothingmaps.core.i18n.Lang
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -29,7 +30,7 @@ sealed interface VoiceState {
 }
 
 /**
- * Envoltorio de [SpeechRecognizer] es-ES (plan-radares-voz.md §5). Primero el reconocedor del dispositivo (API 31+,
+ * Envoltorio de [SpeechRecognizer] en el idioma de la interfaz (es-ES en español; plan-radares-voz.md §5). Primero el reconocedor del dispositivo (API 31+,
  * sin red; el Phone (2) lo trae con Android System Intelligence); si no tiene el idioma o falla, el de Google por red;
  * si tampoco, [VoiceState.UseSystemDialog] para que la pantalla abra `RecognizerIntent` (ventana de Google).
  * Debe usarse desde el hilo principal. [levels] guarda los últimos niveles de voz (0..1) para la onda de puntos.
@@ -190,16 +191,17 @@ class VoiceRecognizer(private val context: Context) {
         this?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION)?.firstOrNull()?.takeIf { it.isNotBlank() }
 
     companion object {
-        const val LANGUAGE = "es-ES"
+        /** Idioma del reconocimiento: el de la interfaz («es-ES» en español, «en-US», «pt-BR», «pt-PT»). */
+        val LANGUAGE: String get() = Lang.current.locale.toLanguageTag()
         const val LEVEL_HISTORY = 30
         private const val SILENCE_TIMEOUT_MS = 8_000L
         private const val TAG = "VoiceSearch"
 
         /** Ventana de voz del sistema (Google) para cuando no hay reconocedor usable dentro de la app. */
-        fun systemDialogIntent(): Intent = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).apply {
+        fun systemDialogIntent(prompt: String): Intent = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).apply {
             putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
             putExtra(RecognizerIntent.EXTRA_LANGUAGE, LANGUAGE)
-            putExtra(RecognizerIntent.EXTRA_PROMPT, "¿Adónde vamos?")
+            putExtra(RecognizerIntent.EXTRA_PROMPT, prompt)
         }
     }
 }

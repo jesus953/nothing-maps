@@ -24,6 +24,9 @@ dependencies {
     api(project(":core-model"))
     api(project(":core-ui"))
     implementation(libs.maplibre.android.sdk)
+    // Troceado de teselas (rendimiento con mucho zoom en ciudad): el cortador vive en :map-data.
+    implementation(project(":map-data"))
+    implementation(libs.okhttp)
     implementation(libs.play.services.location)
     implementation(libs.coroutines.android)
     implementation(libs.core.ktx)

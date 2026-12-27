@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Aba de transporte público do planejador -->
+    <string name="planner_transit_leave_now">Saindo agora</string>
+    <string name="planner_transit_loading">Procurando rotas de transporte público…</string>
+    <string name="planner_transit_need_points">Escolha a origem e o destino para ver rotas de transporte público</string>
+    <string name="planner_transit_error">Não foi possível carregar as rotas de transporte público</string>
+    <string name="planner_transit_error_hint">Verifique a conexão e tente de novo.</string>
+    <string name="planner_transit_empty">Não há rotas de transporte público para este trajeto</string>
+    <string name="planner_transit_empty_hint">Talvez não haja serviço neste horário ou esta região ainda não tenha os horários publicados.</string>
+    <string name="planner_transit_later">Mais tarde</string>
+    <string name="planner_transit_later_failed">Não foi possível carregar mais partidas · Tentar de novo</string>
+    <string name="planner_transit_source">Dados de transporte: %1$s</string>
+    <string name="planner_transit_back_cd">Voltar às opções</string>
+</resources>

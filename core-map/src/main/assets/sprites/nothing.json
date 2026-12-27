@@ -318,15 +318,15 @@
     "height": 9,
     "pixelRatio": 1,
     "width": 17,
-    "x": 80,
-    "y": 130
+    "x": 0,
+    "y": 146
   },
   "pattern-olivar": {
     "height": 7,
     "pixelRatio": 1,
     "width": 7,
-    "x": 176,
-    "y": 25
+    "x": 160,
+    "y": 131
   },
   "pin-dest": {
     "height": 40,
@@ -419,159 +419,229 @@
     "x": 0,
     "y": 82
   },
-  "poi-gasolinera": {
+  "poi-ferry": {
     "height": 14,
     "pixelRatio": 1,
     "width": 14,
     "x": 16,
+    "y": 82
+  },
+  "poi-ferry-on": {
+    "height": 14,
+    "pixelRatio": 1,
+    "width": 14,
+    "x": 32,
+    "y": 82
+  },
+  "poi-gasolinera": {
+    "height": 14,
+    "pixelRatio": 1,
+    "width": 14,
+    "x": 48,
     "y": 82
   },
   "poi-gasolinera-on": {
     "height": 14,
     "pixelRatio": 1,
     "width": 14,
-    "x": 32,
+    "x": 64,
     "y": 82
   },
   "poi-iglesia": {
     "height": 14,
     "pixelRatio": 1,
     "width": 14,
-    "x": 48,
-    "y": 82
+    "x": 0,
+    "y": 98
   },
   "poi-iglesia-on": {
     "height": 14,
     "pixelRatio": 1,
     "width": 14,
-    "x": 64,
-    "y": 82
+    "x": 16,
+    "y": 98
   },
   "poi-mercado": {
     "height": 14,
     "pixelRatio": 1,
     "width": 14,
-    "x": 0,
+    "x": 32,
     "y": 98
   },
   "poi-mercado-on": {
     "height": 14,
     "pixelRatio": 1,
     "width": 14,
-    "x": 16,
+    "x": 48,
+    "y": 98
+  },
+  "poi-metro": {
+    "height": 14,
+    "pixelRatio": 1,
+    "width": 14,
+    "x": 64,
+    "y": 98
+  },
+  "poi-metro-on": {
+    "height": 14,
+    "pixelRatio": 1,
+    "width": 14,
+    "x": 80,
     "y": 98
   },
   "poi-mirador": {
     "height": 14,
     "pixelRatio": 1,
     "width": 14,
-    "x": 32,
+    "x": 96,
     "y": 98
   },
   "poi-mirador-on": {
     "height": 14,
     "pixelRatio": 1,
     "width": 14,
-    "x": 48,
-    "y": 98
-  },
-  "poi-museo": {
-    "height": 14,
-    "pixelRatio": 1,
-    "width": 14,
-    "x": 64,
-    "y": 98
-  },
-  "poi-museo-on": {
-    "height": 14,
-    "pixelRatio": 1,
-    "width": 14,
-    "x": 80,
-    "y": 98
-  },
-  "poi-parking": {
-    "height": 14,
-    "pixelRatio": 1,
-    "width": 14,
-    "x": 96,
-    "y": 98
-  },
-  "poi-parking-on": {
-    "height": 14,
-    "pixelRatio": 1,
-    "width": 14,
     "x": 0,
     "y": 114
   },
-  "poi-parque": {
+  "poi-museo": {
     "height": 14,
     "pixelRatio": 1,
     "width": 14,
     "x": 16,
     "y": 114
   },
-  "poi-parque-on": {
+  "poi-museo-on": {
     "height": 14,
     "pixelRatio": 1,
     "width": 14,
     "x": 32,
     "y": 114
   },
-  "poi-playa": {
+  "poi-parking": {
     "height": 14,
     "pixelRatio": 1,
     "width": 14,
     "x": 48,
     "y": 114
   },
-  "poi-playa-on": {
+  "poi-parking-on": {
     "height": 14,
     "pixelRatio": 1,
     "width": 14,
     "x": 64,
     "y": 114
   },
-  "poi-restaurante": {
+  "poi-parque": {
     "height": 14,
     "pixelRatio": 1,
     "width": 14,
     "x": 80,
     "y": 114
   },
-  "poi-restaurante-on": {
+  "poi-parque-on": {
     "height": 14,
     "pixelRatio": 1,
     "width": 14,
     "x": 96,
     "y": 114
   },
-  "poi-salud": {
+  "poi-playa": {
     "height": 14,
     "pixelRatio": 1,
     "width": 14,
     "x": 112,
     "y": 114
   },
-  "poi-salud-on": {
+  "poi-playa-on": {
     "height": 14,
     "pixelRatio": 1,
     "width": 14,
     "x": 128,
     "y": 115
   },
-  "poi-super": {
+  "poi-restaurante": {
     "height": 14,
     "pixelRatio": 1,
     "width": 14,
     "x": 0,
     "y": 130
   },
-  "poi-super-on": {
+  "poi-restaurante-on": {
     "height": 14,
     "pixelRatio": 1,
     "width": 14,
     "x": 16,
     "y": 130
+  },
+  "poi-salud": {
+    "height": 14,
+    "pixelRatio": 1,
+    "width": 14,
+    "x": 32,
+    "y": 130
+  },
+  "poi-salud-on": {
+    "height": 14,
+    "pixelRatio": 1,
+    "width": 14,
+    "x": 48,
+    "y": 130
+  },
+  "poi-super": {
+    "height": 14,
+    "pixelRatio": 1,
+    "width": 14,
+    "x": 64,
+    "y": 130
+  },
+  "poi-super-on": {
+    "height": 14,
+    "pixelRatio": 1,
+    "width": 14,
+    "x": 80,
+    "y": 130
+  },
+  "poi-teleferico": {
+    "height": 14,
+    "pixelRatio": 1,
+    "width": 14,
+    "x": 96,
+    "y": 130
+  },
+  "poi-teleferico-on": {
+    "height": 14,
+    "pixelRatio": 1,
+    "width": 14,
+    "x": 112,
+    "y": 130
+  },
+  "poi-tranvia": {
+    "height": 14,
+    "pixelRatio": 1,
+    "width": 14,
+    "x": 128,
+    "y": 131
+  },
+  "poi-tranvia-on": {
+    "height": 14,
+    "pixelRatio": 1,
+    "width": 14,
+    "x": 144,
+    "y": 131
+  },
+  "poi-tren": {
+    "height": 14,
+    "pixelRatio": 1,
+    "width": 14,
+    "x": 160,
+    "y": 142
+  },
+  "poi-tren-on": {
+    "height": 14,
+    "pixelRatio": 1,
+    "width": 14,
+    "x": 176,
+    "y": 142
   },
   "puck": {
     "height": 21,
@@ -591,21 +661,21 @@
     "height": 14,
     "pixelRatio": 1,
     "width": 14,
-    "x": 32,
-    "y": 130
+    "x": 192,
+    "y": 156
   },
   "saved-star": {
     "height": 14,
     "pixelRatio": 1,
     "width": 14,
-    "x": 48,
-    "y": 130
+    "x": 208,
+    "y": 156
   },
   "saved-trabajo": {
     "height": 14,
     "pixelRatio": 1,
     "width": 14,
-    "x": 64,
-    "y": 130
+    "x": 224,
+    "y": 156
   }
 }

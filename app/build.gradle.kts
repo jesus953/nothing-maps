@@ -21,8 +21,8 @@ android {
         applicationId = "com.nothingmaps.app"
         minSdk = 29
         targetSdk = 37
-        versionCode = 1
-        versionName = "0.1"
+        versionCode = 2
+        versionName = "0.2"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         // Solo arm64 (Phone (2) y móviles actuales): el APK tiene que caber en 30 MB para enviarlo.
         ndk { abiFilters += "arm64-v8a" }
@@ -99,6 +99,7 @@ dependencies {
     implementation(project(":feature-saved"))
     implementation(project(":feature-settings"))
     implementation(project(":feature-auto"))
+    implementation(project(":transit-data"))
     // :glyph se enchufa en F8 (D-05); no es dependencia de :app en F0-F7.
 
     implementation(libs.core.ktx)

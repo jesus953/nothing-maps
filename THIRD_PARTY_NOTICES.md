@@ -49,6 +49,10 @@ THIS SOFTWARE.
 - Vector tiles: OpenFreeMap (https://openfreemap.org), OpenMapTiles schema (https://openmaptiles.org).
 - Routing: Valhalla (MIT), public FOSSGIS server. Search: Photon by komoot (Apache-2.0).
 - Weather: Open-Meteo (https://open-meteo.com, CC BY 4.0).
+- Public transport (routes, lines and departures): Transitous (https://transitous.org), a community-run MOTIS
+  service. Timetable data © the respective transport operators and agencies; sources and licences at
+  https://transitous.org/sources/. The JSON responses under `transit-data/src/test/resources/transitous/` were
+  recorded from this service.
 - Speed cameras (`feature-navigation/src/main/assets/radares-es.json`): DGT (DATEX II), Servei Català de Trànsit
   and © OpenStreetMap contributors.
 - The `.pbf` vector tiles and JSON responses under `testdata/` were recorded from these services and are

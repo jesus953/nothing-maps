@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Relatório de falha (só builds depuráveis, CrashReporter) -->
+    <string name="crash_title">O app foi fechado</string>
+    <string name="crash_share">Compartilhar</string>
+    <string name="crash_share_chooser">Compartilhar erro</string>
+    <string name="crash_close">Fechar</string>
+</resources>

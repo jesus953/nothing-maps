@@ -1,26 +1,65 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Servicio en primer plano (T6.2, brief §9.5/§10.5) -->
-    <string name="nav_channel_name">Navegación</string>
-    <string name="nav_channel_description">Notificación persistente mientras navegas</string>
-    <string name="nav_notification_default_title">Navegando</string>
-    <string name="nav_notification_arrived">Has llegado</string>
-    <string name="nav_action_exit">Salir</string>
+    <!-- Foreground service (T6.2, brief §9.5/§10.5) -->
+    <string name="nav_channel_name">Navigation</string>
+    <string name="nav_channel_description">Ongoing notification while you navigate</string>
+    <string name="nav_notification_default_title">Navigating</string>
+    <string name="nav_notification_arrived">You have arrived</string>
+    <string name="nav_action_exit">Exit</string>
 
-    <!-- Pantalla de pasos (T6.4, brief §9.7) -->
+    <!-- Steps screen (T6.4, brief §9.7) -->
     <string name="steps_subtitle">%1$s · %2$s</string>
-    <string name="steps_from_here">Desde tu ubicación</string>
-    <string name="action_iniciar">Iniciar</string>
+    <string name="steps_from_here">From your location</string>
+    <string name="action_iniciar">Start</string>
     <string name="summary_min">MIN</string>
     <string name="summary_km">KM</string>
     <string name="summary_ascent">M</string>
-    <string name="summary_arrival">LLEGADA</string>
-    <!-- Grabación libre (pestaña «Rutas») -->
-    <string name="rec_channel_name">Grabación de rutas</string>
-    <string name="rec_channel_description">Notificación persistente mientras grabas un recorrido</string>
-    <string name="rec_notification_bici">Grabando ruta en bici</string>
-    <string name="rec_notification_pie">Grabando paseo</string>
-    <string name="rec_notification_coche">Grabando ruta en coche</string>
-    <string name="rec_notification_paused">Grabación en pausa</string>
-    <string name="rec_action_finish">Terminar</string>
+    <string name="summary_arrival">ARRIVAL</string>
+    <!-- Free recording («Routes» tab) -->
+    <string name="rec_channel_name">Route recording</string>
+    <string name="rec_channel_description">Ongoing notification while you record a trip</string>
+    <string name="rec_notification_bici">Recording bike ride</string>
+    <string name="rec_notification_pie">Recording walk</string>
+    <string name="rec_notification_coche">Recording drive</string>
+    <string name="rec_notification_paused">Recording paused</string>
+    <string name="rec_action_finish">Finish</string>
+    <!-- Navigation, summary and recording screens -->
+    <string name="cd_fit_trace">See the whole trip</string>
+    <string name="cd_zoom_in">Zoom in</string>
+    <string name="cd_zoom_out">Zoom out</string>
+    <string name="cd_heading_up">Back to heading up</string>
+    <string name="cd_share">Share</string>
+    <string name="trip_arrived">You have arrived</string>
+    <string name="trip_finished">Route finished</string>
+    <string name="trip_summary_title">Trip summary</string>
+    <string name="trip_close">Close</string>
+    <string name="rec_follow_location_cd">Follow my location</string>
+    <string name="rec_status_paused">Paused</string>
+    <string name="rec_status_recording">Recording</string>
+    <string name="rec_stat_avg_speed">km/h avg</string>
+    <string name="rec_finish_title">Finish recording?</string>
+    <string name="rec_finish_body">It will be saved to your trips.</string>
+    <string name="rec_continue">Continue</string>
+    <string name="rec_finish">Finish</string>
+    <string name="rec_resume">Resume</string>
+    <string name="rec_pause">Pause</string>
+    <string name="rec_no_location_permission">Can\'t record without location permission</string>
+    <string name="rec_subtitle">Record a free trip</string>
+    <string name="rec_mode_bike">By bike</string>
+    <string name="rec_mode_walk">Walking</string>
+    <string name="rec_blocked_by_navigation">End the current navigation to record a trip</string>
+    <string name="trips_header">Trips</string>
+    <string name="trips_empty">No trips yet. The ones you record or finish while navigating will show up here.</string>
+    <string name="trip_rename">Rename</string>
+    <string name="trip_give_name">Name it</string>
+    <string name="trip_delete">Delete</string>
+    <string name="trip_unsave">Remove from saved</string>
+    <string name="trip_save_title">Save route</string>
+    <string name="trip_save_hint">It will appear in Saved, under Saved routes</string>
+    <string name="trip_name_hint">Route name</string>
+    <string name="trip_cancel">Cancel</string>
+    <string name="trip_save">Save</string>
+    <string name="rec_interrupted">Recording interrupted</string>
+    <string name="rec_discard">Discard</string>
+    <string name="trip_options_label">Trip options</string>
 </resources>

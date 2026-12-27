@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- European Portuguese: only the marker names that differ from Brazilian Portuguese (values-pt). -->
+<resources>
+    <string name="mk_mi_coche">O meu carro</string>
+    <string name="mk_tienda">Tenda</string>
+    <string name="mk_enchufe">Ficha</string>
+</resources>

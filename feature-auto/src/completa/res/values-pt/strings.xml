@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Espelhamento de tela (T8.11), só na edição Completa. -->
+    <string name="mirror_titulo">Espelhamento do celular</string>
+    <string name="mirror_aviso">Você verá a tela do celular no carro e poderá tocá-la daqui. Só funciona com o carro parado: em movimento, fica em pausa.</string>
+    <string name="mirror_activar">Ativar</string>
+    <string name="mirror_acepta_en_movil">Aceite “Compartilhar tela” no celular</string>
+    <string name="mirror_denegado">A permissão para compartilhar a tela do celular não foi dada</string>
+    <string name="mirror_sin_toques">Para tocar, ative “Toques do carro” em Acessibilidade no celular</string>
+    <string name="mirror_channel">Espelhamento do celular no carro</string>
+    <string name="mirror_notif_permiso">Toque para compartilhar a tela com o carro</string>
+    <string name="mirror_notif_toques">Toque e ative “Toques do carro” para usar o celular pelo carro</string>
+    <string name="mirror_notif_activo">Compartilhando a tela com o carro</string>
+    <string name="mirror_parar">Parar</string>
+    <string name="mirror_toques_nombre">Toques do carro</string>
+    <string name="mirror_toques_descripcion">Repete no celular os toques que você faz na tela do carro enquanto vê o espelhamento do celular no Android Auto. Não lê o conteúdo da tela.</string>
+    <string name="mirror_en_marcha">Espelhamento em pausa: só funciona com o carro parado</string>
+</resources>

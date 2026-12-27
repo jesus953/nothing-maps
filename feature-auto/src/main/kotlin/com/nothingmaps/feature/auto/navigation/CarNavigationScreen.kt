@@ -12,6 +12,7 @@ import androidx.compose.ui.graphics.toArgb
 import androidx.lifecycle.DefaultLifecycleObserver
 import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.lifecycleScope
+import com.nothingmaps.core.i18n.Lang
 import com.nothingmaps.core.domain.FormatUseCase
 import com.nothingmaps.core.map.surface.SurfaceBanner
 import com.nothingmaps.core.map.surface.SurfacePanel
@@ -139,7 +140,8 @@ class CarNavigationScreen(
             onVoice = { deps.voice.toggleMute() },
             nextLabel = st.next?.kind?.let { carContext.getString(nextLabelRes(it)) }.orEmpty(),
             remainingMin = if (st.arrived) "0" else maxOf(1, kotlin.math.ceil(st.remainingS / 60.0).toInt()).toString(),
-            remainingKm = String.format(java.util.Locale.ROOT, "%.1f", st.remainingM / 1000.0).replace('.', ','),
+            // Coma decimal en español y portugués, punto en inglés (con un decimal no hay separador de miles).
+            remainingKm = String.format(Lang.current.locale, "%.1f", st.remainingM / 1000.0),
             arrivalLabel = carContext.getString(R.string.car_mm_llegada),
             minLabel = carContext.getString(R.string.car_mm_min),
             kmLabel = carContext.getString(R.string.car_mm_km),

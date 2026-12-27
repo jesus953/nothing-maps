@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- European Portuguese: only the strings that differ from Brazilian Portuguese (values-pt). -->
+<resources>
+    <string name="settings_title">Definições</string>
+
+    <!-- MAPA -->
+    <string name="settings_show_businesses">Mostrar negócios no mapa</string>
+    <string name="settings_voice_guidance_subtitle">«Daqui a duzentos metros, vira à direita», «Sai na primeira saída»…</string>
+    <string name="settings_hera_phrases_subtitle">«Vamos lá», alertas de radar e respostas da pesquisa por voz</string>
+    <string name="settings_voice_auto_go">Ir direto ao pesquisar por voz</string>
+    <string name="settings_voice_auto_go_subtitle">Marca a opção mais indicada e, se não tocares noutra em 10 s, começa a viagem</string>
+    <string name="settings_voice_online_subtitle">Mais preciso com nomes de locais, mas usa dados. Desligado: o do telemóvel, sem ligação</string>
+    <string name="settings_show_radars_subtitle">Em Explorar. A conduzir, aparecem e avisam sempre</string>
+    <string name="settings_show_businesses_subtitle">Desligado oculta lojas, bares, bancos, hotéis…; ficam os locais emblemáticos e os teus guardados</string>
+
+    <!-- NAVEGAÇÃO -->
+    <string name="settings_open_place_sheet">Abrir detalhes ao tocar num local</string>
+    <string name="settings_open_place_sheet_subtitle">Um local ou um resultado da Pesquisa abre os detalhes em vez de ir direto ao planeador</string>
+
+    <!-- TIPOGRAFIA (G.17) -->
+    <string name="settings_typography_subtitle">As etiquetas do mapa não mudam: os glifos são pré-compilados</string>
+    <string name="settings_font_pick">Escolher ficheiro…</string>
+    <string name="settings_font_reset">Repor</string>
+    <string name="settings_font_error">Não é um ficheiro de tipo de letra válido (.ttf / .otf)</string>
+
+    <!-- SOBRE (§15) -->
+    <string name="settings_about_tiles">Mosaicos: OpenFreeMap / OpenMapTiles</string>
+    <string name="settings_about_photon">Pesquisa: Photon (Apache 2.0)</string>
+    <string name="settings_about_fonts">Tipos de letra: Doto, Space Grotesk, Space Mono, Noto Sans (SIL OFL 1.1)</string>
+    <string name="settings_about_trademark">«Nothing», «Glyph» e o Nothing Phone (2) são marcas da Nothing Technology Ltd.; esta é uma app independente, não afiliada</string>
+    <string name="settings_car_media_key">Entrada como multimédia</string>
+    <string name="settings_car_media_key_on">Ativada: o carro lista-a como app de música</string>
+    <string name="settings_car_media_key_off">Desativada: só como app de navegação</string>
+    <string name="settings_car_voice_beep">Sinal sonoro suave em cada manobra</string>
+</resources>

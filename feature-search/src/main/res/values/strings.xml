@@ -1,23 +1,27 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Explorar (brief §9.1) -->
-    <string name="explore_cd_my_location">Mi ubicación</string>
-    <string name="explore_cd_plan_route">Planificar ruta</string>
+    <!-- Explore (brief §9.1) -->
+    <string name="explore_cd_my_location">My location</string>
+    <string name="explore_cd_plan_route">Plan route</string>
 
-    <!-- Buscar (brief §9.2) -->
-    <string name="search_error_generic">No se ha podido buscar</string>
+    <!-- Search (brief §9.2) -->
+    <string name="search_error_generic">Couldn\'t search</string>
 
-    <!-- Búsqueda por voz (boceto F10-B) -->
-    <string name="voice_section_offline">Escuchando · es-ES · sin conexión</string>
-    <string name="voice_section_online">Escuchando · es-ES</string>
-    <string name="voice_section_not_heard">No te oigo</string>
-    <string name="voice_mic_blocked_hint">Si no capta nada, mira que el «Acceso al micrófono» no esté bloqueado en los ajustes rápidos.</string>
-    <string name="voice_tap_to_stop">Toca para parar</string>
-    <string name="voice_tap_to_retry">Toca para volver a hablar</string>
-    <string name="voice_example_home">Llévame a casa</string>
-    <string name="voice_example_fuel">Gasolinera más cercana</string>
-    <string name="voice_example_pharmacy">Farmacia abierta</string>
-    <string name="voice_autopick_hint">Te llevo a la más indicada · toca otra para cambiar</string>
-    <string name="voice_no_home">No tienes Casa guardada</string>
-    <string name="voice_no_work">No tienes Trabajo guardado</string>
+    <!-- Voice search (sketch F10-B) -->
+    <string name="voice_section_offline">Listening · en-US · offline</string>
+    <string name="voice_section_online">Listening · en-US</string>
+    <string name="voice_section_not_heard">Can\'t hear you</string>
+    <string name="voice_mic_blocked_hint">If it doesn\'t pick anything up, check that “Microphone access” isn\'t blocked in Quick Settings.</string>
+    <string name="voice_tap_to_stop">Tap to stop</string>
+    <string name="voice_tap_to_retry">Tap to speak again</string>
+    <string name="voice_example_home">Take me home</string>
+    <string name="voice_example_fuel">Nearest gas station</string>
+    <string name="voice_example_pharmacy">Pharmacy open now</string>
+    <string name="voice_autopick_hint">Taking you to the best match · tap another to change</string>
+    <string name="voice_no_home">You don\'t have Home saved</string>
+    <string name="voice_no_work">You don\'t have Work saved</string>
+
+    <!-- Texts that used to be written in the code. -->
+    <string name="explore_location_off">Location off</string>
+    <string name="voice_system_prompt">Where to?</string>
 </resources>

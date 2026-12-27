@@ -55,7 +55,7 @@ import org.robolectric.annotation.GraphicsMode
  */
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
-@Config(qualifiers = "w412dp-h920dp-420dpi", sdk = [34])
+@Config(qualifiers = "+w412dp-h920dp-420dpi", sdk = [34])
 class SavedComponentsScreenshotTest {
 
     @get:Rule

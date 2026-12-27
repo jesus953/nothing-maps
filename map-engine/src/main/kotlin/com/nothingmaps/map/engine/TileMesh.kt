@@ -15,18 +15,27 @@ import kotlin.math.sqrt
  *
  * Son triángulos sueltos, agrupados por pasada: el motor pinta la pasada 0 de todas las teselas, luego la 1, etc.
  * (un draw call por pasada y tesela).
+ *
+ * Los vértices van en trozos ([chunks], ya en el orden final: pasada 0, pasada 1…) y se suben a la GPU uno tras
+ * otro: así no hace falta un búfer único del tamaño de toda la tesela además de los trozos (en una ciudad eran
+ * decenas de MB repetidos en el montón de Java, y eso cerraba la app).
  */
 class TileMesh(
-    val vertices: ByteBuffer,
+    /** Trozos de vértices, cada uno con su `limit()` = bytes útiles. */
+    val chunks: List<ByteBuffer>,
     /** Primer vértice de cada pasada. */
     val passStart: IntArray,
     /** Número de vértices de cada pasada. */
     val passCount: IntArray,
     /** Sitios de la tesela para los iconos y puntos del mapa. */
     val pois: List<TilePoi> = emptyList(),
+    /** Nivel de detalle con el que se ha generado (0 = completo; más = simplificada por ser muy densa). */
+    val detail: Int = 0,
+    /** true si se llegó al tope de vértices y se dejó geometría fuera. */
+    val truncated: Boolean = false,
 ) {
-    val vertexCount: Int get() = vertices.capacity() / BYTES_PER_VERTEX
-    val bytes: Int get() = vertices.capacity()
+    val vertexCount: Int = passCount.sum()
+    val bytes: Int get() = vertexCount * BYTES_PER_VERTEX
 
     companion object {
         const val BYTES_PER_VERTEX = 16
@@ -60,29 +69,51 @@ interface TileMeshBuilder {
     fun build(id: TileId, tile: VectorTile?): TileMesh
 }
 
-/** Acumula triángulos por pasada y los empaqueta en un [TileMesh]. No es seguro entre hilos: uno por tesela. */
-class MeshWriter(private val passes: Int) {
-    private val pos = Array(passes) { FloatArray(256 * 3) }
-    private val attr = Array(passes) { IntArray(256) }
+/**
+ * Acumula triángulos por pasada y los empaqueta en un [TileMesh]. No es seguro entre hilos: uno por tesela.
+ *
+ * Con [maxVertices] la tesela tiene un tope duro: lo que no quepa se descarta por primitivas enteras (nunca medio
+ * triángulo) y [truncated] queda a true. Es la última red: la skin debe elegir antes un nivel de detalle que quepa.
+ */
+class MeshWriter(private val passes: Int, val maxVertices: Int = Int.MAX_VALUE) {
+    // Por pasada, trozos de vértices ya en su formato final (16 bytes). Crecer no copia nada ni reserva el doble.
+    private val chunks = Array(passes) { ArrayList<ByteBuffer>() }
     private val count = IntArray(passes)
 
+    /** Vértices escritos en todas las pasadas. */
+    var total = 0
+        private set
+
+    /** true si alguna primitiva no cupo en [maxVertices]. */
+    var truncated = false
+        private set
+
+    /** ¿Caben [n] vértices más? Si no, se marca la malla como recortada. */
+    fun room(n: Int): Boolean {
+        if (total.toLong() + n <= maxVertices) return true
+        truncated = true
+        return false
+    }
+
     fun vertex(pass: Int, x: Float, y: Float, z: Float, mat: Int, nx: Float = 0f, ny: Float = 0f, nz: Float = 1f) {
-        var n = count[pass]
-        if (n == attr[pass].size) {
-            attr[pass] = attr[pass].copyOf(n * 2)
-            pos[pass] = pos[pass].copyOf(n * 2 * 3)
+        if (total >= maxVertices) { truncated = true; return }
+        val list = chunks[pass]
+        var c = list.lastOrNull()
+        if (c == null || !c.hasRemaining()) {
+            val verts = if (c == null) FIRST_CHUNK else minOf(c.capacity() / TileMesh.BYTES_PER_VERTEX * 2, MAX_CHUNK)
+            c = ByteBuffer.allocateDirect(verts * TileMesh.BYTES_PER_VERTEX).order(ByteOrder.nativeOrder())
+            list.add(c)
         }
-        val p = pos[pass]
-        p[n * 3] = x
-        p[n * 3 + 1] = y
-        p[n * 3 + 2] = z
-        attr[pass][n] = (b(nx) and 0xFF) or ((b(ny) and 0xFF) shl 8) or ((b(nz) and 0xFF) shl 16) or ((mat and 0x7F) shl 24)
-        count[pass] = n + 1
+        c!!.putFloat(x).putFloat(y).putFloat(z)
+        c.put(b(nx).toByte()).put(b(ny).toByte()).put(b(nz).toByte()).put((mat and 0x7F).toByte())
+        count[pass]++
+        total++
     }
 
     private fun b(v: Float): Int = (v * 127f).toInt().coerceIn(-127, 127)
 
     fun triangle(pass: Int, ax: Float, ay: Float, bx: Float, by: Float, cx: Float, cy: Float, z: Float, mat: Int) {
+        if (!room(3)) return
         vertex(pass, ax, ay, z, mat)
         vertex(pass, bx, by, z, mat)
         vertex(pass, cx, cy, z, mat)
@@ -95,8 +126,9 @@ class MeshWriter(private val passes: Int) {
 
     /** Polígono con huecos (el primer anillo es el exterior), plano a la altura [z], desplazado ([dx], [dy]). */
     fun polygon(pass: Int, rings: List<FloatArray>, z: Float, mat: Int, dx: Float = 0f, dy: Float = 0f) {
+        if (truncated && total >= maxVertices) return
         val idx = Earcut.triangulate(rings)
-        if (idx.isEmpty()) return
+        if (idx.isEmpty() || !room(idx.size)) return
         val flat = if (rings.size == 1) rings[0] else FloatArray(rings.sumOf { it.size }).also { f ->
             var o = 0
             for (r in rings) { r.copyInto(f, o); o += r.size }
@@ -111,7 +143,7 @@ class MeshWriter(private val passes: Int) {
      */
     fun walls(pass: Int, ring: FloatArray, z0: Float, z1: Float, mat: Int) {
         val n = ring.size / 2
-        if (n < 3) return
+        if (n < 3 || !room(n * 6)) return
         // Área con signo positiva (exterior en MVT) → el exterior queda a la izquierda del avance... se resuelve
         // con el signo: la normal (dy, −dx) apunta hacia fuera cuando el área es positiva.
         var area = 0.0
@@ -215,23 +247,26 @@ class MeshWriter(private val passes: Int) {
 
     val pois = ArrayList<TilePoi>()
 
-    fun build(): TileMesh {
-        val total = count.sum()
-        val buf = ByteBuffer.allocateDirect(total * TileMesh.BYTES_PER_VERTEX).order(ByteOrder.nativeOrder())
+    /** Empaqueta lo escrito. [detail] = nivel de detalle con el que la skin lo generó (solo informativo). */
+    fun build(detail: Int = 0): TileMesh {
         val start = IntArray(passes)
+        val out = ArrayList<ByteBuffer>()
         var s = 0
         for (p in 0 until passes) {
             start[p] = s
-            val pp = pos[p]
-            val aa = attr[p]
-            for (i in 0 until count[p]) {
-                buf.putFloat(pp[i * 3]).putFloat(pp[i * 3 + 1]).putFloat(pp[i * 3 + 2])
-                val a = aa[i]
-                buf.put(a.toByte()).put((a shr 8).toByte()).put((a shr 16).toByte()).put((a shr 24).toByte())
+            for (c in chunks[p]) {
+                c.flip()
+                out.add(c)
             }
             s += count[p]
         }
-        buf.position(0)
-        return TileMesh(buf, start, count.copyOf(), pois)
+        return TileMesh(out, start, count.copyOf(), pois, detail, truncated)
+    }
+
+    private companion object {
+        /** El primer trozo de cada pasada es pequeño (casi todas las teselas de campo tienen poco) y luego dobla. */
+        const val FIRST_CHUNK = 256
+        /** 16 384 vértices = 256 KB por trozo como mucho. */
+        const val MAX_CHUNK = 16384
     }
 }

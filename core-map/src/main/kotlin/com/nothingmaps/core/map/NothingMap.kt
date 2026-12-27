@@ -1,5 +1,6 @@
 package com.nothingmaps.core.map
 
+import com.nothingmaps.core.i18n.tr
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.foundation.background
@@ -48,7 +49,7 @@ internal val ALT_ROUTE_LAYERS = arrayOf(
     "route-pie-alt-halo", "route-pie-alt",
     "route-bici-alt-halo", "route-bici-alt",
 )
-private val POI_CLICK_LAYERS = arrayOf("pois", "pois-parking-sin-nombre", "pois-destacados", "pois-guardados") // guardado sin onSavedPlaceClick: como un POI
+private val POI_CLICK_LAYERS = arrayOf("pois", "pois-parking-sin-nombre", "pois-destacados", "pois-estaciones", "pois-accesos", "pois-guardados") // guardado sin onSavedPlaceClick: como un POI
 private val USER_MARKER_LAYERS = arrayOf("user-markers-disc", "user-markers")
 private val SAVED_LAYERS = arrayOf("pois-guardados-disco", "pois-guardados")
 private const val MARKER_TOUCH_DP = 16f
@@ -89,7 +90,7 @@ fun NothingMap(
     // Un solo MapView por composición (patrón de maps-compose): se crea una vez y se destruye al salir.
     val mapView = remember {
         val ctx = context
-        MapLibre.getInstance(ctx)
+        MapHttp.install(ctx)
         MapDebugLog.install(ctx)
         val options = MapLibreMapOptions.createFromAttributes(ctx)
             .pixelRatio(SPRITE_PIXEL_RATIO)
@@ -100,13 +101,16 @@ fun NothingMap(
             addOnDidFinishLoadingStyleListener { MapDebugLog.trace("estilo cargado") }
             addOnDidFinishRenderingFrameListener(object : MapView.OnDidFinishRenderingFrameListener {
                 var first = true
+                val perfMeter = MapDebugLog.isEnabled(ctx)
                 override fun onDidFinishRenderingFrame(fully: Boolean, frameEncodingTime: Double, frameRenderingTime: Double) {
                     if (first) { first = false; MapDebugLog.trace("primer frame") }
+                    // Los tiempos de MapLibre vienen en segundos.
+                    if (perfMeter) MapPerfMeter.onFrame(System.nanoTime(), (frameEncodingTime + frameRenderingTime) * 1000.0)
                 }
             })
             addOnDidFailLoadingMapListener { message ->
                 MapDebugLog.add("FALLO: $message")
-                android.widget.Toast.makeText(ctx, "Mapa: $message", android.widget.Toast.LENGTH_LONG).show()
+                android.widget.Toast.makeText(ctx, "${tr("Mapa", "Map", "Mapa")}: $message", android.widget.Toast.LENGTH_LONG).show()
             }
             onCreate(null)
             getMapAsync { map ->
@@ -115,7 +119,7 @@ fun NothingMap(
                 map.uiSettings.setLogoEnabled(false)
                 map.uiSettings.setAttributionEnabled(false)
                 wireListeners(map, state, this)
-                map.setStyle(Style.Builder().fromUri(STYLE_URI)) { style ->
+                map.setStyle(nothingStyleBuilder(ctx)) { style ->
                     AccentStyle.apply(style) // estilo Essential: el rojo del mapa pasa al acento
                     state.onStyleLoaded(style)
                 }
@@ -175,9 +179,11 @@ fun NothingMap(
                         val oy = if (p != null && p.size == 4) ((p[1] - p[3]) / 2.0).toFloat() else 0f
                         val following = state.followMode != FollowMode.Ninguno
                         // El mapa tapado solo pinta a 60 fps cuando lo mueve el usuario (sus inercias avanzan al pintar).
-                        if (following != slow) {
-                            slow = following
-                            mapView.setMaximumFps(if (following) 2 else 120)
+                        // Si el motor de la skin ha muerto, el mapa de debajo es el que se ve: no se frena.
+                        val cover = following && !layer.isDead
+                        if (cover != slow) {
+                            slow = cover
+                            mapView.setMaximumFps(if (cover) 2 else 120)
                         }
                         layer.onCamera(
                             com.nothingmaps.core.map.surface.SkinCamera(
@@ -238,6 +244,19 @@ fun NothingMap(
             )
         },
     )
+    if (debugEnabled) {
+        // Medidor de fluidez (solo versiones de prueba): discreto, arriba a la izquierda bajo el buscador.
+        val perf by MapPerfMeter.text.collectAsState()
+        perf?.let {
+            androidx.compose.foundation.text.BasicText(
+                text = it,
+                style = androidx.compose.ui.text.TextStyle(color = com.nothingmaps.core.ui.theme.NColors.g57, fontSize = 10.sp),
+                modifier = Modifier
+                    .align(androidx.compose.ui.Alignment.TopStart)
+                    .padding(start = 10.dp, top = contentPadding.calculateTopPadding() + 4.dp),
+            )
+        }
+    }
     if (debugEnabled && debugLines.isNotEmpty()) {
         androidx.compose.foundation.text.BasicText(
             text = debugLines.joinToString(separator = "\n"),

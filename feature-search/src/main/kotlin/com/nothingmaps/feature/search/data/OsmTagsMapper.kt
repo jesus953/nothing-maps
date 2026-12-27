@@ -1,6 +1,8 @@
 package com.nothingmaps.feature.search.data
 
 import com.nothingmaps.core.domain.place.OsmPoi
+import com.nothingmaps.core.i18n.Lang
+import com.nothingmaps.core.i18n.tr
 import com.nothingmaps.core.model.Place
 import com.nothingmaps.core.model.PlaceDetails
 import com.nothingmaps.core.model.PoiCategory
@@ -15,7 +17,8 @@ internal object OsmTagsMapper {
 
     /** Orden en que se mira qué es el elemento: lo comercial y de servicios manda sobre el edificio. */
     private val CATEGORY_KEYS = listOf(
-        "shop", "amenity", "tourism", "historic", "man_made", "leisure", "office", "craft", "healthcare", "natural", "building",
+        "shop", "amenity", "tourism", "historic", "man_made", "leisure", "office", "craft", "healthcare", "natural",
+        "railway", "aerialway", "highway", "building",
     )
 
     fun toDetails(place: Place, tags: Map<String, String>): PlaceDetails {
@@ -36,13 +39,16 @@ internal object OsmTagsMapper {
                 "no" -> WheelchairAccess.NO
                 else -> null
             },
-            description = (tags["description:es"] ?: tags["description"])?.trim()?.takeIf { it.isNotEmpty() }?.take(MAX_DESCRIPTION),
+            // La descripción en el idioma de la interfaz si la hay (`description:es` en español, como siempre).
+            description = (tags["description:${Lang.current.locale.language}"] ?: tags["description"])?.trim()?.takeIf { it.isNotEmpty() }?.take(MAX_DESCRIPTION),
             wikipediaUrl = wikipediaUrl(tags["wikipedia"]),
         )
     }
 
     fun categoryLabel(tags: Map<String, String>): String? {
         if (tags["amenity"] == "place_of_worship") return worshipLabel(tags)
+        // Una estación de metro es `railway=station` + `station=subway`: sin esto diría «Estación de tren».
+        OsmPoi.transitLabel(tags)?.let { return it }
         for (key in CATEGORY_KEYS) {
             val value = tags[key] ?: continue
             if (key == "building" && value == "yes") continue
@@ -54,15 +60,19 @@ internal object OsmTagsMapper {
     }
 
     private fun worshipLabel(tags: Map<String, String>): String = when (tags["religion"]) {
-        "muslim" -> "Mezquita"
-        "jewish" -> "Sinagoga"
-        "buddhist" -> "Templo budista"
-        "hindu" -> "Templo hindú"
+        "muslim" -> tr(es = "Mezquita", en = "Mosque", pt = "Mesquita")
+        "jewish" -> tr(es = "Sinagoga", en = "Synagogue", pt = "Sinagoga")
+        "buddhist" -> tr(es = "Templo budista", en = "Buddhist temple", pt = "Templo budista")
+        "hindu" -> tr(es = "Templo hindú", en = "Hindu temple", pt = "Templo hindu")
         else -> when (tags["building"]) {
-            "chapel" -> "Ermita"
-            "cathedral" -> "Catedral"
-            "monastery" -> "Monasterio"
-            else -> if (tags["religion"] == null || tags["religion"] == "christian") "Iglesia" else "Lugar de culto"
+            "chapel" -> tr(es = "Ermita", en = "Chapel", pt = "Capela")
+            "cathedral" -> tr(es = "Catedral", en = "Cathedral", pt = "Catedral")
+            "monastery" -> tr(es = "Monasterio", en = "Monastery", pt = "Mosteiro")
+            else -> if (tags["religion"] == null || tags["religion"] == "christian") {
+                tr(es = "Iglesia", en = "Church", pt = "Igreja")
+            } else {
+                tr(es = "Lugar de culto", en = "Place of worship", pt = "Local de culto")
+            }
         }
     }
 
@@ -99,7 +109,15 @@ internal object OsmTagsMapper {
         return if (city.isNotEmpty()) "$line1 · $city" else line1
     }
 
-    private val CUISINES = mapOf(
+    /** Tipo de cocina en el idioma de la interfaz (sin traducción: la etiqueta OSM con la primera en mayúscula). */
+    private val CUISINES: Map<String, String>
+        get() = when (Lang.current) {
+            Lang.ES -> CUISINES_ES
+            Lang.EN -> CUISINES_EN
+            Lang.PT, Lang.PT_PT -> CUISINES_PT
+        }
+
+    private val CUISINES_ES = mapOf(
         "spanish" to "Española", "regional" to "Regional", "tapas" to "Tapas", "mediterranean" to "Mediterránea",
         "seafood" to "Marisco", "fish" to "Pescado", "pizza" to "Pizza", "italian" to "Italiana", "pasta" to "Pasta",
         "burger" to "Hamburguesas", "kebab" to "Kebab", "chinese" to "China", "japanese" to "Japonesa",
@@ -109,6 +127,30 @@ internal object OsmTagsMapper {
         "tea" to "Té", "vegetarian" to "Vegetariana", "vegan" to "Vegana", "arab" to "Árabe", "lebanese" to "Libanesa",
         "moroccan" to "Marroquí", "greek" to "Griega", "turkish" to "Turca", "international" to "Internacional",
         "local" to "Local", "grill" to "Brasa", "bar" to "Bar", "paella" to "Paellas", "rice" to "Arroces",
+    )
+
+    private val CUISINES_EN = mapOf(
+        "spanish" to "Spanish", "regional" to "Regional", "tapas" to "Tapas", "mediterranean" to "Mediterranean",
+        "seafood" to "Seafood", "fish" to "Fish", "pizza" to "Pizza", "italian" to "Italian", "pasta" to "Pasta",
+        "burger" to "Burgers", "kebab" to "Kebab", "chinese" to "Chinese", "japanese" to "Japanese",
+        "sushi" to "Sushi", "indian" to "Indian", "mexican" to "Mexican", "thai" to "Thai", "french" to "French",
+        "american" to "American", "steak_house" to "Steakhouse", "chicken" to "Chicken", "sandwich" to "Sandwiches",
+        "coffee_shop" to "Coffee shop", "ice_cream" to "Ice cream", "bakery" to "Bakery", "breakfast" to "Breakfast",
+        "tea" to "Tea", "vegetarian" to "Vegetarian", "vegan" to "Vegan", "arab" to "Arabic", "lebanese" to "Lebanese",
+        "moroccan" to "Moroccan", "greek" to "Greek", "turkish" to "Turkish", "international" to "International",
+        "local" to "Local", "grill" to "Grill", "bar" to "Bar", "paella" to "Paella", "rice" to "Rice dishes",
+    )
+
+    private val CUISINES_PT = mapOf(
+        "spanish" to "Espanhola", "regional" to "Regional", "tapas" to "Tapas", "mediterranean" to "Mediterrânea",
+        "seafood" to "Frutos do mar", "fish" to "Peixe", "pizza" to "Pizza", "italian" to "Italiana", "pasta" to "Massas",
+        "burger" to "Hambúrgueres", "kebab" to "Kebab", "chinese" to "Chinesa", "japanese" to "Japonesa",
+        "sushi" to "Sushi", "indian" to "Indiana", "mexican" to "Mexicana", "thai" to "Tailandesa", "french" to "Francesa",
+        "american" to "Americana", "steak_house" to "Churrascaria", "chicken" to "Frango", "sandwich" to "Sanduíches",
+        "coffee_shop" to "Cafeteria", "ice_cream" to "Sorvetes", "bakery" to "Padaria", "breakfast" to "Café da manhã",
+        "tea" to "Chá", "vegetarian" to "Vegetariana", "vegan" to "Vegana", "arab" to "Árabe", "lebanese" to "Libanesa",
+        "moroccan" to "Marroquina", "greek" to "Grega", "turkish" to "Turca", "international" to "Internacional",
+        "local" to "Local", "grill" to "Grelhados", "bar" to "Bar", "paella" to "Paella", "rice" to "Arroz",
     )
 
     fun cuisine(raw: String?): String? {
@@ -127,7 +169,7 @@ internal object OsmTagsMapper {
         return "https://$lang.wikipedia.org/wiki/$encoded"
     }
 
-    /** `start_date=1565` / `C16` / `~1300` -> «SIGLO XVI», «SIGLO XIV». */
+    /** `start_date=1565` / `C16` / `~1300` -> «SIGLO XVI», «SIGLO XIV» («16TH CENTURY», «SÉCULO XVI»). */
     fun century(startDate: String?): String? {
         val value = startDate?.trim() ?: return null
         val century = if (Regex("""^C(\d{1,2})$""").matches(value)) {
@@ -136,7 +178,17 @@ internal object OsmTagsMapper {
             Regex("""\d{3,4}""").find(value)?.value?.toInt()?.let { (it - 1) / 100 + 1 }
         } ?: return null
         if (century !in 1..21) return null
-        return "SIGLO ${roman(century)}"
+        return when (Lang.current) {
+            Lang.ES -> "SIGLO ${roman(century)}"
+            Lang.EN -> "${ordinalEn(century)} CENTURY"
+            Lang.PT, Lang.PT_PT -> "SÉCULO ${roman(century)}"
+        }
+    }
+
+    /** 1ST, 2ND, 3RD, 4TH… 11TH, 12TH, 13TH, 21ST. */
+    private fun ordinalEn(n: Int): String {
+        val suffix = if (n % 100 in 11..13) "TH" else when (n % 10) { 1 -> "ST"; 2 -> "ND"; 3 -> "RD"; else -> "TH" }
+        return "$n$suffix"
     }
 
     private fun roman(n: Int): String {

@@ -70,4 +70,24 @@ class RouteFeaturesTest {
         val features = RouteFeatures.build(listOf(route)).features().orEmpty()
         assertTrue(features.none { it.geometry() is Point })
     }
+    @Test
+    fun tramoDeTransportePintaSuColorYSusDosParadas() {
+        val route = RouteDisplay(
+            id = "t0",
+            mode = TravelMode.COCHE,
+            geometry = straightLine,
+            role = RouteRole.PRINCIPAL,
+            bubble = "no se usa",
+            lineColorArgb = 0xFF9D6830.toInt(),
+        )
+        val features = RouteFeatures.build(listOf(route)).features().orEmpty()
+        val line = features.single { it.geometry() is LineString }
+        assertEquals(RouteFeatures.TRANSIT_MODE, line.getStringProperty("mode"))
+        assertEquals("main", line.getStringProperty("role"))
+        assertEquals("#9D6830", line.getStringProperty("color"))
+        val stops = features.filter { it.geometry() is Point }
+        assertEquals(listOf("parada", "parada"), stops.map { it.getStringProperty("kind") })
+        assertEquals(straightLine.first().lat, (stops[0].geometry() as Point).latitude(), 1e-9)
+        assertEquals(straightLine.last().lat, (stops[1].geometry() as Point).latitude(), 1e-9)
+    }
 }

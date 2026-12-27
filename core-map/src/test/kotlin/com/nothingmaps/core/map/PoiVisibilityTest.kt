@@ -72,6 +72,24 @@ class PoiVisibilityTest {
     }
 
     @Test
+    fun el_transporte_publico_lleva_su_categoria_y_nunca_se_oculta() {
+        // class/subclass reales de las teselas (Madrid Sol, Lisboa Baixa): el metro llega como railway/subway.
+        assertEquals(PoiCategory.METRO, poiCategoryFor("railway", "subway"))
+        assertEquals(PoiCategory.TREN, poiCategoryFor("railway", "station"))
+        assertEquals(PoiCategory.TREN, poiCategoryFor("railway", "halt"))
+        assertEquals(PoiCategory.TRANVIA, poiCategoryFor("railway", "tram_stop"))
+        assertEquals(PoiCategory.FERRY, poiCategoryFor("ferry_terminal", "ferry_terminal"))
+        assertEquals(PoiCategory.TELEFERICO, poiCategoryFor("aerialway", "station"))
+        assertEquals(PoiCategory.METRO, poiCategoryFor("entrance", "subway_entrance"))
+        assertEquals(PoiCategory.TREN, poiCategoryFor("entrance", "train_station_entrance"))
+        assertEquals(PoiCategory.BUS, poiCategoryFor("bus", "bus_stop"))
+        // Una subclase `station` de otra clase no es una estación de tren.
+        assertNull(poiCategoryFor("bollard", "station"))
+        assertTrue(PoiVisibility.ALWAYS_CLASSES.containsAll(listOf("railway", "ferry_terminal", "aerialway", "bus")))
+        assertTrue(PoiVisibility.ALWAYS_SUBCLASSES.containsAll(listOf("subway_entrance", "train_station_entrance")))
+    }
+
+    @Test
     fun la_escena_avisa_del_cambio_de_ajuste_sin_tocar_nada_mas() {
         val base = MapScene(hidePoiAt = LatLng(37.0, -1.0))
         val off = base.copy(showBusinesses = false)
@@ -84,6 +102,7 @@ class PoiVisibilityTest {
         val existing = setOf(
             "ayuntamiento", "bus", "cafe", "castillo", "colegio", "farmacia", "gasolinera", "iglesia", "mercado", "mirador",
             "museo", "parking", "parque", "playa", "restaurante", "salud", "super",
+            "metro", "tren", "tranvia", "ferry", "teleferico",
         )
         val keys = PoiCategory.entries.filter { it != PoiCategory.OTRO }.map { it.styleKey() }
         assertTrue(keys.all { it in existing }, "styleKey sin sprite: ${keys.filter { it !in existing }}")

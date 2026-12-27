@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Glyph button in the navigation bottom bar (accessibility) -->
+    <string name="cd_glyph_on">Glyph guidance on</string>
+    <string name="cd_glyph_off">Glyph guidance off</string>
+</resources>

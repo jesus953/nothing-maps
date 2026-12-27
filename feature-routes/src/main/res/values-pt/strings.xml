@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Planejador (brief §9.4) -->
+    <string name="planner_choose_destination">Escolha o destino</string>
+    <string name="planner_my_location_cd">Minha localização</string>
+    <string name="planner_offline">Sem conexão · não é possível calcular a rota</string>
+    <string name="planner_no_route">Não foi possível calcular a rota</string>
+    <string name="planner_location_unavailable">Não foi possível obter sua localização</string>
+    <string name="planner_retry">Tentar de novo</string>
+    <string name="planner_start">Iniciar</string>
+    <string name="planner_steps">Etapas</string>
+    <string name="planner_meta_arrival">%1$s · Chegada %2$s</string>
+    <string name="planner_meta_ascent">%1$s · %2$s de subida</string>
+
+    <!-- Estrela do destino e «Salvar em» (G.9) -->
+    <string name="planner_saved_in">Salvo em %1$s</string>
+    <string name="planner_removed_from_favorites">Removido de Favoritos</string>
+    <string name="planner_save_destination_cd">Salvar destino</string>
+    <string name="planner_unsave_destination_cd">Remover destino dos salvos</string>
+    <string name="planner_new_list_hint">Nome da lista</string>
+
+    <!-- Etiquetas de rota a pé (RouteTagKind) -->
+    <string name="tag_sendero">Trilha</string>
+    <string name="tag_escaleras">Escadas</string>
+    <string name="tag_empedrado">Paralelepípedo</string>
+    <string name="tag_carril_bici">Ciclovia</string>
+    <string name="tag_sin_asfaltar">Sem asfalto</string>
+</resources>

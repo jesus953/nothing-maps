@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Public transport tab of the planner (ModeTabs, TransitOption, TransitTimeline) -->
+    <string name="mode_transporte">Transit</string>
+    <string name="cd_route_sample_transporte">Public transport route: each line in its own colour</string>
+    <string name="transit_walk_minutes_cd">%1$s min walk</string>
+    <string name="transit_show_stops">Show stops</string>
+    <string name="transit_hide_stops">Hide stops</string>
+    <string name="transit_alerts_cd">Service alerts</string>
+</resources>

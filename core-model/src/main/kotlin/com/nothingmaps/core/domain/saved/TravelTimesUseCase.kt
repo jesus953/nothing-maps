@@ -1,6 +1,7 @@
 package com.nothingmaps.core.domain.saved
 
 import com.nothingmaps.core.domain.DefaultModeUseCase
+import com.nothingmaps.core.i18n.tr
 import com.nothingmaps.core.model.LatLng
 import com.nothingmaps.core.model.RouteRequest
 import com.nothingmaps.core.model.RoutingRepository
@@ -112,6 +113,6 @@ class TravelTimesUseCase @Inject constructor(
         const val MAX_CONCURRENT_REQUESTS = 2   // D-25
         const val CACHE_TTL_MS = 5 * 60 * 1_000L
         const val CACHE_CELL_M = 100.0
-        const val ORIGIN_NAME = "Mi ubicación"
+        val ORIGIN_NAME: String get() = tr("Mi ubicación", "Your location", "Sua localização", ptPt = "A tua localização")
     }
 }

@@ -272,7 +272,7 @@ private fun ExploreScreen(
             // Aviso (§3.3: icono `aviso` amarillo, texto g95): abre los ajustes de ubicación del sistema o, si lo que
             // falta es el permiso, los de la app. Al volver, MainActivity.onResume relee el estado y el puck aparece.
             WarningPill(
-                text = "Ubicación desactivada",
+                text = stringResource(R.string.explore_location_off),
                 modifier = Modifier
                     .align(Alignment.TopStart)
                     .statusBarsPadding()

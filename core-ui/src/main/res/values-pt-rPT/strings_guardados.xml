@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- European Portuguese: only the strings that differ from Brazilian Portuguese (values-pt). -->
+<resources>
+    <!-- Long press (Explore) -->
+    <string name="saved_resolving_address">A procurar a morada…</string>
+    <string name="saved_directions">Direções</string>
+
+    <!-- Marker editor (grid of 20 icons) -->
+    <string name="saved_save">Guardar</string>
+
+    <!-- Sheet of a placed marker -->
+    <string name="saved_delete">Eliminar</string>
+    <string name="saved_marker_deleted">Marcador eliminado</string>
+    <string name="saved_undo">Anular</string>
+
+    <!-- Star / «Save to» -->
+    <string name="saved_added_to_favorites">Guardado nos Favoritos</string>
+    <string name="saved_save_in">Guardar em</string>
+
+    <!-- Saved screen (mockup 10) -->
+    <string name="saved_section_routes">Rotas guardadas</string>
+    <string name="saved_empty_places">Toca na estrela de um local para o guardar</string>
+    <string name="saved_empty_markers">Mantém o mapa premido para colocar um marcador</string>
+    <string name="cd_saved_directions">Direções para %1$s</string>
+</resources>

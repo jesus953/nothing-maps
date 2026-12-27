@@ -29,6 +29,11 @@ object RouteFeatures {
         val features = mutableListOf<Feature>()
         for (route in routes) {
             if (route.geometry.size < 2) continue
+            val lineColor = route.lineColorArgb
+            if (lineColor != null) {
+                features += transitFeatures(route, lineColor)
+                continue
+            }
             val geometry = RouteGeometry(route.geometry)
             val modeKey = route.mode.styleKey()
             val traveledM = route.traveledM
@@ -44,6 +49,30 @@ object RouteFeatures {
         }
         return FeatureCollection.fromFeatures(features)
     }
+
+    /** Modo del estilo de un tramo de transporte público (capas `route-linea-*`). */
+    const val TRANSIT_MODE = "linea"
+
+    /**
+     * Tramo en vehículo de una ruta en transporte público: la línea con su color (`mode=linea`, `color`) y un
+     * `Point` `kind=parada` en la subida y otro en la bajada (capa `route-linea-paradas`).
+     */
+    private fun transitFeatures(route: RouteDisplay, colorArgb: Int): List<Feature> {
+        val hex = colorHex(colorArgb)
+        val line = lineFeature(route.id, TRANSIT_MODE, "main", route.geometry).also { it.addStringProperty("color", hex) }
+        val stops = listOf(route.geometry.first(), route.geometry.last()).map { p ->
+            val properties = JsonObject().apply {
+                addProperty("id", route.id)
+                addProperty("kind", "parada")
+                addProperty("color", hex)
+            }
+            Feature.fromGeometry(Point.fromLngLat(p.lon, p.lat), properties)
+        }
+        return listOf(line) + stops
+    }
+
+    /** «#RRGGBB» de un ARGB (el alfa no cuenta: las líneas se pintan opacas). */
+    internal fun colorHex(argb: Int): String = String.format(java.util.Locale.ROOT, "#%06X", argb and 0xFFFFFF)
 
     private fun lineFeature(routeId: String, modeKey: String, role: String, points: List<LatLng>): Feature {
         val line = LineString.fromLngLats(points.map { Point.fromLngLat(it.lon, it.lat) })

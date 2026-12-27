@@ -11,3 +11,12 @@ plugins {
     alias(libs.plugins.hilt) apply false
     alias(libs.plugins.room) apply false
 }
+
+// Las pruebas se escribieron con la interfaz en español: se ejecutan en español sea cual sea el idioma del equipo.
+// (Las de Robolectric lo fijan además con `qualifiers=es-rES` en su robolectric.properties.)
+subprojects {
+    tasks.withType<Test>().configureEach {
+        systemProperty("user.language", "es")
+        systemProperty("user.country", "ES")
+    }
+}

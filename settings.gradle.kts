@@ -34,6 +34,7 @@ include(":feature-navigation")
 include(":feature-saved")
 include(":feature-settings")
 include(":feature-auto")
+include(":transit-data")
 // El módulo :glyph vive en glyph-code/ (la carpeta glyph/ contiene la geometría SVG de los LEDs, no código).
 include(":glyph")
 project(":glyph").projectDir = file("glyph-code")

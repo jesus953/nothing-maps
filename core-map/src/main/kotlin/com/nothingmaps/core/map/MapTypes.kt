@@ -21,6 +21,12 @@ data class RouteDisplay(
     val role: RouteRole,
     val traveledM: Double? = null,
     val bubble: String? = null, // «3 min»
+    /**
+     * Tramo en vehículo de una ruta en transporte público (planificador): color de su línea (ARGB). Con él, el tramo
+     * se pinta continuo de ese color (capas `route-linea-*`, sin recorrido ni burbuja) con un punto de parada en cada
+     * extremo, y [mode] no cuenta para el color. null = ruta normal (coche, a pie, bici).
+     */
+    val lineColorArgb: Int? = null,
 )
 
 /**
